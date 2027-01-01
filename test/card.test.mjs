@@ -24,7 +24,7 @@ async function open(home, layout, query = '', options = {}) {
 }
 const roomButton = (page, name) => page.getByRole('button', { name: 'Open ' + name, exact: true });
 
-for (const home of [4, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
+for (const home of [4, 5, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
   test(`${home} rooms on the ${layout}: each room opens, no command is sent, nothing is wider than the screen`, { skip }, async () => {
     const { page, errors, calls } = await open(home, layout, '&layout=' + layout);
     const keys = await page.evaluate(() => card.rooms.map((r) => r.key)); assert.equal(keys.length, home);
@@ -55,7 +55,7 @@ const faults = () => {
   });
   return out;
 };
-for (const home of [4, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
+for (const home of [4, 5, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
   test(`${home} rooms on the ${layout}: names, fans, buttons and furniture do not touch`, { skip }, async () => {
     const { page } = await open(home, layout, '&layout=' + layout, { reducedMotion: 'reduce' }); await page.evaluate(() => document.fonts.ready); assert.deepEqual(await page.evaluate(faults), []);
     for (const [width, height] of { wall: [[1280, 744], [1920, 1200], [1024, 600]], phone: [[360, 740], [430, 932]], computer: [[1280, 720], [1920, 1080]] }[layout]) {
@@ -65,7 +65,7 @@ for (const home of [4, 8, 14]) for (const layout of ['wall', 'phone', 'computer'
   });
 }
 test('on the wall all controls of a room fit without a scroll', { skip }, async () => {
-  for (const home of [4, 8, 14]) {
+  for (const home of [4, 5, 8, 14]) {
     const { page } = await open(home, 'wall', '&layout=wall');
     for (const height of [800, 744]) {
       await page.setViewportSize({ width: 1280, height });

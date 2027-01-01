@@ -159,6 +159,44 @@ DRAWINGS.guest = {
     <rect x="214" y="157" width="14" height="10" rx="2" class="light"/>
   `,
 };
+DRAWINGS.gym = {
+  width: 272,
+  color: 'orange',
+  art: `
+    [[fan 130]]
+    <rect x="18" y="62" width="104" height="66" rx="6" class="light"/>
+    <rect x="23" y="67" width="94" height="56" rx="3" class="glass"/>
+    [[glow 146 88 36]]
+    <rect x="143" y="96" width="6" height="14" rx="2" class="dark"/>
+    <circle cx="146" cy="88" r="10" class="lamp"/>
+    <rect x="18" y="162" width="104" height="6" rx="3" class="dark"/>
+    <rect x="18" y="198" width="104" height="6" rx="3" class="dark"/>
+    <rect x="22" y="156" width="6" height="66" rx="3" class="dark"/>
+    <rect x="112" y="156" width="6" height="66" rx="3" class="dark"/>
+    <rect x="41" y="150" width="18" height="5" rx="1" class="dark"/>
+    <rect x="34" y="142" width="9" height="20" rx="3.5" class="main"/>
+    <rect x="57" y="142" width="9" height="20" rx="3.5" class="main"/>
+    <rect x="81" y="150" width="18" height="5" rx="1" class="dark"/>
+    <rect x="74" y="142" width="9" height="20" rx="3.5" class="light"/>
+    <rect x="97" y="142" width="9" height="20" rx="3.5" class="light"/>
+    <rect x="41" y="186" width="18" height="5" rx="1" class="dark"/>
+    <rect x="34" y="178" width="9" height="20" rx="3.5" class="light"/>
+    <rect x="57" y="178" width="9" height="20" rx="3.5" class="light"/>
+    <rect x="81" y="186" width="18" height="5" rx="1" class="dark"/>
+    <rect x="74" y="178" width="9" height="20" rx="3.5" class="main"/>
+    <rect x="97" y="178" width="9" height="20" rx="3.5" class="main"/>
+    <circle cx="146" cy="202" r="20" class="pop"/>
+    <path d="M133 194q13-9 26 0M128 204q18-9 36 0" class="line"/>
+    <path d="M172 206l82-8q6 0 6 6v8l-88 4z" class="dark"/>
+    <rect x="178" y="214" width="10" height="8" rx="2" class="dark"/>
+    <rect x="246" y="210" width="10" height="12" rx="2" class="dark"/>
+    <path d="M244 200l-12-76h8l14 76z" class="main"/>
+    <rect x="210" y="116" width="36" height="7" rx="3" class="dark"/>
+    <rect x="226" y="100" width="26" height="18" rx="4" class="dark"/>
+    <rect x="230" y="104" width="18" height="10" rx="2" class="glass"/>
+    <path d="M212 121v18" class="line"/>
+  `,
+};
 DRAWINGS.hall = {
   width: 120,
   color: 'olive',
@@ -300,6 +338,125 @@ DRAWINGS.living = {
     <path d="M392 190q-14-18-6-26 4 10 6 14 0-14 8-18 2 14-3 30z" class="plant"/>
   `,
 };
+DRAWINGS.plain = {
+  width: 232,
+  color: 'lime',
+  art: `
+    [[fan 122]]
+    [[window 84 60 86 60]]
+    [[glow 32 122 44]]
+    <rect x="30.5" y="126" width="3" height="92" rx="0" class="dark"/>
+    <rect x="20" y="217" width="24" height="5" rx="2" class="dark"/>
+    <path d="M23 104h18l9 24h-36z" class="lamp"/>
+    <rect x="66" y="136" width="76" height="62" rx="16" class="main"/>
+    <rect x="74" y="146" width="60" height="42" rx="10" class="light"/>
+    <rect x="70" y="176" width="68" height="24" rx="8" class="main"/>
+    <rect x="56" y="164" width="20" height="46" rx="9" class="main"/>
+    <rect x="132" y="164" width="20" height="46" rx="9" class="main"/>
+    <rect x="62" y="210" width="7" height="12" rx="0" class="dark"/>
+    <rect x="139" y="210" width="7" height="12" rx="0" class="dark"/>
+    <rect x="90" y="158" width="28" height="26" rx="7" class="pop"/>
+    <path d="M190 184q-32-16-30-62 24 12 30 42 0-42 20-58 12 32-10 78z" class="plant"/>
+    <path d="M194 184q20-10 22-38-18 6-24 26z" class="plant"/>
+    <rect x="174" y="182" width="36" height="8" rx="3" class="pop"/>
+    <path d="M177 188h30l-4 34h-22z" class="pop"/>
+  `,
+};
+DRAWINGS.prayer = {
+  width: 232,
+  color: 'violet',
+  art: `
+    [[fan 116]]
+    [[window 70 60 92 66]]
+    <rect x="66" y="178" width="100" height="8" rx="3" class="dark"/>
+    <rect x="76" y="186" width="7" height="36" rx="0" class="dark"/>
+    <rect x="149" y="186" width="7" height="36" rx="0" class="dark"/>
+    [[glow 89 149 22]]
+    <rect x="84" y="156" width="10" height="22" rx="2" class="light"/>
+    <path d="M89 140q8 10 0 15q-8-5 0-15z" class="lamp"/>
+    [[glow 145 149 22]]
+    <rect x="140" y="156" width="10" height="22" rx="2" class="light"/>
+    <path d="M145 140q8 10 0 15q-8-5 0-15z" class="lamp"/>
+    <path d="M109 178v-10q-4-16 2-18h10q6 2 2 18v10z" class="main"/>
+    <path d="M115 152q-14-8-12-24 12 6 13 20 2-16 14-20 0 18-13 24z" class="plant"/>
+    <rect x="14" y="204" width="48" height="18" rx="9" class="main"/>
+    <rect x="20" y="194" width="38" height="14" rx="7" class="pop"/>
+    <rect x="170" y="204" width="48" height="18" rx="9" class="pop"/>
+    <rect x="174" y="194" width="38" height="14" rx="7" class="main"/>
+    <rect x="40" y="223" width="152" height="6" rx="3" class="light"/>
+  `,
+};
+DRAWINGS.stairs = {
+  width: 204,
+  color: 'lime',
+  art: `
+    [[glow 50 104 40]]
+    <rect x="47" y="110" width="6" height="16" rx="2" class="dark"/>
+    <path d="M40 92h20l7 20h-34z" class="lamp"/>
+    <rect x="84" y="64" width="30" height="38" rx="3" class="dark"/>
+    <rect x="88" y="68" width="22" height="30" rx="1" class="glass"/>
+    <rect x="122" y="58" width="26" height="30" rx="3" class="dark"/>
+    <rect x="126" y="62" width="18" height="22" rx="1" class="light"/>
+    <path d="M28 222V204H54V186H80V168H106V150H132V132H158V114H184V222z" class="main"/>
+    <rect x="26" y="202" width="29" height="5" rx="2" class="light"/>
+    <rect x="52" y="184" width="29" height="5" rx="2" class="light"/>
+    <rect x="78" y="166" width="29" height="5" rx="2" class="light"/>
+    <rect x="104" y="148" width="29" height="5" rx="2" class="light"/>
+    <rect x="130" y="130" width="29" height="5" rx="2" class="light"/>
+    <rect x="156" y="112" width="29" height="5" rx="2" class="light"/>
+    <path d="M112 222v-40l44-30v70z" class="tint"/>
+    <circle cx="148" cy="190" r="3" class="pop"/>
+    <rect x="39" y="160" width="3" height="42" rx="0" class="dark"/>
+    <rect x="65" y="142" width="3" height="42" rx="0" class="dark"/>
+    <rect x="91" y="124" width="3" height="42" rx="0" class="dark"/>
+    <rect x="117" y="106" width="3" height="42" rx="0" class="dark"/>
+    <rect x="143" y="88" width="3" height="42" rx="0" class="dark"/>
+    <rect x="169" y="70" width="3" height="42" rx="0" class="dark"/>
+    <path d="M36 158L174 62.500l4 6L40 164z" class="dark"/>
+    <rect x="34" y="152" width="8" height="70" rx="3" class="dark"/>
+    <circle cx="38" cy="150" r="6" class="pop"/>
+  `,
+};
+DRAWINGS.storage = {
+  width: 224,
+  color: 'yellow',
+  art: `
+    [[fan 66]]
+    <rect x="14" y="70" width="6" height="152" rx="2" class="dark"/>
+    <rect x="112" y="70" width="6" height="152" rx="2" class="dark"/>
+    <rect x="14" y="106" width="104" height="6" rx="2" class="dark"/>
+    <rect x="14" y="148" width="104" height="6" rx="2" class="dark"/>
+    <rect x="14" y="190" width="104" height="6" rx="2" class="dark"/>
+    <rect x="24" y="82" width="38" height="24" rx="3" class="main"/>
+    <rect x="38" y="82" width="10" height="9" rx="0" class="light"/>
+    <rect x="68" y="90" width="18" height="16" rx="3" class="light"/>
+    <rect x="90" y="78" width="16" height="28" rx="4" class="pop"/>
+    <rect x="92" y="73" width="12" height="6" rx="2" class="dark"/>
+    <rect x="24" y="126" width="24" height="22" rx="3" class="pop"/>
+    <rect x="52" y="118" width="24" height="30" rx="3" class="light"/>
+    <rect x="58" y="126" width="12" height="8" rx="1" class="main"/>
+    <rect x="80" y="122" width="30" height="26" rx="3" class="main"/>
+    <rect x="90" y="122" width="10" height="9" rx="0" class="light"/>
+    <rect x="24" y="166" width="46" height="24" rx="4" class="light"/>
+    <rect x="22" y="162" width="50" height="7" rx="3" class="pop"/>
+    <rect x="76" y="160" width="30" height="30" rx="3" class="main"/>
+    <rect x="86" y="160" width="10" height="10" rx="0" class="light"/>
+    <rect x="24" y="200" width="40" height="22" rx="3" class="main"/>
+    <rect x="39" y="200" width="10" height="9" rx="0" class="light"/>
+    <rect x="70" y="204" width="38" height="18" rx="4" class="pop"/>
+    [[glow 160 96 42]]
+    <path d="M160 -120V84" class="line"/>
+    <rect x="155" y="80" width="10" height="9" rx="2" class="dark"/>
+    <circle cx="160" cy="97" r="9" class="lamp"/>
+    <path d="M152 138l-18 84M168 138l18 84" class="line"/>
+    <path d="M148 136h24l4 8h-32z" class="main"/>
+    <rect x="148" y="160" width="26" height="5" rx="2" class="main"/>
+    <rect x="143" y="180" width="35" height="5" rx="2" class="main"/>
+    <rect x="139" y="200" width="43" height="5" rx="2" class="main"/>
+    <rect x="200" y="104" width="4" height="96" rx="2" class="dark"/>
+    <path d="M194 198h16l6 24h-28z" class="pop"/>
+  `,
+};
 DRAWINGS.study = {
   width: 252,
   color: 'coral',
@@ -378,14 +535,17 @@ const colorCss = () => Object.entries(COLORS).map(([name, on]) => {
 /* ---- home ---- */
 /* From the card's YAML and Home Assistant's registries to a list of rooms. No drawing and no HTML here. */
 
-const PICTURES = ['living', 'dining', 'kitchen', 'hall', 'garden', 'kids', 'study', 'guest', 'bedroom', 'bathroom', 'garage', 'laundry'];
-const SAME = { balcony: 'garden', office: 'study', bath: 'bathroom' };
-/* The first match wins, so "guest_bathroom" is a bathroom and "kids_bedroom" is a kids room. */
+const PICTURES = ['living', 'dining', 'kitchen', 'hall', 'garden', 'kids', 'study', 'guest', 'bedroom', 'bathroom', 'garage', 'laundry', 'gym', 'storage', 'stairs', 'prayer', 'plain'];
+const SAME = { balcony: 'garden', office: 'study', bath: 'bathroom', store: 'storage', basement: 'storage', attic: 'storage' };
+/* Room names that are usual in the US, the UK and Australia. The first match wins, so "guest_bathroom" is a bathroom and "kids_bedroom" is a kids room. */
 const GUESS = [
-  ['bathroom', /bath|toilet|shower|powder|(^|_)wc(_|$)/], ['laundry', /laundry|utility|washing/], ['garage', /garage|carport/],
-  ['kids', /kid|child|nursery|playroom/], ['guest', /guest/], ['study', /study|office|library/], ['kitchen', /kitchen|pantry/], ['dining', /dining/],
-  ['bedroom', /bedroom|(^|_)bed(_|$)/], ['living', /living|lounge|family|sitting|(^|_)(tv|den)(_|$)/],
-  ['hall', /hall|entr(y|ance)|corridor|foyer|stair|landing|porch/], ['garden', /garden|balcony|patio|terrace|yard|deck/],
+  ['bathroom', /bath|toilet|shower|powder|(^|_)en_?suite|cloakroom|restroom|(^|_)(wc|loo)(_|$)/], ['storage', /closet|wardrobe|cupboard|storage|store_?room|box_?room|dressing|(^|_)(store|shed)(_|$)/],
+  ['laundry', /laundry|utility|washing/], ['garage', /garage|carport|driveway|workshop/], ['gym', /(^|_)gym|fitness|workout|exercise|yoga/], ['prayer', /prayer|meditation|worship|chapel/],
+  ['kids', /kid|child|nursery|play_?room|rumpus|toddler|(^|_)(baby|teen)/], ['guest', /guest|spare/], ['kitchen', /kitchen|pantry|scullery/], ['dining', /dining|breakfast/],
+  ['bedroom', /bedroom|(^|_)(bed|master|primary)(_|$)/], ['study', /study|office|library/],
+  ['living', /living|lounge|family|sitting|cinema|theat(er|re)|(^|_)(tv|den|snug)(_|$)|(^|_)(great|media|rec|games?|bonus|drawing|front)_?room/],
+  ['hall', /hall|entr(y|ance)|corridor|foyer|porch|mud_?room|vestibule/], ['stairs', /(^|_)stair|landing/],
+  ['garden', /garden|balcony|patio|terrace|yard|deck|verandah?|alfresco|lanai|(^|_)(pool|outdoors?|outside)(_|$)/], ['storage', /attic|loft|basement|cellar/],
 ];
 const SIZES = { small: 0.7, medium: 1, large: 1.4 };
 const LAYOUTS = ['auto', 'wall', 'phone', 'computer'];
@@ -410,8 +570,7 @@ function readConfig(config, colors) {
   if (extra) throw new Error(`Room "${extra}" has options but is not in "rows".`);
 
   const rooms = keys.map((key) => {
-    const o = options[key] || {}, asked = o.picture && (SAME[o.picture] || o.picture), picture = asked || guessPicture(key);
-    if (!picture) throw new Error(`Choose a picture for room "${key}". Use one of: ${PICTURES.join(', ')}.`);
+    const o = options[key] || {}, asked = o.picture && (SAME[o.picture] || o.picture), picture = asked || guessPicture(key) || guessPicture(o.name || '') || 'plain';
     if (!PICTURES.includes(picture)) throw new Error(`Picture "${o.picture}" for room "${key}" is not known. Use one of: ${PICTURES.join(', ')}.`);
     if (o.color && !colors.includes(o.color)) throw new Error(`Color "${o.color}" for room "${key}" is not known. Use one of: ${colors.join(', ')}.`);
     if (o.size && !SIZES[o.size]) throw new Error(`Size "${o.size}" for room "${key}" is not known. Use one of: ${Object.keys(SIZES).join(', ')}.`);

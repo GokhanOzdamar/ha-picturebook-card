@@ -1,13 +1,16 @@
 /* From the card's YAML and Home Assistant's registries to a list of rooms. No drawing and no HTML here. */
 
-export const PICTURES = ['living', 'dining', 'kitchen', 'hall', 'garden', 'kids', 'study', 'guest', 'bedroom', 'bathroom', 'garage', 'laundry'];
-const SAME = { balcony: 'garden', office: 'study', bath: 'bathroom' };
-/* The first match wins, so "guest_bathroom" is a bathroom and "kids_bedroom" is a kids room. */
+export const PICTURES = ['living', 'dining', 'kitchen', 'hall', 'garden', 'kids', 'study', 'guest', 'bedroom', 'bathroom', 'garage', 'laundry', 'gym', 'storage', 'stairs', 'prayer', 'plain'];
+const SAME = { balcony: 'garden', office: 'study', bath: 'bathroom', store: 'storage', basement: 'storage', attic: 'storage' };
+/* Room names that are usual in the US, the UK and Australia. The first match wins, so "guest_bathroom" is a bathroom and "kids_bedroom" is a kids room. */
 const GUESS = [
-  ['bathroom', /bath|toilet|shower|powder|(^|_)wc(_|$)/], ['laundry', /laundry|utility|washing/], ['garage', /garage|carport/],
-  ['kids', /kid|child|nursery|playroom/], ['guest', /guest/], ['study', /study|office|library/], ['kitchen', /kitchen|pantry/], ['dining', /dining/],
-  ['bedroom', /bedroom|(^|_)bed(_|$)/], ['living', /living|lounge|family|sitting|(^|_)(tv|den)(_|$)/],
-  ['hall', /hall|entr(y|ance)|corridor|foyer|stair|landing|porch/], ['garden', /garden|balcony|patio|terrace|yard|deck/],
+  ['bathroom', /bath|toilet|shower|powder|(^|_)en_?suite|cloakroom|restroom|(^|_)(wc|loo)(_|$)/], ['storage', /closet|wardrobe|cupboard|storage|store_?room|box_?room|dressing|(^|_)(store|shed)(_|$)/],
+  ['laundry', /laundry|utility|washing/], ['garage', /garage|carport|driveway|workshop/], ['gym', /(^|_)gym|fitness|workout|exercise|yoga/], ['prayer', /prayer|meditation|worship|chapel/],
+  ['kids', /kid|child|nursery|play_?room|rumpus|toddler|(^|_)(baby|teen)/], ['guest', /guest|spare/], ['kitchen', /kitchen|pantry|scullery/], ['dining', /dining|breakfast/],
+  ['bedroom', /bedroom|(^|_)(bed|master|primary)(_|$)/], ['study', /study|office|library/],
+  ['living', /living|lounge|family|sitting|cinema|theat(er|re)|(^|_)(tv|den|snug)(_|$)|(^|_)(great|media|rec|games?|bonus|drawing|front)_?room/],
+  ['hall', /hall|entr(y|ance)|corridor|foyer|porch|mud_?room|vestibule/], ['stairs', /(^|_)stair|landing/],
+  ['garden', /garden|balcony|patio|terrace|yard|deck|verandah?|alfresco|lanai|(^|_)(pool|outdoors?|outside)(_|$)/], ['storage', /attic|loft|basement|cellar/],
 ];
 const SIZES = { small: 0.7, medium: 1, large: 1.4 };
 const LAYOUTS = ['auto', 'wall', 'phone', 'computer'];
@@ -32,8 +35,7 @@ export function readConfig(config, colors) {
   if (extra) throw new Error(`Room "${extra}" has options but is not in "rows".`);
 
   const rooms = keys.map((key) => {
-    const o = options[key] || {}, asked = o.picture && (SAME[o.picture] || o.picture), picture = asked || guessPicture(key);
-    if (!picture) throw new Error(`Choose a picture for room "${key}". Use one of: ${PICTURES.join(', ')}.`);
+    const o = options[key] || {}, asked = o.picture && (SAME[o.picture] || o.picture), picture = asked || guessPicture(key) || guessPicture(o.name || '') || 'plain';
     if (!PICTURES.includes(picture)) throw new Error(`Picture "${o.picture}" for room "${key}" is not known. Use one of: ${PICTURES.join(', ')}.`);
     if (o.color && !colors.includes(o.color)) throw new Error(`Color "${o.color}" for room "${key}" is not known. Use one of: ${colors.join(', ')}.`);
     if (o.size && !SIZES[o.size]) throw new Error(`Size "${o.size}" for room "${key}" is not known. Use one of: ${Object.keys(SIZES).join(', ')}.`);
