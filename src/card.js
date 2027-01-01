@@ -20,7 +20,9 @@ class PictureBookCard extends HTMLElement {
     this.panel = makePanel(() => this.go('')); this.shadowRoot.append(style, this.stage, this.panel.el);
     this.open = ''; this.told = ''; this.want = {}; this.acTimers = {}; this.rooms = [];
     /* Escape does not close a page with a card from the YAML, where it may be meant for a form. */
-    this.fit = this.fit.bind(this); this.draw = this.draw.bind(this); this.onKey = (e) => { if (e.key === 'Escape' && this.open && !this.panel.own()) this.go(''); }; this.onBack = () => { if (this.pushed) { this.pushed = false; this.go('', true); } };
+    this.fit = this.fit.bind(this); this.draw = this.draw.bind(this); this.onKey = (e) => { if (e.key === 'Escape' && this.open && !this.panel.own()) this.go(''); };
+    /* Back closes the page. When this page's entry is still the current one, something on top of it was closed, such as a dialog. */
+    this.onBack = () => { if (this.pushed && (history.state || {}).picturebook !== this.entry) { this.pushed = false; this.go('', true); } };
     this.theme = window.matchMedia('(prefers-color-scheme: dark)'); this.touch = window.matchMedia('(hover: none) and (pointer: coarse)');
     [this.stage, this.panel.el].forEach((root) => { root.addEventListener('pointerdown', () => this.rest()); this.swipes(root); });
     /* Someone who types on a screen keyboard touches nothing in the page, but is still there. */
@@ -92,7 +94,7 @@ class PictureBookCard extends HTMLElement {
   pages() {
     const page = this.open.startsWith('@') ? this.open : '';
     this.stage.hidden = !!page;
-    if (page && this._hass) this.panel.show(panelPlan(page, this._hass, this.config, this.weather, this.kind), () => this._hass); else this.panel.clear();
+    if (page && this._hass) this.panel.show(panelPlan(page, this._hass, this.config, this.weather, this.opened), () => this._hass); else this.panel.clear();
   }
   /* On a phone the rows are packed again, so that each room stays wide enough to touch. */
   rowsFor(rooms) {
@@ -130,13 +132,14 @@ class PictureBookCard extends HTMLElement {
   go(open, back) {
     if (open === this.open) return;
     if (this.kind === 'phone') {
-      if (open) { try { history.pushState({ ...(history.state || {}), picturebook: 1 }, ''); this.pushed = true; } catch (e) { this.pushed = false; } } else if (this.pushed && !back) { this.pushed = false; history.back(); }
+      if (open) { try { this.entry = ((history.state || {}).picturebook || 0) + 1; history.pushState({ ...(history.state || {}), picturebook: this.entry }, ''); this.pushed = true; } catch (e) { this.pushed = false; } } else if (this.pushed && !back) { this.pushed = false; history.back(); }
     }
     if (this.kind !== 'wall') {
       if (open) this.was = window.scrollY;
       const y = open ? 0 : this.was || 0; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
     }
-    this.open = open; this.rest(); this.pages(); this.fit(); this.draw();
+    /* The calendar keeps the view it opened with, also when the device is turned. */
+    this.open = open; this.opened = this.kind; this.pages(); this.rest(); this.fit(); this.draw();
   }
   /* A tap on the weather or the date: a full page here, Home Assistant's own dialog, a pop-up or another view. */
   launch(target, page) {
@@ -145,8 +148,8 @@ class PictureBookCard extends HTMLElement {
     history.pushState(null, '', target.startsWith('#') ? location.pathname + location.search + target : target);
     window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
   }
-  /* The wall goes back to the whole home when nobody touches it. */
-  rest() { clearTimeout(this.idle); if (this.kind === 'wall' && this.open) this.idle = setTimeout(() => this.go(''), 90000); }
+  /* The wall goes back to the whole home when nobody touches it. A card from the YAML can have a form, which gets more time. */
+  rest() { clearTimeout(this.idle); if (this.kind === 'wall' && this.open) this.idle = setTimeout(() => this.go(''), this.panel.own() ? 300000 : 90000); }
   swipes(root) {
     let p = null; const on = (name, f) => root.addEventListener(name, f, { passive: false }), page = () => (root === this.stage ? root.querySelector('.page') : root);
     on('touchstart', (e) => {

@@ -85,7 +85,7 @@ calendar_card:
   enable_event_management: true
 ```
 
-On such a page Esc does nothing, and on a phone only a swipe on the title bar goes back, so that a form is not lost. The wall still goes back after 90 seconds without a touch or typing.
+On such a page Esc does nothing, and on a phone only a swipe on the title bar goes back, so that a form is not lost. The Back button of the phone or browser still leaves the page, and drops what was not saved. The wall goes back after 5 minutes without a touch or typing.
 
 ## Drawings
 

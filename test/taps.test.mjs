@@ -135,8 +135,27 @@ test('on the phone a page with a card from the YAML is swiped away from its titl
     send('touchstart', 10); send('touchmove', 100); send('touchmove', 250); send('touchend', 250); return card.open;
   }, from);
   assert.equal(await swipe('card'), '@calendar');
+  /* A dialog that opens on top and closes again leaves the page; Back after that leaves it. */
+  await page.evaluate(() => { history.pushState({ ...history.state, dialog: 1 }, ''); history.back(); }); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => card.open), '@calendar');
+  await page.evaluate(() => history.back()); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => card.open), '');
+  await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
   assert.equal(await swipe('.panel .bar'), '');
   await page.close();
+});
+test('turning the device does not rebuild the calendar, and a card from the YAML gets more time on the wall', { skip }, async () => {
+  const page = await open('computer', { date_tap: 'full' }); await stubCards(page);
+  await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => { const before = made.length; card.kind = 'phone'; push(); return made.length - before; }), 0);
+  await page.close();
+  const waits = [];
+  for (const calendar_card of [undefined, { type: 'custom:example-calendar' }]) {
+    const wall = await open('wall', { date_tap: 'full', calendar_card }); await stubCards(wall);
+    waits.push(await wall.evaluate(() => { const got = [], real = window.setTimeout; window.setTimeout = (f, ms) => { got.push(ms); return real(f, ms); }; card.go('@calendar'); window.setTimeout = real; return got.find((ms) => ms >= 60000); }));
+    await wall.close();
+  }
+  assert.deepEqual(waits, [90000, 300000]);
 });
 test('the calendar settings are checked', () => {
   const room = { rows: [['kitchen']] };
