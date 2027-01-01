@@ -45,7 +45,7 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 
 | Option for one room | Use |
 | --- | --- |
-| `picture` | The drawing, from the list below. Without it, the card uses the room name |
+| `picture` | The drawing, from the list below. Without it, the card chooses one from the room name. If it does not know the name, it uses `plain` |
 | `size` | small, medium, large |
 | `color` | teal, plum, yellow, olive, green, coral, indigo, blue, orange, aqua, pink, terracotta, lime, violet |
 | `name` | The name on the picture |
@@ -71,11 +71,16 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `garage` | Garage, carport |
 | `garden` | Garden, yard, patio, deck, balcony |
 | `guest` | Guest room |
-| `hall` | Hallway, entry, porch, stairs |
-| `kids` | Kids room, nursery, playroom |
+| `gym` | Home gym |
+| `hall` | Hallway, entry, porch, mudroom |
+| `kids` | Kids room, nursery, playroom, rumpus room |
 | `kitchen` | Kitchen, pantry |
 | `laundry` | Laundry, utility room |
-| `living` | Living room, lounge, family room, den |
+| `living` | Living room, lounge, family room, den, snug |
+| `plain` | All other rooms, such as a sunroom or conservatory |
+| `prayer` | Prayer room, meditation room |
+| `stairs` | Stairs, landing |
+| `storage` | Basement, attic, loft, closet, shed |
 | `study` | Study, home office, library |
 <!-- drawings -->
 

@@ -20,7 +20,9 @@ const base = `http://localhost:${server.address().port}/demo/index.html`, browse
 /* ---- docs/drawings.png: one room for each file in src/drawings/ ---- */
 {
   const names = readdirSync(join(root, 'src/drawings')).map((f) => f.slice(0, -3)).sort(), rows = [];
-  for (let i = 0; i < names.length; i += 4) rows.push(names.slice(i, i + 4));
+  /* At most four in a row, and the rows are equally full. */
+  const all = Math.ceil(names.length / 4);
+  for (let i = 0; i < all; i += 1) rows.push(names.slice(Math.round(i * names.length / all), Math.round((i + 1) * names.length / all)));
   const page = await browser.newPage({ viewport: { width: 1200, height: 170 + rows.length * 250 }, reducedMotion: 'reduce', deviceScaleFactor: 1.5 });
   await page.goto(`${base}?home=4&layout=computer`);
   await page.evaluate(([names, rows]) => {

@@ -39,17 +39,21 @@ test('the area name is not repeated, also with an old Home Assistant', () => {
   assert.deepEqual(findRooms(hass, read(h.config))[1].lights.map((l) => l.name), ['Counter Strip', 'Pendant']);
 });
 test('pictures are guessed from the room name', () => {
-  const want = { guest_bathroom: 'bathroom', kids_bedroom: 'kids', office: 'study', balcony: 'garden', master_bedroom: 'bedroom', lounge: 'living', attic: undefined };
+  const want = { guest_bathroom: 'bathroom', kids_bedroom: 'kids', office: 'study', balcony: 'garden', master_bedroom: 'bedroom', lounge: 'living', attic: 'storage', sunroom: undefined,
+    den: 'living', family_room: 'living', great_room: 'living', rumpus_room: 'kids', playroom: 'kids', backyard: 'garden', back_yard: 'garden', courtyard: 'garden', alfresco: 'garden', deck: 'garden', mudroom: 'hall', hallway: 'hall', upstairs_hallway: 'hall', landing: 'stairs', staircase: 'stairs',
+    utility_room: 'laundry', powder_room: 'bathroom', ensuite: 'bathroom', master_bath: 'bathroom', cloakroom: 'bathroom', downstairs_loo: 'bathroom', walk_in_closet: 'storage', master_closet: 'storage', garden_shed: 'storage', basement: 'storage', basement_bedroom: 'bedroom', loft_bedroom: 'bedroom',
+    box_room: 'storage', home_gym: 'gym', spare_room: 'guest', primary_suite: 'bedroom', home_theater: 'living', home_theatre: 'living', driveway: 'garage', meditation_room: 'prayer' };
   for (const [k, v] of Object.entries(want)) assert.equal(guessPicture(k), v, k);
-  for (const p of PICTURES) assert.equal(guessPicture(p), p);
+  for (const p of PICTURES.filter((x) => x !== 'plain')) assert.equal(guessPicture(p), p);
 });
+test('a room that matches no drawing gets the plain drawing', () => assert.equal(read({ rows: [['sunroom']] }).rooms[0].picture, 'plain'));
 test('the brief example works', () => {
   const c = read({ rows: [['living_room', 'dining', 'kitchen'], ['bedroom', 'office', 'bathroom']], rooms: { living_room: { picture: 'living', size: 'large' }, office: { picture: 'study', color: 'teal' } } });
   assert.deepEqual(c.rooms.map((r) => r.picture), ['living', 'dining', 'kitchen', 'bedroom', 'study', 'bathroom']);
 });
 test('a mistake in the YAML gives a clear message', () => {
   const bad = (c, m) => assert.throws(() => read(c), m);
-  bad({}, /List your rooms/); bad({ rows: [['attic']] }, /Choose a picture for room "attic"/); bad({ rows: [['kitchen', 'kitchen']] }, /two times/);
+  bad({}, /List your rooms/); bad({ rows: [['kitchen', 'kitchen']] }, /two times/);
   bad({ rows: [['hall']], rooms: { hall: { color: 'beige' } } }, /beige/); bad({ rows: [['hall']], rooms: { hall: { picture: 'pool' } } }, /pool/); bad({ rows: [['hall']], rooms: { kitchen: {} } }, /not in "rows"/);
 });
 test('fourteen rooms get fourteen colors', () => {
