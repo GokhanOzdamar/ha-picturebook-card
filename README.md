@@ -102,7 +102,9 @@ All homes in this repo are invented.
 
 ## Who made it
 
-Built with Claude. The author directed and tested it. Claude drew it and wrote the code.
+Built with Claude. The author directed it. Claude drew it and wrote the code.
+
+Version 0.1 is tested in a browser and in a clean Home Assistant with invented devices. It is not tested on a real wall panel yet.
 
 Blog post and live demo: https://diy.spsneo.com/home-as-a-picture/
 
