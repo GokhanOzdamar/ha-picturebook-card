@@ -125,7 +125,7 @@ header .wxslot{flex:none;width:30px;height:30px}
 .agenda .event{display:flex;align-items:center;gap:12px;min-height:30px;min-width:0}
 .agenda i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cal)}
 .agenda .when{display:flex;flex:none;align-items:baseline;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
-header .agenda .when b{width:80px;font-size:15px;font-weight:600;line-height:20px;letter-spacing:0;color:var(--text)}
+header .agenda .when b{width:94px;font-size:15px;font-weight:600;line-height:20px;letter-spacing:0;color:var(--text)}
 header .agenda .when span{min-width:66px;font-size:14px;line-height:20px}
 header .agenda .what{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:500;color:var(--text)}
 header .agenda .note{font-size:15px;line-height:20px}
@@ -322,7 +322,7 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 }
 /* The grid of a wide screen is set on the forecast itself, so it needs the size of the page around it. */
 .sky-page{container-type:size}
-@container (min-width:700px) and (min-aspect-ratio:6/5){.cards>.forecast{grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:minmax(0,40%) minmax(0,1fr);grid-template-areas:"now hours" "now days"}}
+@container (min-width:700px) and (min-aspect-ratio:6/5){.cards>.forecast{flex-basis:400px;min-height:400px;grid-template-columns:minmax(0,34%) minmax(0,1fr);grid-template-rows:minmax(0,40%) minmax(0,1fr);grid-template-areas:"now hours" "now days"}}
 
 /* ---- phone ---- */
 .phone{--gap:6px;--band:38px;--foot:48px;--size:17px;overflow-x:clip}
@@ -338,7 +338,7 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .phone.rich .agenda{margin:4px 0 0;padding:6px 0 0;border-radius:0}
 .phone.rich .agenda::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--faint)}
 .phone .agenda .event{min-height:32px}
-.phone .agenda .when{flex-direction:column;align-items:flex-start;gap:0;width:78px}
+.phone .agenda .when{flex-direction:column;align-items:flex-start;gap:0;width:88px}
 header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .phone header .agenda .when b{width:auto;font-size:13px;line-height:16px}
 .phone header .agenda .when span{min-width:0;font-size:12px;line-height:15px}

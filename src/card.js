@@ -309,7 +309,10 @@ class PictureBookCard extends HTMLElement {
     out.clock = text({ hour: 'numeric', minute: '2-digit', hourCycle: twelve ? 'h12' : 'h23' }).filter((p) => p.type === 'hour' || p.type === 'minute').map((p) => p.value).join(':');
     out.date = text({ weekday: 'long', day: 'numeric', month: 'long' }).map((p) => p.value).join('');
     const w = this.weather, deg = w ? this.att(w, 'temperature') : undefined, state = w ? this.val(w) : '', down = sun ? moon : night;
-    out.degrees = deg === undefined || deg === null ? '' : Math.round(deg) + '°'; out.sky = conditionWord(state, down) || 'Forecast'; out.weather = this.kind === 'wall' ? [out.degrees, conditionWord(state, down)].filter(Boolean).join(', ') : conditionWord(state, down);
+    out.degrees = deg === undefined || deg === null ? '' : Math.round(deg) + '°'; out.sky = conditionWord(state, down) || 'Forecast';
+    /* The wall, and a phone with the short header, have no large temperature, so the words carry it. */
+    const short = this.kind === 'wall' || (this.kind === 'phone' && !!(this.config.dateTap || this.config.agenda.length));
+    out.weather = [short ? out.degrees : '', conditionWord(state, down)].filter(Boolean).join(short ? ', ' : '');
     this.icon = `${state}${down ? ' night' : ''}`;
     if (this.config.agenda.length) {
       const a = this.agenda.view(now), some = a.events.length > 0;

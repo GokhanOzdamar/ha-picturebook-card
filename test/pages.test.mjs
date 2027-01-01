@@ -135,6 +135,23 @@ test('a calendar that waits for its turn is not called silent', { skip }, async 
   await page.close();
 });
 
+test('a short wall tablet shows the whole forecast, a phone keeps the temperature, and long labels are not cut', { skip }, async () => {
+  const short = await open({ calendars: [], more: { weather_tap: 'full' } });
+  await short.setViewportSize({ width: 962, height: 545 }); await short.waitForTimeout(100);
+  await short.getByTitle('Open the forecast').click(); await short.waitForTimeout(150);
+  assert.deepEqual(await short.evaluate(() => { const box = card.shadowRoot.querySelector('.cards'); return [box.scrollHeight - box.clientHeight, [...box.querySelectorAll('li')].filter((e) => e.scrollHeight > e.clientHeight + 1).length]; }), [0, 0]);
+  await short.close();
+  for (const layout of ['wall', 'phone']) {
+    const page = await open({ layout, calendars: ['calendar.a'], more: { date_tap: 'full' } });
+    assert.match(await page.evaluate(() => card.shadowRoot.querySelector('header .weather').textContent + (card.shadowRoot.querySelector('header .degrees') || {}).textContent), /16°/);
+    assert.ok(await page.evaluate(() => {
+      const row = card.shadowRoot.querySelector('.agenda'); row.insertAdjacentHTML('afterbegin', '<span class="event"><i></i><span class="when"><b>Wed, Sep 30</b><span>Until 12:00 PM</span></span><span class="what">x</span></span>');
+      return [...row.querySelector('.when').children].every((e) => e.scrollWidth <= e.clientWidth);
+    }), layout);
+    await page.close();
+  }
+});
+
 test('without calendars there is no list and no request', { skip }, async () => {
   const page = await open({ calendars: [] });
   assert.equal(await agenda(page), null); assert.equal(await page.evaluate(() => home.requests.length), 0);
