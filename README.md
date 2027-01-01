@@ -67,8 +67,25 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view` |
 | `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
 | `calendars` | The calendars on the calendar page, for example `[calendar.family]`. Without it, all calendars that are not hidden |
+| `calendar_card` | Another card for the calendar page, written as on a dashboard, with its `type`. See below |
 
 The pages that `full` opens show Home Assistant's own weather and calendar cards. They are for reading only: a touch on an event or the forecast opens nothing. Their times follow the Home Assistant profile, not the browser. An earlier version of the card does not know `full`, so remove it before you go back to one.
+
+### Your own calendar card
+
+With `calendar_card`, the calendar page shows your card in place of Home Assistant's calendar, and `calendars` is not used. Install that card first. Its own settings decide what a touch can do, so if it allows adding and editing events, anyone at the screen can do that with the rights of the signed-in user. For example, with [Daylight Calendar Card](https://github.com/superdingo101/daylight-calendar-card):
+
+```yaml
+date_tap: full
+calendar_card:
+  type: custom:daylight-calendar-card
+  entities:
+    - calendar.family
+  compact_height: true      # fills the page
+  enable_event_management: true
+```
+
+On such a page Esc does nothing, and on a phone only a swipe on the title bar goes back, so that a form is not lost. The Back button of the phone or browser still leaves the page, and drops what was not saved. The wall goes back after 5 minutes without a touch or typing.
 
 ## Drawings
 
