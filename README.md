@@ -4,6 +4,8 @@ Your home as a picture book, on your Home Assistant dashboard. No floor plan and
 
 ![An invented home with eight rooms. A touch opens the living room. Then the evening comes, and the lights go on.](docs/home.webp)
 
+> **This card is in beta.** It works, but you can find faults, and options can change. Your feedback helps: [report a fault, share an idea or ask for a drawing](https://github.com/spsneo/ha-picturebook-card/issues).
+
 - The card finds the lights, fans, AC, curtains, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
 - Touch a room to open it. The small bulb button works like the switch by the door.
 - Color means which room. Glow means that a light is on.
