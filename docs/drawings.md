@@ -30,7 +30,7 @@ Keep the top 50 units free, because the room name is there.
 | `glass` | Window glass, a mirror or an empty screen |
 | `line` | A line with no fill |
 | `lamp` | A lampshade or a bulb. It becomes bright when a light is on |
-| `plant` | Leaves |
+| `plant` | Leaves. Use one path for each plant, and start it at the stem: `M392 190…`. The leaves turn around that point while a fan is on |
 
 Do not write a color, a style or an animation in the art.
 
