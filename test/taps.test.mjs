@@ -100,11 +100,50 @@ test('an open page follows entities that arrive late, and keeps its cards otherw
   assert.deepEqual((await panel(page)).cards.map((c) => c.forecast_type), ['daily', 'hourly']);
   await page.close();
 });
+test('a card from the YAML takes the calendar page as written, away from the styles of the page, and its settings decide', { skip }, async () => {
+  const own = { type: 'custom:example-calendar', entities: ['calendar.beta'], enable_event_management: true, nested: { a: [1, null] } };
+  const page = await open('wall', { date_tap: 'full', calendar_card: own }); await stubCards(page);
+  await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
+  const s = await panel(page); assert.ok(s.shown && s.stage && s.fed); assert.deepEqual(s.cards, [own]);
+  const got = await page.evaluate(() => {
+    const seen = [], el = made.at(-1), fire = (name, more) => el.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, ...more }));
+    ['show-dialog', 'hass-more-info', 'll-rebuild'].forEach((n) => window.addEventListener(n, () => seen.push(n)));
+    fire('show-dialog'); fire('hass-more-info');
+    const apart = el.getRootNode() !== card.shadowRoot, selectable = getComputedStyle(el).userSelect;
+    const rested = [], rest = card.rest; card.rest = () => rested.push(1); fire('input'); fire('keydown'); card.rest = rest;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); const stayed = card.open;
+    const before = made.length; fire('ll-rebuild');
+    return { seen, apart, selectable, rested: rested.length, stayed, before };
+  });
+  await page.waitForTimeout(100);
+  assert.deepEqual(got.seen, ['show-dialog', 'hass-more-info']);
+  assert.ok(got.apart); assert.notEqual(got.selectable, 'none'); assert.equal(got.rested, 2); assert.equal(got.stayed, '@calendar');
+  assert.equal(await page.evaluate(() => made.length), got.before + 1); assert.deepEqual((await panel(page)).cards, [own]);
+  /* The forecast page stays read-only afterwards. */
+  assert.deepEqual(await page.evaluate(async () => {
+    card.config.weatherTap = 'full'; card.go(''); card.go('@weather'); await new Promise((ok) => setTimeout(ok, 50));
+    const seen = []; window.addEventListener('show-dialog', () => seen.push(1)); made.at(-1).dispatchEvent(new CustomEvent('show-dialog', { bubbles: true, composed: true })); return seen;
+  }), []);
+  await page.close();
+});
+test('on the phone a page with a card from the YAML is swiped away from its title bar only', { skip }, async () => {
+  const page = await open('phone', { date_tap: 'full', calendar_card: { type: 'custom:example-calendar' } }, { hasTouch: true }); await stubCards(page);
+  await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
+  const swipe = (from) => page.evaluate((selector) => {
+    const el = selector === 'card' ? made.at(-1) : card.shadowRoot.querySelector(selector);
+    const send = (type, x) => { const t = new Touch({ identifier: 1, target: el, clientX: x, clientY: 40 }); el.dispatchEvent(new TouchEvent(type, { bubbles: true, composed: true, cancelable: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] })); };
+    send('touchstart', 10); send('touchmove', 100); send('touchmove', 250); send('touchend', 250); return card.open;
+  }, from);
+  assert.equal(await swipe('card'), '@calendar');
+  assert.equal(await swipe('.panel .bar'), '');
+  await page.close();
+});
 test('the calendar settings are checked', () => {
   const room = { rows: [['kitchen']] };
   assert.equal(readConfig({ ...room, weather_tap: 'full', date_tap: 'full' }, []).dateTap, 'full');
   assert.deepEqual(readConfig({ ...room, calendars: 'calendar.home' }, []).calendars, ['calendar.home']);
   assert.throws(() => readConfig({ ...room, calendars: ['light.kitchen'] }, []), /calendars/);
+  for (const bad of ['custom:example-calendar', {}, [{ type: 'calendar' }]]) assert.throws(() => readConfig({ ...room, calendar_card: bad }, []), /calendar_card/);
 });
 test('a tap target outside this Home Assistant is refused', () => {
   const room = { rows: [['kitchen']] };

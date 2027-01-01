@@ -19,9 +19,12 @@ class PictureBookCard extends HTMLElement {
     this.stage = document.createElement('div'); this.stage.className = 'stage';
     this.panel = makePanel(() => this.go('')); this.shadowRoot.append(style, this.stage, this.panel.el);
     this.open = ''; this.told = ''; this.want = {}; this.acTimers = {}; this.rooms = [];
-    this.fit = this.fit.bind(this); this.draw = this.draw.bind(this); this.onKey = (e) => { if (e.key === 'Escape' && this.open) this.go(''); }; this.onBack = () => { if (this.pushed) { this.pushed = false; this.go('', true); } };
+    /* Escape does not close a page with a card from the YAML, where it may be meant for a form. */
+    this.fit = this.fit.bind(this); this.draw = this.draw.bind(this); this.onKey = (e) => { if (e.key === 'Escape' && this.open && !this.panel.own()) this.go(''); }; this.onBack = () => { if (this.pushed) { this.pushed = false; this.go('', true); } };
     this.theme = window.matchMedia('(prefers-color-scheme: dark)'); this.touch = window.matchMedia('(hover: none) and (pointer: coarse)');
     [this.stage, this.panel.el].forEach((root) => { root.addEventListener('pointerdown', () => this.rest()); this.swipes(root); });
+    /* Someone who types on a screen keyboard touches nothing in the page, but is still there. */
+    ['keydown', 'input'].forEach((name) => this.panel.el.addEventListener(name, () => this.rest(), true));
   }
   setConfig(config) {
     this.config = readConfig(config, Object.keys(COLORS));
@@ -148,8 +151,9 @@ class PictureBookCard extends HTMLElement {
     let p = null; const on = (name, f) => root.addEventListener(name, f, { passive: false }), page = () => (root === this.stage ? root.querySelector('.page') : root);
     on('touchstart', (e) => {
       p = null; if (this.kind !== 'phone' || !this.open || e.touches.length > 1) return; e.stopPropagation();
-      /* A forecast scrolls sideways, so on its page the swipe starts at the left edge or on the title bar. */
-      if (root !== this.stage && e.touches[0].clientX - root.getBoundingClientRect().left > 32 && !e.composedPath().some((n) => n.classList && n.classList.contains('bar'))) return;
+      /* A forecast scrolls sideways, so on its page the swipe starts at the left edge or on the title bar. A card from the YAML
+         has swipes and dialogs of its own, so there it starts on the title bar only. */
+      if (root !== this.stage && !e.composedPath().includes(root.querySelector('.bar')) && (this.panel.own() || e.touches[0].clientX - root.getBoundingClientRect().left > 32)) return;
       p = { x: e.touches[0].clientX, y: e.touches[0].clientY, at: Date.now() };
     });
     on('touchmove', (e) => {
