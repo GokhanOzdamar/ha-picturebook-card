@@ -1,9 +1,8 @@
 /* Runs the built card in a real browser with the invented homes. It needs Playwright; without it these tests are skipped. */
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { serveDemo } from '../tools/serve.mjs';
 
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch (e) { /* skipped below */ }
 const skip = chromium ? false : 'Playwright is not installed';
@@ -11,8 +10,7 @@ const SIZE = { wall: { width: 1280, height: 800 }, phone: { width: 390, height: 
 let server, browser, base;
 before(async () => {
   if (skip) return;
-  server = createServer(async (q, r) => { const f = q.url.split('?')[0]; try { const d = await readFile(new URL('..' + f, import.meta.url)); r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
-  await new Promise((ok) => server.listen(0, ok)); base = `http://localhost:${server.address().port}/demo/index.html`; browser = await chromium.launch();
+  ({ server, base } = await serveDemo()); browser = await chromium.launch();
 });
 after(async () => { if (browser) await browser.close(); if (server) server.close(); });
 
@@ -143,6 +141,63 @@ test('the new state shows at once. After an error it goes back, with a message',
   await page.evaluate(() => { const old = home.hass; home.hass = () => ({ ...old(), callService: async () => { await new Promise((r) => setTimeout(r, 200)); throw new Error('test'); } }); push(); });
   const bulb = page.getByRole('button', { name: 'Kitchen lights' }); await bulb.click(); await page.waitForTimeout(60); assert.equal(await bulb.getAttribute('aria-pressed'), 'true');
   await page.waitForTimeout(300); assert.equal(await bulb.getAttribute('aria-pressed'), 'false'); assert.match(await page.getByRole('status').textContent(), /did not work/); await page.close();
+});
+test('a device without a signal gets no command', { skip }, async () => {
+  const { page, calls } = await open(8, 'wall', '&layout=wall');
+  await page.evaluate(async () => {
+    const ids = ['fan.living_room_ceiling_fan', 'climate.living_room_ac', 'media_player.living_room_tv', 'media_player.living_room_speaker'];
+    ids.forEach((id, i) => home.put(id, i % 2 ? 'unknown' : 'unavailable')); push();
+    const r = card.rooms.find((x) => x.key === 'living_room'), p = card.page(r, card.room(r, 0), 0);
+    card.setFan(r.fans[0], true); card.setFan(r.fans[0], 2); card.setMode(ids[1], 'cool'); card.warm(ids[1], 1); card.setVolume(ids[3], 50); p.media.forEach((m) => m.flip());
+    await new Promise((ok) => setTimeout(ok, 900));
+  });
+  assert.deepEqual(await calls(), []); assert.deepEqual(await page.evaluate(() => Object.keys(card.want)), []); await page.close();
+});
+test('a command that waits is dropped when the device goes away', { skip }, async () => {
+  const { page, calls } = await open(8, 'wall', '&layout=wall&lights=off');
+  await page.evaluate(() => {
+    /* A home that takes commands and never answers. */
+    const old = home.hass; home.hass = () => ({ ...old(), callService: async (domain, service, data, target) => { home.calls.push({ domain, service, data, target }); } }); push();
+    card.setLights(['light.living_room_ceiling', 'light.living_room_track'], true); card.warm('climate.living_room_ac', 1);
+    home.put('light.living_room_ceiling', 'unavailable'); home.put('climate.living_room_ac', 'unavailable'); push();
+  });
+  await page.waitForTimeout(4300);
+  assert.deepEqual((await calls()).map((c) => [c.service, c.target.entity_id]), [['turn_on', ['light.living_room_ceiling', 'light.living_room_track']], ['turn_on', ['light.living_room_track']]]); await page.close();
+});
+test('a value that was just touched is dropped when its device goes away or its command is cancelled', { skip }, async () => {
+  const { page, calls } = await open(8, 'wall', '&layout=wall');
+  const got = await page.evaluate(async () => {
+    const old = home.hass; home.hass = () => ({ ...old(), callService: async () => {} }); push();
+    const cover = 'cover.living_room_curtain', fan = 'fan.living_room_ceiling_fan';
+    card.move([cover], false); card.setFan({ id: fan, speeds: 5 }, 5);
+    home.put(cover, 'unavailable'); home.put(fan, 'unavailable'); push();
+    const away = Object.keys(card.want);
+    home.hass = old; push(); card.warm('climate.living_room_ac', 1); card.remove();
+    await new Promise((ok) => setTimeout(ok, 900));
+    return [away, Object.keys(card.want)];
+  });
+  assert.deepEqual(got, [[], []]); assert.deepEqual(await calls(), []); await page.close();
+});
+test('two ACs changed quickly both get their temperature', { skip }, async () => {
+  const { page, calls } = await open(8, 'wall', '&layout=wall');
+  const ids = await page.evaluate(() => { const ids = card.rooms.flatMap((r) => r.acs.map((a) => a.id)).slice(0, 2); ids.forEach((id) => { home.put(id, 'cool', { temperature: 22 }); }); push(); ids.forEach((id) => card.warm(id, 1)); return ids; });
+  assert.equal(ids.length, 2); await page.waitForTimeout(900);
+  assert.deepEqual((await calls()).map((c) => [c.target.entity_id, c.data.temperature]), ids.map((id) => [id, 23])); await page.close();
+});
+test('a new configuration is drawn at once', { skip }, async () => {
+  const { page } = await open(8, 'computer', '&layout=computer');
+  await page.evaluate(() => card.setConfig({ ...home.config, layout: 'computer', rooms: { ...home.config.rooms, kitchen: { name: 'Cookroom' } } }));
+  await roomButton(page, 'Cookroom').waitFor({ timeout: 500 }); await page.close();
+});
+test('a curtain without a signal does not change the picture of the others', { skip }, async () => {
+  const { page } = await open(8, 'wall', '&layout=wall');
+  const got = await page.evaluate(() => {
+    home.put('cover.one', 'closed', { current_position: 0 }); home.put('cover.two', 'unavailable'); push();
+    const r = { curtains: { main: ['cover.one', 'cover.two'], sheer: [] } }, mixed = [card.curtain(r), card.opening(r)];
+    home.put('cover.one', 'unavailable', { current_position: null }); push();
+    return [...mixed, card.curtain(r), card.opening(r)];
+  });
+  assert.deepEqual(got, ['closed', 'Closed', 'open', 'No signal']); await page.close();
 });
 test('a room without an area says what to change', { skip }, async () => {
   const { page } = await open(4, 'computer', '&layout=computer'); await page.evaluate(() => { card.setConfig({ rows: [['garden']] }); card.go('garden'); }); await page.waitForTimeout(150);

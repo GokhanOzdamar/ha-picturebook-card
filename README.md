@@ -16,14 +16,16 @@ Your home as a picture book, on your Home Assistant dashboard. No floor plan and
 <!-- ha-marketplace:exclude-start -->
 ## Install
 
+These steps install this fork of [spsneo/ha-picturebook-card](https://github.com/spsneo/ha-picturebook-card).
+
 **Home Assistant 2026.11 or later.** You must be an administrator, and the Marketplace asks you to connect a GitHub account.
 
 1. Go to **Settings > Marketplace**.
-2. Select **Add from link**, and enter `https://github.com/spsneo/ha-picturebook-card`.
+2. Select **Add from link**, and enter `https://github.com/GokhanOzdamar/ha-picturebook-card`.
 3. Open **Picturebook Card** in the list, and install it.
 4. If Home Assistant asks for a restart, restart it. Then reload the browser.
 
-[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=spsneo&repository=ha-picturebook-card&category=plugin)
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=GokhanOzdamar&repository=ha-picturebook-card&category=plugin)
 
 **Before Home Assistant 2026.11, with HACS.** In HACS, open the menu with the three dots, select **Custom repositories**, and add the same address with the type **Dashboard**. Then download the card and reload the browser.
 
