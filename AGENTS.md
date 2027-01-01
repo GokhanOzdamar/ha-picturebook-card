@@ -19,8 +19,8 @@ Issues for this fork are tracked in the owner's private operations repository,
 - No packages at run time and no network calls or browser storage.
 - Anything that sends a command must ignore unavailable entities, and a touch must never
   send a command by accident.
-- Keep LF line endings (`git config core.autocrlf false`). With CRLF the build leaves
-  `import` lines in `dist/`.
+- Keep LF line endings (`.gitattributes` does this). With CRLF the build leaves `import`
+  lines in `dist/`.
 
 ## Build and test
 
