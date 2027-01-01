@@ -133,7 +133,7 @@ class PictureBookCard extends HTMLElement {
   /* The small weather drawing on its tile. */
   drawIcon() {
     const slot = this.stage.querySelector('.wxslot'); if (!slot || slot.drawn === this.icon) return;
-    const [state, night] = this.icon.split(' '); slot.drawn = this.icon; slot.innerHTML = skyIcon(state, !!night, 44);
+    const [state, night] = this.icon.split(' '); slot.drawn = this.icon; slot.innerHTML = skyIcon(state, !!night, 30);
   }
 
   /* ---- moving between pages ---- */
@@ -308,7 +308,6 @@ class PictureBookCard extends HTMLElement {
     const twelve = clock === '12' || (clock !== '24' && /^h1[12]$/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle));
     out.clock = text({ hour: 'numeric', minute: '2-digit', hourCycle: twelve ? 'h12' : 'h23' }).filter((p) => p.type === 'hour' || p.type === 'minute').map((p) => p.value).join(':');
     out.date = text({ weekday: 'long', day: 'numeric', month: 'long' }).map((p) => p.value).join('');
-    out.weekday = text({ weekday: 'long' }).map((p) => p.value).join(''); out.monthDay = text({ day: 'numeric', month: 'long' }).map((p) => p.value).join(''); out.dayNum = now.getDate();
     const w = this.weather, deg = w ? this.att(w, 'temperature') : undefined, state = w ? this.val(w) : '', down = sun ? moon : night;
     out.degrees = deg === undefined || deg === null ? '' : Math.round(deg) + '°'; out.sky = conditionWord(state, down) || 'Forecast'; out.weather = this.kind === 'wall' ? [out.degrees, conditionWord(state, down)].filter(Boolean).join(', ') : conditionWord(state, down);
     this.icon = `${state}${down ? ' night' : ''}`;

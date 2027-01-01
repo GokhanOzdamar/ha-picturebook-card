@@ -76,16 +76,14 @@ const SKY = `<div class="sky" aria-hidden="true"><x-if on="sunUp"><svg class="or
 
 /* `rows` holds lists of room numbers. */
 /* Wraps a part of the header in a button, only when the YAML says what a tap opens. */
-const tap = (click, label, kind, inner) => `<button class="tap tile ${kind}" @click="${click}" title="${label}">${inner}</button>`;
-/* A page of a wall calendar with the day on it. */
-const DAY_ICON = '<svg class="daypage" width="42" height="42" viewBox="0 0 44 44" aria-hidden="true"><rect x="3" y="7" width="38" height="34" rx="8" class="leaf"/><path d="M3 18v-3a8 8 0 0 1 8-8h22a8 8 0 0 1 8 8v3z" class="band"/><path d="M13 3v8M31 3v8" class="rings"/><text x="22" y="35" text-anchor="middle">{{dayNum}}</text></svg>';
-const AGENDA = `<x-if on="agenda"><button class="tile agenda" @click="openAgenda" title="Show all events">
+const tap = (click, label, kind, inner) => `<button class="tap ${kind}" @click="${click}" title="${label}">${inner}</button>`;
+const AGENDA = `<x-if on="agenda"><button class="agenda" @click="openAgenda" title="Show all events">
   <x-for each="agenda.events" as="e"><span class="event" style="--cal:{{e.color}}"><i></i><span class="when"><b>{{e.when}}</b><span>{{e.time}}</span></span><span class="what">{{e.title}}</span></span></x-for>
   <x-if on="agenda.note"><span class="note">{{agenda.note}}</span></x-if>
   <x-if on="agenda.warn"><span class="note warn">{{agenda.warn}}</span></x-if></button></x-if>`;
 
 export const homeHtml = (rooms, rows, phone, taps = {}) => `<div class="{{cls}}">${SKY}
-  <header><b class="clock">{{clock}}</b>${taps.weather ? '' : '<b class="degrees">{{degrees}}</b>'}<div class="info"><div class="tiles${taps.date || taps.weather ? '' : ' plain'}">${taps.date ? tap('openDate', 'Open the calendar', 'tap-date', `${DAY_ICON}<span class="words"><b>{{weekday}}</b><span class="date">{{monthDay}}</span></span>`) : '<span class="date">{{date}}</span>'}${taps.weather ? tap('openWeather', 'Open the forecast', 'tap-weather', '<span class="wxslot"></span><span class="words"><b class="deg">{{degrees}}</b><span class="weather">{{sky}}</span></span>') : '<span class="weather">{{weather}}</span>'}</div><span class="sum">{{sum}}</span></div>${AGENDA}</header>
+  <header><b class="clock">{{clock}}</b>${taps.weather ? '' : '<b class="degrees">{{degrees}}</b>'}<div class="info"><div class="tiles${taps.date || taps.weather ? '' : ' plain'}">${taps.date ? tap('openDate', 'Open the calendar', 'tap-date', '<span class="date">{{date}}</span>') : '<span class="date">{{date}}</span>'}${taps.weather ? tap('openWeather', 'Open the forecast', 'tap-weather', '<span class="wxslot"></span><span class="weather">{{degrees}} {{sky}}</span>') : '<span class="weather">{{weather}}</span>'}</div><span class="sum">{{sum}}</span></div>${AGENDA}</header>
   <div class="stagebox"><div class="plan">${rows.map((row) => `<div class="row" style="--n:${row.length};--sum:${row.reduce((a, i) => a + rooms[i].width, 0)};--up:${phone && row.some((i) => rooms[i].fans.length || rooms[i].acs.length) ? 20 : 52}">${row.map((i) => tile(rooms[i], i, phone)).join('')}</div>`).join('')}</div></div>
   <x-if on="full">${page(rooms)}</x-if>
   <x-if on="told"><div class="toast" role="status">{{told}}</div></x-if></div>`;

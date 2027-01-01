@@ -64,8 +64,8 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `layout` | auto, wall, phone, computer |
 | `weather` | The weather entity. Without it, the card uses the first one |
 | `theme` | auto (the wall follows the sun), device (always follows the light or dark theme of the device) |
-| `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view`. With it, the weather stands in the header as a button |
-| `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the date stands in the header as a button, on the phone and computer too |
+| `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view`. With it, a tap on the weather in the header opens it |
+| `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
 | `calendars` | Calendars for the next events on the home page and for the calendar page, for example `[calendar.family]`. See below. Without it there is no list of events, and the calendar page shows all calendars that are not hidden |
 | `calendar_card` | Another card for the calendar page, written as on a dashboard, with its `type`. See below |
 

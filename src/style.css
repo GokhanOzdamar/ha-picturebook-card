@@ -107,30 +107,26 @@ header .sum{color:var(--text);font-weight:600}
 header b{font-weight:500;line-height:1;letter-spacing:-2px;white-space:nowrap}
 .clock,.date{display:none}
 .degrees:empty{display:none}
-.info{display:flex;flex-direction:column;gap:6px;min-width:0}
-.tiles{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
-.tiles.plain{flex-direction:column;gap:0}
-/* What can be touched in the header is a tile that stands a little above the sky. */
-.tile{position:relative;background:var(--card);color:var(--text);border-radius:18px;box-shadow:0 3px 0 rgba(70,45,20,.18),0 0 0 1px var(--faint)}
-.tile:active{translate:0 2px;box-shadow:0 1px 0 rgba(70,45,20,.18),0 0 0 1px var(--faint)}
-header .tap{display:flex;align-items:center;gap:10px;min-height:52px;min-width:44px;padding:3px 16px 3px 7px;text-align:left}
-header .words{display:flex;flex-direction:column;min-width:0}
-header .tap .words b{font-size:19px;font-weight:600;line-height:22px;letter-spacing:-.3px}
-header .tap .words span{font-size:15px;line-height:19px;font-weight:500;color:var(--quiet);white-space:nowrap}
-header .tap .date{display:block}
-header .wxslot{flex:none;width:44px;height:44px}
-.daypage{flex:none}
-.daypage .leaf{fill:#FFFDF8}.daypage .band{fill:#C95F4B}.daypage .rings{stroke:#6E2F38;stroke-width:3.5;stroke-linecap:round}
-.daypage text{fill:#2A221B;font-size:17px;font-weight:700}
+.info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tiles{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
+.tiles.plain{flex-direction:column;align-items:flex-start}
+/* What can be touched in the header is written straight on the sky. It answers a press with a soft shade, and shows no frame. */
+header .tap,header .agenda{border-radius:12px;padding:0 10px;margin:0 -10px;text-align:left}
+header .tap{display:flex;align-items:center;gap:8px;min-height:44px;min-width:44px}
+header .tap:active,header .agenda:active{background:var(--faint)}
+@media (hover:hover){header .tap:hover,header .agenda:hover{background:var(--faint)}}
+header .tap .date{display:block;font-size:20px;font-weight:600;color:var(--text);white-space:nowrap}
+header .tap .weather{font-size:18px;white-space:nowrap}
+header .wxslot{flex:none;width:30px;height:30px}
 
 /* ---- the next events ---- */
-.agenda{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:48px;padding:5px 14px 5px 12px;text-align:left}
-.agenda .event{display:flex;align-items:center;gap:10px;min-height:30px;min-width:0}
-.agenda i{flex:none;width:6px;height:24px;border-radius:3px;background:var(--cal)}
-.agenda .when{display:flex;flex:none;align-items:baseline;gap:6px;width:150px;white-space:nowrap}
-header .agenda .when b{font-size:15px;font-weight:700;line-height:18px;letter-spacing:0;color:var(--text)}
-header .agenda .when span{font-size:14px;line-height:18px}
-header .agenda .what{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:600;color:var(--text)}
+.agenda{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:44px}
+.agenda .event{display:flex;align-items:center;gap:12px;min-height:30px;min-width:0}
+.agenda i{flex:none;width:8px;height:8px;border-radius:50%;background:var(--cal)}
+.agenda .when{display:flex;flex:none;align-items:baseline;gap:6px;white-space:nowrap;font-variant-numeric:tabular-nums}
+header .agenda .when b{width:80px;font-size:15px;font-weight:600;line-height:20px;letter-spacing:0;color:var(--text)}
+header .agenda .when span{min-width:66px;font-size:14px;line-height:20px}
+header .agenda .what{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px;font-weight:500;color:var(--text)}
 header .agenda .note{font-size:15px;line-height:20px}
 header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .night header .agenda .warn{color:#FFB08F}
@@ -333,18 +329,19 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .phone header b{font-size:50px}
 .phone .orb{left:auto;right:20px;top:22px}
 .phone .stars{display:none}
-.phone.rich header{flex-direction:column;align-items:stretch;gap:5px;padding:6px 10px 18px}
+.phone.rich header{flex-direction:column;align-items:stretch;gap:2px;padding:6px 18px 18px}
 .phone.rich header>.degrees{display:none}
-.phone.rich .sum{order:-1;display:flex;align-items:center;min-height:30px;padding:0 52px 0 6px;font-size:15px;line-height:17px}
-.phone.rich .plain{padding-left:6px}
-.phone.rich .tiles:not(.plain){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.phone.rich .tap{padding-right:8px;gap:8px}
+.phone.rich .sum{order:-1;display:flex;align-items:center;min-height:30px;padding:0 52px 0 0;font-size:15px;line-height:17px}
+.phone.rich .tiles:not(.plain){justify-content:space-between;column-gap:20px}
 .phone.rich .orb{right:14px;top:4px;width:32px;height:32px}
+.phone.rich .agenda{margin:4px 0 0;padding:6px 0 0;border-radius:0}
+.phone.rich .agenda::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:var(--faint)}
 .phone .agenda .event{min-height:32px}
 .phone .agenda .when{flex-direction:column;align-items:flex-start;gap:0;width:78px}
 header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.phone header .agenda .when b{font-size:13px;line-height:16px}
-.phone header .agenda .when span{font-size:12px;line-height:15px}
+.phone header .agenda .when b{width:auto;font-size:13px;line-height:16px}
+.phone header .agenda .when span{min-width:0;font-size:12px;line-height:15px}
+.phone.rich header .sum,.computer.rich header .sum{color:var(--quiet);font-weight:500}
 .phone.has-agenda .sky{height:180px}
 .phone .plan{margin-top:-14px;padding:8px 8px 20px;border-radius:22px 22px 0 0}
 .phone .row{height:auto}
@@ -360,10 +357,12 @@ header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:e
 
 /* ---- computer ---- */
 .computer{--gap:8px;--band:40px;--foot:50px;--size:18px;display:flex;flex-direction:column;padding:0 24px 24px;min-height:var(--h)}
-.computer header{min-height:140px;padding:12px 0;flex:none;flex-wrap:wrap;align-content:center;gap:12px 20px}
+.computer header{min-height:140px;padding:12px 0;flex:none;flex-wrap:wrap;align-content:center;gap:16px 40px}
 .computer.has-agenda header{padding-right:104px}
 .computer.has-agenda .orb{left:auto;right:12px}
-.computer .agenda{flex:1 1 420px;max-width:660px;min-height:104px}
+/* Beside the events the stars stand near the moon, so none of them sits between the letters. */
+.has-agenda .stars{left:auto;right:40px;width:300px;transform:none}
+.computer .agenda{flex:1 1 420px;max-width:660px;min-height:96px}
 .computer header b{font-size:60px}
 .computer header span{font-size:18px}
 /* The rooms take the height that the header leaves, but a row never gets lower than it can be. */
@@ -383,10 +382,13 @@ header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:e
 .wall .date{display:block;font-size:24px;line-height:30px;font-weight:600;color:var(--text)}
 .wall .weather{font-size:20px;line-height:26px}
 .wall .sum{position:absolute;right:12px;top:calc(var(--head)*.5 - 18px);font-size:20px;line-height:28px;max-width:420px;text-align:right}
-.wall .tiles:not(.plain){flex-direction:column;gap:8px}
-.wall header .tap{min-height:max(52px,var(--tap,52px))}
-.wall.has-agenda header{gap:22px}
-.wall .agenda{flex:0 1 450px;align-self:center;height:calc(var(--head) - 16px);max-height:128px;margin-bottom:-2px}
+.wall .tiles:not(.plain){flex-direction:column;align-items:flex-start}
+.wall header .tap{min-height:max(44px,var(--tap,44px))}
+.wall header .tap .date{font-size:24px}
+.wall header .tap .weather{font-size:20px}
+.wall.has-agenda header{gap:28px}
+.wall .agenda{flex:0 1 470px;align-self:center;height:calc(var(--head) - 16px);max-height:116px;margin:-8px 0 0;padding:0 10px 0 28px}
+.wall .agenda::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:1px;background:var(--faint)}
 .wall.has-agenda .orb{left:auto;right:36px;top:8px;width:56px;height:56px}
 .wall.has-agenda .sum{top:auto;bottom:10px;max-width:250px;font-size:17px;line-height:22px}
 .wall .stagebox{flex:1;min-height:0;display:flex}
