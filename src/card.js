@@ -97,7 +97,7 @@ class PictureBookCard extends HTMLElement {
     });
     const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, r.name]).join();
     if (shape === this.built) return; this.built = shape;
-    const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone)); this.stage.style.setProperty('--rows', rows.length);
+    const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone, { weather: !!this.config.weatherTap, date: !!this.config.dateTap })); this.stage.style.setProperty('--rows', rows.length);
     /* On a computer a room opens on the side away from the room that you click. */
     this.side = {}; rows.forEach((row) => { const all = row.reduce((a, i) => a + rooms[i].weight, 0); let x = 0; row.forEach((i) => { this.side[rooms[i].key] = (x + rooms[i].weight / 2) / all > 0.5 ? 'at-left' : 'at-right'; x += rooms[i].weight; }); });
   }
@@ -114,6 +114,12 @@ class PictureBookCard extends HTMLElement {
       const y = open ? 0 : this.was || 0; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
     }
     this.open = open; this.rest(); this.draw();
+  }
+  /* A tap on the weather or the date: Home Assistant's own dialog, a pop-up or another view. */
+  launch(target) {
+    if (target === 'more-info') { if (this.weather) this.dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true, detail: { entityId: this.weather } })); return; }
+    history.pushState(null, '', target.startsWith('#') ? location.pathname + location.search + target : target);
+    window.dispatchEvent(new CustomEvent('location-changed', { detail: { replace: false } }));
   }
   /* The wall goes back to the whole home when nobody touches it. */
   rest() { clearTimeout(this.idle); if (this.kind === 'wall' && this.open) this.idle = setTimeout(() => this.go(''), 90000); }
@@ -226,9 +232,9 @@ class PictureBookCard extends HTMLElement {
   view() {
     const now = new Date(), h = this._hass, moon = this.val('sun.sun') === 'below_horizon', sun = !!h.states['sun.sun'];
     /* The wall follows the sun. The phone and the computer follow the light or dark theme of the device. */
-    const night = this.kind === 'wall' && sun ? moon : this.theme.matches, lang = h.language || 'en', clock = (h.locale || {}).time_format;
+    const night = this.kind === 'wall' && sun && this.config.theme !== 'device' ? moon : this.theme.matches, lang = h.language || 'en', clock = (h.locale || {}).time_format;
     const text = (o) => { try { return new Intl.DateTimeFormat(lang, o).formatToParts(now); } catch (e) { return new Intl.DateTimeFormat('en', o).formatToParts(now); } };
-    const out = { night, sunUp: sun ? !moon : !night, moonUp: sun ? moon : night, leave: () => this.go(''), told: this.told };
+    const out = { night, sunUp: sun ? !moon : !night, moonUp: sun ? moon : night, leave: () => this.go(''), told: this.told, openWeather: () => this.launch(this.config.weatherTap), openDate: () => this.launch(this.config.dateTap) };
     out.clock = text({ hour: 'numeric', minute: '2-digit', ...(clock === '12' || clock === '24' ? { hour12: clock === '12' } : {}) }).filter((p) => p.type === 'hour' || p.type === 'minute').map((p) => p.value).join(':');
     out.date = text({ weekday: 'long', day: 'numeric', month: 'long' }).map((p) => p.value).join('');
     const w = this.weather, deg = w ? this.att(w, 'temperature') : undefined, sky = w ? WEATHER[this.val(w)] || '' : '';

@@ -59,6 +59,9 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | --- | --- |
 | `layout` | auto, wall, phone, computer |
 | `weather` | The weather entity. Without it, the card uses the first one |
+| `theme` | auto (the wall follows the sun), device (always follows the light or dark theme of the device) |
+| `weather_tap` | A tap on the weather opens this: `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view` |
+| `date_tap` | A tap on the date opens this: `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
 
 ## Drawings
 

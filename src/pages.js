@@ -70,8 +70,11 @@ const SKY = `<div class="sky" aria-hidden="true"><x-if on="sunUp"><svg class="or
   <svg class="hills" viewBox="0 0 800 150" preserveAspectRatio="none"><path class="far" d="M0 104q180-34 380-8t420-22v90H0z"/><path class="near" d="M0 128q220-22 430-4t370-10v50H0z"/></svg></div>`;
 
 /* `rows` holds lists of room numbers. */
-export const homeHtml = (rooms, rows, phone) => `<div class="{{cls}}">${SKY}
-  <header><b class="clock">{{clock}}</b><b class="degrees">{{degrees}}</b><div><span class="date">{{date}}</span><span class="weather">{{weather}}</span><span class="sum">{{sum}}</span></div></header>
+/* Wraps a part of the header in a button, only when the YAML says what a tap opens. */
+const tap = (on, click, label, kind, inner) => (on ? `<button class="tap ${kind}" @click="${click}" title="${label}">${inner}</button>` : inner);
+
+export const homeHtml = (rooms, rows, phone, taps = {}) => `<div class="{{cls}}">${SKY}
+  <header><b class="clock">{{clock}}</b>${tap(taps.weather, 'openWeather', 'Open the forecast', 'tap-degrees', '<b class="degrees">{{degrees}}</b>')}<div>${tap(taps.date, 'openDate', 'Open the calendar', 'tap-date', '<span class="date">{{date}}</span>')}${tap(taps.weather, 'openWeather', 'Open the forecast', 'tap-weather', '<span class="weather">{{weather}}</span>')}<span class="sum">{{sum}}</span></div></header>
   <div class="stagebox"><div class="plan">${rows.map((row) => `<div class="row" style="--n:${row.length};--sum:${row.reduce((a, i) => a + rooms[i].width, 0)};--up:${phone && row.some((i) => rooms[i].fans.length || rooms[i].acs.length) ? 20 : 52}">${row.map((i) => tile(rooms[i], i, phone)).join('')}</div>`).join('')}</div>
     <x-if on="side"><aside class="{{where}}">${page(rooms)}</aside></x-if></div>
   <x-if on="full">${page(rooms)}</x-if>

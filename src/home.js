@@ -14,6 +14,9 @@ const GUESS = [
 ];
 const SIZES = { small: 0.7, medium: 1, large: 1.4 };
 const LAYOUTS = ['auto', 'wall', 'phone', 'computer'];
+const THEMES = ['auto', 'device'];
+/* A place inside this Home Assistant: "#name" for a pop-up, or "/dashboard/view". */
+const isPath = (x) => typeof x === 'string' && /^(#|\/(?!\/))\S+$/.test(x);
 
 const list = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 const slug = (x) => String(x).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
@@ -27,6 +30,9 @@ export function readConfig(config, colors) {
   if (typeof options !== 'object' || Array.isArray(options)) throw new Error('"rooms" must be a list of names with options, for example "office: { picture: study }".');
   if (c.rows !== undefined && !Array.isArray(c.rows)) throw new Error('"rows" must be a list of rows, for example "- [living_room, kitchen]".');
   if (c.layout && !LAYOUTS.includes(c.layout)) throw new Error(`Layout "${c.layout}" is not known. Use one of: ${LAYOUTS.join(', ')}.`);
+  if (c.theme && !THEMES.includes(c.theme)) throw new Error(`Theme "${c.theme}" is not known. Use one of: ${THEMES.join(', ')}.`);
+  if (c.weather_tap && c.weather_tap !== 'more-info' && !isPath(c.weather_tap)) throw new Error('"weather_tap" must be "more-info", "#popup" or "/dashboard/view".');
+  if (c.date_tap && !isPath(c.date_tap)) throw new Error('"date_tap" must be "#popup" or "/dashboard/view".');
   const rows = (c.rows || []).map((row) => list(row).map(String)).filter((row) => row.length);
   if (!rows.length) { const keys = Object.keys(options); for (let i = 0; i < keys.length; i += 4) rows.push(keys.slice(i, i + 4)); }
   if (!rows.length) throw new Error('List your rooms under "rows", for example "- [living_room, kitchen]".');
@@ -41,7 +47,7 @@ export function readConfig(config, colors) {
     if (o.size && !SIZES[o.size]) throw new Error(`Size "${o.size}" for room "${key}" is not known. Use one of: ${Object.keys(SIZES).join(', ')}.`);
     return { key, picture, color: o.color, grow: SIZES[o.size || 'medium'], area: o.area, name: o.name, entry: list(o.entry), hide: list(o.hide) };
   });
-  return { rooms, rows, layout: c.layout || 'auto', weather: c.weather };
+  return { rooms, rows, layout: c.layout || 'auto', theme: c.theme || 'auto', weather: c.weather, weatherTap: c.weather_tap, dateTap: c.date_tap };
 }
 
 /* Color means which room. So two rooms share a color only when the YAML says so, or when no color is left. */
