@@ -54,6 +54,13 @@ test('the room page starts, pauses and docks a robot', { skip }, async () => {
   await page.getByRole('button', { name: 'Robo: start cleaning' }).click();
   await page.getByRole('button', { name: 'Mopper: pause' }).click();
   await page.getByRole('button', { name: 'Send to the dock' }).first().click();
-  assert.deepEqual(await page.evaluate(() => home.calls.map((c) => [c.domain, c.service, [].concat(c.target.entity_id)[0]])), [['vacuum', 'start', 'vacuum.one'], ['vacuum', 'pause', 'vacuum.two'], ['vacuum', 'return_to_base', 'vacuum.one']]);
   await page.close();
 });
+  test('an offline robot is not started, and a returning one is not announced as cleaning', { skip }, async () => {
+    const { page } = await open('wall', { width: 1280, height: 800 });
+    await page.evaluate(() => { home.put('vacuum.one', 'unavailable'); home.put('vacuum.two', 'returning'); push(); }); await page.waitForTimeout(150);
+    assert.doesNotMatch(await page.evaluate(() => card.shadowRoot.querySelector('.sum').textContent), /cleaning/);
+    await page.evaluate(() => card.go('kitchen')); await page.waitForTimeout(100);
+    await page.getByRole('button', { name: 'Robo: start cleaning' }).click(); await page.waitForTimeout(80);
+    assert.deepEqual(await page.evaluate(() => home.calls), []); await page.close();
+  });

@@ -1095,7 +1095,7 @@ class PictureBookCard extends HTMLElement {
       const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, lights: r.lights.length }, art = artHtml(r.picture, has);
       return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
-    const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, r.vacuums.length, r.name]).join();
+    const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.vacuums.length, r.name]).join();
     if (shape === this.built) return; this.built = shape;
     const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone, { weather: !!this.config.weatherTap, date: !!this.config.dateTap })); this.stage.style.setProperty('--rows', rows.length);
     /* On a computer a room opens on the side away from the room that you click. */
@@ -1196,7 +1196,7 @@ class PictureBookCard extends HTMLElement {
     return p >= 100 ? 'Open' : p <= 0 ? 'Closed' : p + '% open';
   }
   robot(v) { const state = this.see(v.id, this.val(v.id)); return { state, busy: state === 'cleaning' || state === 'returning', word: AWAY.includes(state) ? 'No signal' : ROBOT[state] || state }; }
-  setRobot(v, service, next) { this.hope(v.id, next, 10000); this.call('vacuum', service, v.id); }
+  setRobot(v, service, next) { if (this.away(v.id)) return; this.hope(v.id, next, 10000); this.call('vacuum', service, v.id); }
   pills(r) {
     const curtain = r.curtains ? [{ cls: 'pill', icon: ICON.blind, word: this.gliding(r) ? 'Moving' : this.opening(r), title: 'Curtains' }] : [];
     return [...curtain, ...r.vacuums.map((v) => {
@@ -1261,7 +1261,7 @@ class PictureBookCard extends HTMLElement {
     this.rooms.forEach((r, i) => { out['r' + i] = this.room(r, i); });
     const lit = this.rooms.filter((r, i) => out['r' + i].on).map((r) => r.name);
     out.sum = !lit.length ? 'All lights are off' : lit.length > (this.kind === 'phone' ? 2 : 3) ? `Lights on in ${lit.length} rooms` : 'Lights on in ' + lit.join(', ').replace(/, ([^,]*)$/, ' and $1');
-    const busy = this.rooms.flatMap((r) => r.vacuums).filter((v) => this.robot(v).busy);
+    const busy = this.rooms.flatMap((r) => r.vacuums).filter((v) => this.robot(v).state === 'cleaning');
     if (busy.length) out.sum += ` · ${busy.map((v) => v.name).join(' and ')} cleaning`;
     const at = this.rooms.findIndex((r) => r.key === this.open), side = at >= 0 && this.kind === 'computer';
     if (at >= 0) { out.o = this.page(this.rooms[at], out['r' + at], at); if (side) out['r' + at].cls += ' picked'; }
