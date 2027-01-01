@@ -9,9 +9,10 @@ Your home as a picture book, on your Home Assistant dashboard. No floor plan and
 - The card finds the lights, fans, AC, curtains, robot vacuums, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
 - A room with curtains shows how far they are open. A robot vacuum shows when it cleans, and you can start, pause and dock it on the room page.
 - Touch a room to open it. The small bulb button works like the switch by the door.
-- Color means which room. Glow means that a light is on.
+- Color means which room. Glow means that a light is on. A room with no light on is dark, by day and by night.
 - A thing moves only while it is on.
-- It has a layout for a wall panel, a phone and a computer, for 4 rooms or for 14.
+- It has a layout for a wall panel, a phone and a computer, for 4 rooms or for 14. On a computer an open room fills the card, like on the wall; in a window narrower than 960 pixels it looks like on a phone.
+- The clock shows 12 or 24 hours as your Home Assistant profile says. If the profile does not say, it does what the browser language does.
 
 <!-- ha-marketplace:exclude-start -->
 ## Install
@@ -63,8 +64,11 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `layout` | auto, wall, phone, computer |
 | `weather` | The weather entity. Without it, the card uses the first one |
 | `theme` | auto (the wall follows the sun), device (always follows the light or dark theme of the device) |
-| `weather_tap` | A tap on the weather opens this: `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view` |
-| `date_tap` | A tap on the date opens this: `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
+| `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view` |
+| `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
+| `calendars` | The calendars on the calendar page, for example `[calendar.family]`. Without it, all calendars that are not hidden |
+
+The pages that `full` opens show Home Assistant's own weather and calendar cards. They are for reading only: a touch on an event or the forecast opens nothing. Their times follow the Home Assistant profile, not the browser. An earlier version of the card does not know `full`, so remove it before you go back to one.
 
 ## Drawings
 

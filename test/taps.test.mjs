@@ -47,6 +47,65 @@ test('theme "device" keeps the wall light or dark like the device, not like the 
   };
   assert.equal(await night('auto', 'dark'), false); assert.equal(await night('device', 'dark'), true); assert.equal(await night('device', 'light'), false);
 });
+/* Home Assistant's own cards are stood in for by plain elements that remember what they were given. */
+const stubCards = (page) => page.evaluate(() => {
+  window.made = [];
+  window.loadCardHelpers = async () => ({ createCardElement: (config) => { const e = document.createElement('div'); e.textContent = config.type; e.config = config; e.style.height = '200px'; made.push(e); return e; } });
+  home.put('weather.home', 'sunny', { temperature: 16, supported_features: 3 });
+  home.put('calendar.alpha', 'off'); home.put('calendar.beta', 'off'); home.put('calendar.secret', 'off'); home.register('calendar.secret', { hidden: true }, 'Secret'); home.entities = { ...home.entities }; push();
+});
+const panel = (page) => page.evaluate(() => {
+  const el = card.shadowRoot.querySelector('.panel'), box = el.getBoundingClientRect(), own = card.getBoundingClientRect();
+  return { shown: !el.hidden && box.height >= 300 && Math.abs(box.width - own.width) < 2 && Math.abs(box.top - own.top) < 2, stage: card.shadowRoot.querySelector('.stage').hidden,
+    cards: made.filter((c) => c.isConnected).map((c) => c.config), title: el.querySelector('h2').textContent, hint: el.querySelector('.hint') && el.querySelector('.hint').textContent, fed: made.every((c) => c.hass === undefined || !!c.hass.states) };
+});
+for (const layout of ['wall', 'phone', 'computer']) {
+  test(`on the ${layout} "full" opens a page with Home Assistant's cards, and sends no command`, { skip }, async () => {
+    const page = await open(layout, { weather_tap: 'full', date_tap: 'full' }); await stubCards(page);
+    await page.getByTitle('Open the forecast').locator('visible=true').first().click(); await page.waitForTimeout(100);
+    let s = await panel(page); assert.ok(s.shown && s.stage && s.fed); assert.equal(s.title, 'Weather');
+    assert.deepEqual(s.cards.map((c) => [c.type, c.forecast_type]), [['weather-forecast', 'daily'], ['weather-forecast', 'hourly']]);
+    assert.ok(s.cards.every((c) => c.tap_action.action === 'none' && c.hold_action.action === 'none'));
+    await page.getByRole('button', { name: 'Back to home' }).locator('visible=true').click(); await page.waitForTimeout(100);
+    s = await panel(page); assert.ok(!s.shown && !s.stage); assert.deepEqual(s.cards, []);
+    await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
+    s = await panel(page); assert.ok(s.shown && s.stage); assert.deepEqual(s.cards[0].entities, ['calendar.alpha', 'calendar.beta']);
+    assert.equal(s.cards[0].initial_view, layout === 'phone' ? 'listWeek' : 'dayGridMonth');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(100); assert.ok(!(await panel(page)).shown);
+    assert.deepEqual(await page.evaluate(() => home.calls), []); await page.close();
+  });
+}
+test('the calendar page shows the listed calendars, opens no dialog, and says what is missing', { skip }, async () => {
+  const page = await open('computer', { date_tap: 'full', calendars: ['calendar.beta'] }); await stubCards(page);
+  await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
+  assert.deepEqual((await panel(page)).cards[0].entities, ['calendar.beta']);
+  const escaped = await page.evaluate(() => { const got = []; ['show-dialog', 'hass-more-info'].forEach((n) => window.addEventListener(n, () => got.push(n))); made.at(-1).dispatchEvent(new CustomEvent('show-dialog', { bubbles: true, composed: true })); made.at(-1).dispatchEvent(new CustomEvent('hass-more-info', { bubbles: true, composed: true })); return got; });
+  assert.deepEqual(escaped, []);
+  await page.evaluate(() => { card.go(''); window.loadCardHelpers = undefined; card.go('@calendar'); }); await page.waitForTimeout(100);
+  assert.match((await panel(page)).hint, /could not be loaded/);
+  await page.close();
+});
+test('an open page follows entities that arrive late, and keeps its cards otherwise', { skip }, async () => {
+  const page = await open('computer', { weather_tap: 'full', date_tap: 'full' }); await stubCards(page);
+  await page.evaluate(() => { home.put('weather.home', 'unavailable', { supported_features: 0 }); for (const id of ['calendar.alpha', 'calendar.beta', 'calendar.secret']) delete home.states[id]; push(); card.go('@calendar'); });
+  await page.waitForTimeout(100); assert.match((await panel(page)).hint, /No calendar/);
+  await page.evaluate(() => { home.put('calendar.alpha', 'off'); push(); }); await page.waitForTimeout(100);
+  assert.deepEqual((await panel(page)).cards[0].entities, ['calendar.alpha']);
+  const count = await page.evaluate(() => made.length);
+  await page.evaluate(() => { home.put('calendar.alpha', 'on'); push(); }); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => made.length), count);
+  await page.evaluate(() => { card.go(''); card.go('@weather'); }); await page.waitForTimeout(100);
+  assert.equal((await panel(page)).cards.length, 1);
+  await page.evaluate(() => { home.put('weather.home', 'sunny', { supported_features: 3 }); push(); }); await page.waitForTimeout(100);
+  assert.deepEqual((await panel(page)).cards.map((c) => c.forecast_type), ['daily', 'hourly']);
+  await page.close();
+});
+test('the calendar settings are checked', () => {
+  const room = { rows: [['kitchen']] };
+  assert.equal(readConfig({ ...room, weather_tap: 'full', date_tap: 'full' }, []).dateTap, 'full');
+  assert.deepEqual(readConfig({ ...room, calendars: 'calendar.home' }, []).calendars, ['calendar.home']);
+  assert.throws(() => readConfig({ ...room, calendars: ['light.kitchen'] }, []), /calendars/);
+});
 test('a tap target outside this Home Assistant is refused', () => {
   const room = { rows: [['kitchen']] };
   for (const bad of ['https://example.com', '//example.com', 'javascript:alert(1)']) assert.throws(() => readConfig({ ...room, date_tap: bad }, []), /date_tap/);

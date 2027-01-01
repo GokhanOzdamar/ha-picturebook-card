@@ -18,16 +18,13 @@ export const COLORS = {
 
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 const hex = (list) => '#' + list.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
-const mix = (a, b, t) => hex(rgb(a).map((v, i) => v + t * (rgb(b)[i] - v)));
 const scale = (a, k) => hex(rgb(a).map((v) => v * k));
 const vars = (list) => ['wall', 'dark', 'light', 'main', 'pop', 'floor'].map((name, i) => `--${name}:${list[i]}`).join(';');
 
-/* Night, light on: a little darker. Day, no light on: paler, but never beige. */
+/* Night, light on: a little darker. No light on: the dark colors in style.css, day and night. */
 export const colorCss = () => Object.entries(COLORS).map(([name, on]) => {
   const night = on.map((c, i) => scale(c, [0.872, 1, 0.942, 0.872, 0.872, 0.872][i]));
-  const wall = mix(on[0], '#FBF6EB', 0.55);
-  const pale = on.map((c, i) => (i ? mix(c, wall, [0, 0.42, 0.26, 0.42, 0.42, 0.45][i]) : wall));
-  return `.day .k-${name}{--room:${on[0]};--deep:${on[1]};${vars(pale)};--leaf:${mix('#3F7A55', wall, 0.35)}}
+  return `.day .k-${name}{--room:${on[0]};--deep:${on[1]}}
 .day .k-${name}.on{${vars(on)}}
 .night .k-${name}{--room:${night[0]};--deep:${on[1]}}
 .night .k-${name}.on{${vars(night)}}`;

@@ -1,7 +1,7 @@
 /* The HTML of the home page and the room page. One set of pages serves the wall, the phone and the computer: style.css moves the parts. */
 import { artHtml, FAN } from './drawing';
 
-const icon = (d, size = 24, width = 1.8) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" stroke-width="${width}" aria-hidden="true"><path d="${d}"/></svg>`;
+export const icon = (d, size = 24, width = 1.8) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" stroke-width="${width}" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICON = {
   back: 'M15 5l-7 7 7 7', power: 'M12 3v9M6.5 6.5a8 8 0 1 0 11 0', less: 'M6 12h12', more: 'M6 12h12M12 6v12',
   bulb: 'M9 17.500h6M10 20.500h4M8.500 14.500a6 6 0 1 1 7 0c-.7.6-1 1.300-1 2h-5c0-.7-.3-1.400-1-2z',
@@ -80,7 +80,6 @@ const tap = (on, click, label, kind, inner) => (on ? `<button class="tap ${kind}
 
 export const homeHtml = (rooms, rows, phone, taps = {}) => `<div class="{{cls}}">${SKY}
   <header><b class="clock">{{clock}}</b>${tap(taps.weather, 'openWeather', 'Open the forecast', 'tap-degrees', '<b class="degrees">{{degrees}}</b>')}<div>${tap(taps.date, 'openDate', 'Open the calendar', 'tap-date', '<span class="date">{{date}}</span>')}${tap(taps.weather, 'openWeather', 'Open the forecast', 'tap-weather', '<span class="weather">{{weather}}</span>')}<span class="sum">{{sum}}</span></div></header>
-  <div class="stagebox"><div class="plan">${rows.map((row) => `<div class="row" style="--n:${row.length};--sum:${row.reduce((a, i) => a + rooms[i].width, 0)};--up:${phone && row.some((i) => rooms[i].fans.length || rooms[i].acs.length) ? 20 : 52}">${row.map((i) => tile(rooms[i], i, phone)).join('')}</div>`).join('')}</div>
-    <x-if on="side"><aside class="{{where}}">${page(rooms)}</aside></x-if></div>
+  <div class="stagebox"><div class="plan">${rows.map((row) => `<div class="row" style="--n:${row.length};--sum:${row.reduce((a, i) => a + rooms[i].width, 0)};--up:${phone && row.some((i) => rooms[i].fans.length || rooms[i].acs.length) ? 20 : 52}">${row.map((i) => tile(rooms[i], i, phone)).join('')}</div>`).join('')}</div></div>
   <x-if on="full">${page(rooms)}</x-if>
   <x-if on="told"><div class="toast" role="status">{{told}}</div></x-if></div>`;
