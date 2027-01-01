@@ -8,13 +8,23 @@ async function slot(job) {
   if (busy >= AT_ONCE) await new Promise((go) => waiting.push(go)); else busy += 1;
   try { return await job(); } finally { const next = waiting.shift(); if (next) next(); else busy -= 1; }
 }
-/* A request keeps its place until it is answered, and a calendar is not asked again while its answer is still open. */
-function ask(hass, id, path) {
-  if (!flights.has(id)) flights.set(id, slot(() => hass.callApi('GET', path)).finally(() => flights.delete(id)));
-  return flights.get(id);
+/* A request keeps its place until it is answered, and a calendar is not asked again while its answer is still open.
+   One that still waits for a place is dropped when nobody wants it any more. */
+function ask(hass, id, path, wanted) {
+  let flight = flights.get(id);
+  if (flight) flight.wants.push(wanted);
+  else {
+    let begin; const wants = [wanted], sent = new Promise((ok) => { begin = ok; });
+    const answer = slot(() => { if (!wants.some((w) => w())) return null; begin(); return hass.callApi('GET', path); }).finally(() => flights.delete(id));
+    flight = { wants, sent, answer }; flights.set(id, flight);
+  }
+  return flight;
 }
-/* After this time the home page says that the calendar does not answer. */
-const within = (ms, promise) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('No answer from the calendar')), ms); promise.then(ok, no).finally(() => clearTimeout(t)); });
+/* So long after it is sent, the home page says that the calendar does not answer. Waiting for a place does not count. */
+const within = (ms, { sent, answer }) => new Promise((ok, no) => {
+  let t; sent.then(() => { t = setTimeout(() => no(new Error('No answer from the calendar')), ms); });
+  answer.then(ok, no).finally(() => clearTimeout(t));
+});
 
 const dayOnly = (x) => (x && x.date ? x.date : '');
 const moment = (x) => (x ? Date.parse(x.dateTime || (x.date ? x.date + 'T00:00:00' : x)) : NaN);
@@ -51,7 +61,8 @@ export function makeAgenda(changed) {
     try {
       if (!state || state.state === 'unavailable') throw new Error('The calendar is not available');
       const now = new Date(), from = new Date(now.getTime() - 60000), to = new Date(now.getTime() + DAYS_AHEAD * 86400000);
-      const events = await within(GIVE_UP, ask(hass, c.entity, `calendars/${c.entity}?start=${encodeURIComponent(from.toISOString())}&end=${encodeURIComponent(to.toISOString())}`));
+      const events = await within(GIVE_UP, ask(hass, c.entity, `calendars/${c.entity}?start=${encodeURIComponent(from.toISOString())}&end=${encodeURIComponent(to.toISOString())}`, () => on && mine === round));
+      if (!events) return;
       next = { events, failed: false };
     } catch (e) {
       console.error('picturebook-card', c.entity, e); next = { events: before.events, failed: true };
@@ -62,7 +73,9 @@ export function makeAgenda(changed) {
   async function refresh() {
     if (!on || !hass || !calendars.length) return;
     if (running) { again = true; return; }
-    running = true; const mine = round, queue = [...calendars];
+    /* Calendars that did not answer last time go last, so that they do not hold up the others. */
+    const late = (c) => Number(!!(got.get(c.entity) || {}).failed);
+    running = true; const mine = round, queue = [...calendars].sort((a, b) => late(a) - late(b));
     const work = async () => { while (queue.length && on && mine === round) await one(queue.shift(), mine); };
     await Promise.all(Array.from({ length: AT_ONCE }, work));
     if (mine !== round) return;

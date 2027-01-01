@@ -107,7 +107,8 @@ header .sum{color:var(--text);font-weight:600}
 header b{font-weight:500;line-height:1;letter-spacing:-2px;white-space:nowrap}
 .clock,.date{display:none}
 .degrees:empty{display:none}
-.info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.info{display:flex;flex-direction:column;min-width:0}
+.rich .info{gap:2px}
 .tiles{display:flex;flex-wrap:wrap;align-items:center;column-gap:24px}
 .tiles.plain{flex-direction:column;align-items:flex-start}
 /* What can be touched in the header is written straight on the sky. It answers a press with a soft shade, and shows no frame. */
@@ -357,7 +358,8 @@ header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:e
 
 /* ---- computer ---- */
 .computer{--gap:8px;--band:40px;--foot:50px;--size:18px;display:flex;flex-direction:column;padding:0 24px 24px;min-height:var(--h)}
-.computer header{min-height:140px;padding:12px 0;flex:none;flex-wrap:wrap;align-content:center;gap:16px 40px}
+.computer header{height:140px;padding-bottom:8px;flex:none}
+.computer.rich header{height:auto;min-height:140px;padding:12px 0;flex-wrap:wrap;align-content:center;gap:16px 40px}
 .computer.has-agenda header{padding-right:104px}
 .computer.has-agenda .orb{left:auto;right:12px}
 /* Beside the events the stars stand near the moon, so none of them sits between the letters. */

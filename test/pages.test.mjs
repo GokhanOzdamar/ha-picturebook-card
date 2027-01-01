@@ -122,6 +122,19 @@ test('a calendar that does not answer is not asked again while its request is op
   await page.close();
 });
 
+test('a calendar that waits for its turn is not called silent', { skip }, async () => {
+  const page = await browser.newPage();
+  await page.clock.install(); await page.goto(`${base}?home=4&layout=computer`); await page.waitForFunction(() => window.card && card.shadowRoot.querySelector('.room'));
+  await page.evaluate(() => {
+    const calendars = ['calendar.c1', 'calendar.c2', 'calendar.c3']; home.api.wait = 1e9;
+    calendars.forEach((id) => home.put(id, 'off', { friendly_name: 'Calendar ' + id.slice(-1) })); push();
+    card.setConfig({ type: 'custom:picturebook-card', ...home.config, layout: 'computer', calendars }); push();
+  });
+  await page.clock.runFor(100000);
+  assert.match(await agenda(page), /No answer from Calendar 1, Calendar 2$/); assert.equal(await page.evaluate(() => home.requests.length), 2);
+  await page.close();
+});
+
 test('without calendars there is no list and no request', { skip }, async () => {
   const page = await open({ calendars: [] });
   assert.equal(await agenda(page), null); assert.equal(await page.evaluate(() => home.requests.length), 0);
