@@ -3,12 +3,17 @@
 import { clockOf, daysApart } from './time.js';
 
 const DAYS_AHEAD = 30, EVERY = 5 * 60000, GIVE_UP = 90000, AT_ONCE = 2;
-let busy = 0; const waiting = [];
+let busy = 0; const waiting = [], flights = new Map();
 async function slot(job) {
   if (busy >= AT_ONCE) await new Promise((go) => waiting.push(go)); else busy += 1;
   try { return await job(); } finally { const next = waiting.shift(); if (next) next(); else busy -= 1; }
 }
-/* A request that never answers must not keep the others waiting for ever. */
+/* A request keeps its place until it is answered, and a calendar is not asked again while its answer is still open. */
+function ask(hass, id, path) {
+  if (!flights.has(id)) flights.set(id, slot(() => hass.callApi('GET', path)).finally(() => flights.delete(id)));
+  return flights.get(id);
+}
+/* After this time the home page says that the calendar does not answer. */
 const within = (ms, promise) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error('No answer from the calendar')), ms); promise.then(ok, no).finally(() => clearTimeout(t)); });
 
 const dayOnly = (x) => (x && x.date ? x.date : '');
@@ -46,8 +51,7 @@ export function makeAgenda(changed) {
     try {
       if (!state || state.state === 'unavailable') throw new Error('The calendar is not available');
       const now = new Date(), from = new Date(now.getTime() - 60000), to = new Date(now.getTime() + DAYS_AHEAD * 86400000);
-      const events = await slot(() => (on && mine === round ? within(GIVE_UP, hass.callApi('GET', `calendars/${c.entity}?start=${encodeURIComponent(from.toISOString())}&end=${encodeURIComponent(to.toISOString())}`)) : null));
-      if (!events) return;
+      const events = await within(GIVE_UP, ask(hass, c.entity, `calendars/${c.entity}?start=${encodeURIComponent(from.toISOString())}&end=${encodeURIComponent(to.toISOString())}`));
       next = { events, failed: false };
     } catch (e) {
       console.error('picturebook-card', c.entity, e); next = { events: before.events, failed: true };
@@ -65,7 +69,7 @@ export function makeAgenda(changed) {
     running = false;
     if (again) { again = false; refresh(); }
   }
-  /* A new round forgets the one that is on its way. Its requests still hold their places until they are answered. */
+  /* A new round forgets the one that is on its way. */
   const reset = () => { round += 1; running = false; again = false; };
   return {
     set(list) { if (JSON.stringify(list) === JSON.stringify(calendars)) return; calendars = list; got.clear(); reset(); refresh(); },

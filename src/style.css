@@ -288,7 +288,7 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .words{position:relative;display:flex;flex-direction:column;min-width:0}
 .now .deg{font-size:min(20cqw,11cqh);font-weight:600;line-height:1;letter-spacing:-.05em}
 .now .cond{font-size:clamp(20px,3.4cqh,34px);font-weight:700;line-height:1.2}
-.facts{display:flex;flex-wrap:wrap;gap:0 14px;font-size:clamp(14px,2cqh,19px);font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:8px;font-size:clamp(14px,2.2cqh,19px);font-weight:600}
 .hours{grid-area:hours}
 .hours ol{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
 .hours li{display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:2px;padding:6px 2px;font-size:clamp(13px,2cqh,18px);font-weight:600}
@@ -359,15 +359,15 @@ header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:e
 .phone .low{display:flex;width:60px;height:60px;border-radius:20px}
 
 /* ---- computer ---- */
-.computer{--gap:8px;--band:40px;--foot:50px;--size:18px;display:flex;flex-direction:column;padding:0 24px 24px;height:var(--h);min-height:calc(190px*var(--rows) + 170px)}
+.computer{--gap:8px;--band:40px;--foot:50px;--size:18px;display:flex;flex-direction:column;padding:0 24px 24px;min-height:var(--h)}
 .computer header{min-height:140px;padding:12px 0;flex:none;flex-wrap:wrap;align-content:center;gap:12px 20px}
 .computer.has-agenda header{padding-right:104px}
 .computer.has-agenda .orb{left:auto;right:12px}
 .computer .agenda{flex:1 1 420px;max-width:660px;min-height:104px}
-.computer.has-agenda{min-height:calc(190px*var(--rows) + 320px)}
 .computer header b{font-size:60px}
 .computer header span{font-size:18px}
-.computer .stagebox{flex:1;min-height:0;display:flex}
+/* The rooms take the height that the header leaves, but a row never gets lower than it can be. */
+.computer .stagebox{flex:1 0 0;min-height:calc(190px*var(--rows));display:flex}
 .computer .plan{flex:1;min-width:0;border-radius:14px}
 .computer .row{flex:1 1 0}
 @media (hover:hover){.computer .row .room:hover{filter:brightness(1.04)}.t:hover,.round:hover,.back:hover{filter:brightness(.96)}}
@@ -384,6 +384,7 @@ header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:e
 .wall .weather{font-size:20px;line-height:26px}
 .wall .sum{position:absolute;right:12px;top:calc(var(--head)*.5 - 18px);font-size:20px;line-height:28px;max-width:420px;text-align:right}
 .wall .tiles:not(.plain){flex-direction:column;gap:8px}
+.wall header .tap{min-height:max(52px,var(--tap,52px))}
 .wall.has-agenda header{gap:22px}
 .wall .agenda{flex:0 1 450px;align-self:center;height:calc(var(--head) - 16px);max-height:128px;margin-bottom:-2px}
 .wall.has-agenda .orb{left:auto;right:36px;top:8px;width:56px;height:56px}

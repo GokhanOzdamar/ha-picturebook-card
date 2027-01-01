@@ -89,7 +89,7 @@ class PictureBookCard extends HTMLElement {
     this.panel.el.style.setProperty('--h', Math.max(300, room) + 'px');
     if (look === 'wall' && !full) {
       const k = Math.min(w / 1280, Math.max(room, 300) / 680), high = Math.max(room, 300) / k;
-      css.width = w / k + 'px'; css.setProperty('--h', high + 'px'); css.transform = k === 1 ? '' : `scale(${k})`; css.transformOrigin = '0 0'; this.style.height = high * k + 'px'; this.style.overflow = 'hidden';
+      css.width = w / k + 'px'; css.setProperty('--h', high + 'px'); css.setProperty('--tap', Math.ceil(44 / k) + 'px'); css.transform = k === 1 ? '' : `scale(${k})`; css.transformOrigin = '0 0'; this.style.height = high * k + 'px'; this.style.overflow = 'hidden';
     } else { css.width = ''; css.transform = ''; css.setProperty('--h', Math.max(560, room) + 'px'); this.style.height = ''; this.style.overflow = ''; }
     if (kind !== this.kind || look !== this.look) { this.kind = kind; this.look = look; this.draw(); }
   }

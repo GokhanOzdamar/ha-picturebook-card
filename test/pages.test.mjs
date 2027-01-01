@@ -104,6 +104,24 @@ test('when no calendar answers the home page says so, and a tap on the list open
   await page.close();
 });
 
+for (const [width, height] of [[1333, 800], [800, 1280]]) {
+  test(`a computer at ${width} x ${height}: the taller header pushes no row of rooms off the screen`, { skip }, async () => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(`${base}?home=14&extras=1&layout=computer`); await page.waitForFunction(() => window.card && card.shadowRoot.querySelector('.agenda .event'));
+    /* Home Assistant has a bar above the card. */
+    await page.evaluate(() => { document.body.style.paddingTop = '56px'; card.fit(); }); await page.waitForTimeout(100);
+    assert.ok(await page.evaluate(() => [...card.shadowRoot.querySelectorAll('.room')].every((r) => r.getBoundingClientRect().bottom <= innerHeight)));
+    await page.close();
+  });
+}
+
+test('a calendar that does not answer is not asked again while its request is open', { skip }, async () => {
+  const page = await open({ calendars: ['calendar.a'], setup: { wait: 60000 } });
+  await page.evaluate(() => { card.agenda.stop(); card.agenda.start(); card.agenda.refresh(); }); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => home.requests.length), 1);
+  await page.close();
+});
+
 test('without calendars there is no list and no request', { skip }, async () => {
   const page = await open({ calendars: [] });
   assert.equal(await agenda(page), null); assert.equal(await page.evaluate(() => home.requests.length), 0);
