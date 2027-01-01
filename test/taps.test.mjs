@@ -1,18 +1,16 @@
 /* Header taps and the theme option, in a real browser. Without Playwright these tests are skipped. */
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { readConfig } from '../src/home.js';
+import { serveDemo } from '../tools/serve.mjs';
 
 let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch (e) { /* skipped below */ }
 const skip = chromium ? false : 'Playwright is not installed';
 let server, browser, base;
 before(async () => {
   if (skip) return;
-  server = createServer(async (q, r) => { const f = q.url.split('?')[0]; try { const d = await readFile(new URL('..' + f, import.meta.url)); r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
-  await new Promise((ok) => server.listen(0, ok)); base = `http://localhost:${server.address().port}/demo/index.html`; browser = await chromium.launch();
+  ({ server, base } = await serveDemo()); browser = await chromium.launch();
 });
 after(async () => { if (browser) await browser.close(); if (server) server.close(); });
 

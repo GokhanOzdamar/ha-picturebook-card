@@ -1,21 +1,16 @@
 /* Makes the two pictures of the readme from an invented home: docs/home.webp and docs/drawings.png.
    Run "npm run pictures" after a change to the drawings. It needs Playwright and ffmpeg. */
-import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { serveDemo } from './serve.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = fileURLToPath(new URL('..', import.meta.url)), frames = mkdtempSync(join(tmpdir(), 'picturebook-'));
-const server = createServer((q, r) => {
-  const f = q.url.split('?')[0];
-  try { const d = readFileSync(join(root, f)); r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); }
-});
-await new Promise((ok) => server.listen(0, ok));
-const base = `http://localhost:${server.address().port}/demo/index.html`, browser = await chromium.launch();
+const { server, base } = await serveDemo(), browser = await chromium.launch();
 
 /* ---- docs/drawings.png: one room for each file in src/drawings/ ---- */
 {
