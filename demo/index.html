@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Picturebook Card: test homes</title>
 <style>body{margin:0}</style></head><body>
-<!-- Options: ?home=4 | 5 | 8 | 14, &layout=wall | phone | computer, &night=1 (for the wall), &room=kitchen, &lights=off -->
+<!-- Options: ?home=4 | 5 | 8 | 14, &layout=wall | phone | computer, &night=1 (for the wall), &room=kitchen, &lights=off,
+     &extras=1 (forecast and calendar pages, and the next events), &weather=rainy -->
 <script src="../dist/ha-picturebook-card.js"></script>
 <script type="module">
-import { fakeHome } from './fake-ha.js';
+import { fakeHome, CALENDARS } from './fake-ha.js';
 const q = new URLSearchParams(location.search), home = fakeHome(q.get('home') || 8, { night: q.get('night') === '1' });
 if (q.get('lights') === 'off') Object.keys(home.states).forEach((id) => { if (id.startsWith('light.')) home.put(id, 'off'); });
+if (q.get('weather')) home.put('weather.home', q.get('weather'));
+const extras = q.get('extras') === '1' ? { weather_tap: 'full', date_tap: 'full', calendars: CALENDARS } : {};
+if (extras.calendars) CALENDARS.forEach((c) => home.put(c.entity, 'off', { friendly_name: c.entity.split('.')[1].replace(/^./, (x) => x.toUpperCase()) }));
 const card = document.createElement('picturebook-card');
-card.setConfig({ type: 'custom:picturebook-card', ...home.config, ...(q.get('layout') ? { layout: q.get('layout') } : {}) });
+card.setConfig({ type: 'custom:picturebook-card', ...home.config, ...extras, ...(q.get('layout') ? { layout: q.get('layout') } : {}) });
 const push = () => { card.hass = home.hass(); }; home.onChange(push); push(); document.body.append(card);
 if (q.get('room')) setTimeout(() => card.go(q.get('room')), 100);
 Object.assign(window, { card, home, push });

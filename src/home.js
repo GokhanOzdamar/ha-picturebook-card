@@ -33,8 +33,15 @@ export function readConfig(config, colors) {
   if (c.theme && !THEMES.includes(c.theme)) throw new Error(`Theme "${c.theme}" is not known. Use one of: ${THEMES.join(', ')}.`);
   if (c.weather_tap && !['full', 'more-info'].includes(c.weather_tap) && !isPath(c.weather_tap)) throw new Error('"weather_tap" must be "full", "more-info", "#popup" or "/dashboard/view".');
   if (c.date_tap && c.date_tap !== 'full' && !isPath(c.date_tap)) throw new Error('"date_tap" must be "full", "#popup" or "/dashboard/view".');
-  const calendars = list(c.calendars);
-  if (!calendars.every((id) => typeof id === 'string' && id.startsWith('calendar.'))) throw new Error('"calendars" must be a list of calendar entities, for example "[calendar.family]".');
+  /* Each calendar is its entity, or its entity with a colour and a name. */
+  const named = list(c.calendars).map((x) => (x && typeof x === 'object' ? x : { entity: x }));
+  if (!named.every((x) => typeof x.entity === 'string' && x.entity.startsWith('calendar.'))) throw new Error('"calendars" must be a list of calendar entities, for example "[calendar.family]", or of "{ entity: calendar.family, color: blue }".');
+  const odd = named.find((x) => x.color !== undefined && !colors.includes(x.color) && !/^#[0-9a-f]{6}$/i.test(x.color));
+  if (odd) throw new Error(`Color "${odd.color}" for "${odd.entity}" is not known. Use "#rrggbb" in quotes, or one of: ${colors.join(', ')}.`);
+  /* A calendar that is listed two times counts once. */
+  const once = named.filter((x, i) => named.findIndex((y) => y.entity === x.entity) === i), calendars = once.map((x) => x.entity);
+  const usual = ['blue', 'coral', 'green', 'plum', 'orange', 'aqua', 'indigo', 'olive'];
+  const agenda = once.map((x, i) => ({ entity: x.entity, color: x.color || usual[i % usual.length], name: x.name ? String(x.name) : '' }));
   const card = c.calendar_card ?? undefined;
   if (card !== undefined && (typeof card.type !== 'string' || !card.type)) throw new Error('"calendar_card" must be the settings of one card, with its "type".');
   const rows = (c.rows || []).map((row) => list(row).map(String)).filter((row) => row.length);
@@ -51,7 +58,7 @@ export function readConfig(config, colors) {
     if (o.size && !SIZES[o.size]) throw new Error(`Size "${o.size}" for room "${key}" is not known. Use one of: ${Object.keys(SIZES).join(', ')}.`);
     return { key, picture, color: o.color, grow: SIZES[o.size || 'medium'], area: o.area, name: o.name, entry: list(o.entry), hide: list(o.hide) };
   });
-  return { rooms, rows, layout: c.layout || 'auto', theme: c.theme || 'auto', weather: c.weather, weatherTap: c.weather_tap, dateTap: c.date_tap, calendars, calendarCard: card };
+  return { rooms, rows, layout: c.layout || 'auto', theme: c.theme || 'auto', weather: c.weather, weatherTap: c.weather_tap, dateTap: c.date_tap, calendars, agenda, calendarCard: card };
 }
 
 /* Color means which room. So two rooms share a color only when the YAML says so, or when no color is left. */
