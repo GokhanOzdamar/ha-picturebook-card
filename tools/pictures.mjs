@@ -1,4 +1,4 @@
-/* Makes the two pictures of the readme from an invented home: docs/home.gif and docs/drawings.png.
+/* Makes the two pictures of the readme from an invented home: docs/home.webp and docs/drawings.png.
    Run "npm run pictures" after a change to the drawings. It needs Playwright and ffmpeg. */
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
@@ -35,9 +35,9 @@ const base = `http://localhost:${server.address().port}/demo/index.html`, browse
   await page.screenshot({ path: join(root, 'docs/drawings.png'), clip: box }); await page.close();
 }
 
-/* ---- docs/home.gif: a day and an evening in the invented home with 8 rooms ---- */
+/* ---- docs/home.webp: a day and an evening in the invented home with 8 rooms ---- */
 {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
   await page.clock.install({ time: new Date('2027-05-14T17:40:00') }); await page.goto(`${base}?home=8&layout=wall`);
   await page.addStyleTag({ content: '#dot{position:fixed;width:54px;height:54px;margin:-27px;border-radius:50%;background:rgba(40,30,20,.35);border:3px solid rgba(255,255,255,.9);box-sizing:border-box;z-index:9;pointer-events:none;opacity:0}' });
   await page.evaluate(() => { const d = document.createElement('div'); d.id = 'dot'; document.body.append(d); });
@@ -60,6 +60,7 @@ const base = `http://localhost:${server.address().port}/demo/index.html`, browse
   await page.clock.setSystemTime(new Date('2027-05-14T21:10:00'));
   await page.evaluate(() => { home.put('sun.sun', 'below_horizon'); home.put('weather.home', 'clear-night', { temperature: 12 }); push(); }); await run(1400);
   await tap('Bedroom lights'); await run(700); await tap('Dining Room lights'); await run(700); await tap('Living Room lights'); await run(1800);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', join(frames, '%04d.png'), '-vf', 'scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160:stats_mode=full[p];[b][p]paletteuse=dither=none:diff_mode=rectangle', join(root, 'docs/home.gif')]);
+  /* WebP without loss: a GIF has only 256 colors, and WebP with loss leaves marks where the light changes. */
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', '10', '-i', join(frames, '%04d.png'), '-vf', 'scale=1600:-1:flags=area', '-c:v', 'libwebp_anim', '-lossless', '1', '-quality', '75', '-loop', '0', join(root, 'docs/home.webp')]);
 }
 await browser.close(); server.close(); rmSync(frames, { recursive: true, force: true });

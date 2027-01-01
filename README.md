@@ -2,7 +2,7 @@
 
 Your home as a picture book, on your Home Assistant dashboard. No floor plan and no 3D model: pick a drawing for each room.
 
-![An invented home with eight rooms. A touch opens the living room. Then the evening comes, and the lights go on.](docs/home.gif)
+![An invented home with eight rooms. A touch opens the living room. Then the evening comes, and the lights go on.](docs/home.webp)
 
 - The card finds the lights, fans, AC, curtains, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
 - Touch a room to open it. The small bulb button works like the switch by the door.
