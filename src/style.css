@@ -20,6 +20,11 @@ i{font-style:normal}
 
 /* ---- one drawing ---- */
 .art{position:absolute;left:50%;bottom:0;width:min(100cqw,calc(100cqh*var(--r)));aspect-ratio:var(--r);transform:translateX(-50%)}
+/* In the whole home: the name has the top band, the buttons have the floor, and the furniture takes what is between them.
+   --unit is one unit of the drawing. --up is the highest part of the drawing. All rooms in a row get the same floor line. */
+.open .art{--space:calc(100cqh - var(--band));--low:max(var(--foot),calc(var(--space)*54/(276 - var(--up))));--unit:min(100cqw/var(--w),(var(--space) - var(--low))/(222 - var(--up)));width:calc(var(--unit)*var(--w));bottom:calc(var(--low) - var(--unit)*54)}
+/* The furniture moves a little to the left, away from the moving lines below the AC sign. */
+.ac .open .art{left:max(calc(var(--unit)*var(--w)/2),50% - 34px)}
 .still{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .still *{transition:fill .5s,opacity .5s}
 .dark{fill:var(--dark)}.light{fill:var(--light)}.still .main{fill:var(--main)}.pop{fill:var(--pop)}.floor{fill:var(--floor)}.glass{fill:var(--glass)}.plant{fill:var(--leaf)}.lamp{fill:var(--light)}
@@ -90,10 +95,15 @@ header b{font-weight:500;line-height:1;letter-spacing:-2px;white-space:nowrap}
 .degrees:empty{display:none}
 .stagebox{position:relative}
 .plan{position:relative;display:flex;flex-direction:column;gap:var(--gap);padding:var(--gap);background:var(--paper)}
-.row{display:flex;gap:var(--gap);min-height:0}
-.row .room{position:relative;flex:1 1 0;min-width:0;overflow:hidden;border-radius:6px;background:var(--wall);color:var(--ink);transition:background .5s}
+.row{display:flex;gap:var(--gap);min-height:0;container-type:inline-size}
+.row .room{position:relative;flex:1 1 0;min-width:min-content;overflow:hidden;border-radius:6px;background:var(--wall);color:var(--ink);transition:background .5s}
 .open{position:absolute;inset:0;width:100%;height:100%;text-align:left;container-type:size}
-.top{position:absolute;left:14px;right:12px;top:8px;height:30px;display:flex;align-items:center;gap:7px;font-size:18px}
+.top{position:absolute;left:14px;right:12px;top:8px;height:30px;display:flex;align-items:center;gap:7px;font-size:var(--size)}
+.need{display:block;height:0;overflow:hidden;visibility:hidden;white-space:nowrap;font-size:var(--size);font-weight:600;max-width:calc((100cqw - var(--gap)*(var(--n) - 1))/var(--n))}
+.hang{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:center;justify-content:center}
+.hung{position:relative;width:min(100%,max(54px,30cqh));aspect-ratio:84/18}
+.hung>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hung .blades{inset:0}
 .name{min-width:0;margin-right:auto;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .temp{white-space:nowrap}
 .chip{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:15px;color:#FFF}
@@ -119,13 +129,14 @@ header b{font-weight:500;line-height:1;letter-spacing:-2px;white-space:nowrap}
 /* ---- room page ---- */
 .page{display:flex;flex-direction:column;background:var(--paper);color:var(--text)}
 .hero{position:relative;flex:none;overflow:hidden;background:var(--wall);color:var(--ink)}
-.bar{position:relative;z-index:1;display:flex;align-items:center;gap:12px;height:66px;padding:0 16px}
+.bar{position:relative;z-index:1;background:rgba(42,24,12,.07);display:flex;align-items:center;gap:12px;height:66px;padding:0 16px}
 .bar h2{font-size:26px;font-weight:600;letter-spacing:-.6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar .temp{margin-left:auto;font-size:20px}
 .back{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--faint)}
 .hero .back{background:rgba(255,255,255,.3)}
+.night .page:not(.on) .hero .back{background:rgba(255,255,255,.14)}
 .low{display:none}
-.scene{position:relative;height:150px;container-type:size}
+.scene{position:relative;height:150px;overflow:hidden;container-type:size}
 .scene .art{width:min(100cqw,calc(116cqh*var(--r)));transform:translate(-50%,13.77%)}
 .lead{display:flex;gap:10px;padding:14px 16px 0}
 .only{display:none!important}
@@ -172,16 +183,16 @@ header b{font-weight:500;line-height:1;letter-spacing:-2px;white-space:nowrap}
 .away .sky,.away header,.away .stagebox{display:none}
 
 /* ---- phone ---- */
-.phone{--gap:6px;overflow-x:clip}
+.phone{--gap:6px;--band:38px;--foot:48px;--size:17px;overflow-x:clip}
 .phone header{height:124px;padding:0 110px 14px 18px}
 .phone header b{font-size:50px}
 .phone .orb{left:auto;right:20px;top:22px}
 .phone .stars{display:none}
 .phone .plan{margin-top:-14px;padding:8px 8px 20px;border-radius:22px 22px 0 0}
-.phone .row{container-type:inline-size;height:auto}
-.phone .row::before{content:"";width:0;margin-right:calc(var(--gap)*-1);padding-top:clamp(46%,calc(276/var(--sum)*100%),68%)}
+.phone .row{height:auto}
+.phone .row::before{content:"";width:0;margin-right:calc(var(--gap)*-1);height:calc(var(--band) + var(--foot) + (222 - var(--up))*clamp(.6px,100cqw/var(--sum),.84px))}
 .phone .row .room{height:auto}
-.phone .top{left:12px;right:10px;font-size:17px}
+.phone .top{left:12px;right:10px}
 .phone .sw{width:50px;height:48px;padding:4px 3px}
 .phone .page{min-height:var(--h);touch-action:pan-y}
 .phone .hero .back{display:none}
@@ -190,7 +201,7 @@ header b{font-weight:500;line-height:1;letter-spacing:-2px;white-space:nowrap}
 .phone .low{display:flex;width:60px;height:60px;border-radius:20px}
 
 /* ---- computer ---- */
-.computer{--gap:8px;display:flex;flex-direction:column;padding:0 24px 24px;height:var(--h);min-height:calc(190px*var(--rows) + 170px)}
+.computer{--gap:8px;--band:40px;--foot:50px;--size:18px;display:flex;flex-direction:column;padding:0 24px 24px;height:var(--h);min-height:calc(190px*var(--rows) + 170px)}
 .computer header{height:140px;padding-bottom:8px;flex:none}
 .computer header b{font-size:60px}
 .computer header span{font-size:18px}
@@ -204,30 +215,32 @@ aside .page{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin}
 @media (hover:hover){.computer .row .room:hover{filter:brightness(1.04)}.t:hover,.round:hover,.back:hover{filter:brightness(.96)}}
 
 /* ---- wall: drawn for 1280 wide, then scaled. Nothing to touch on the bottom edge. ---- */
-.wall{--gap:8px;height:var(--h);min-height:0;overflow:hidden;padding:0 32px 44px;display:flex;flex-direction:column}
-.wall .sky{height:200px}
-.wall header{flex:none;height:176px;padding:0 8px 12px;gap:28px}
-.wall .orb{width:80px;height:80px;top:36px}
-.wall .clock{display:block;font-size:106px;letter-spacing:-5px}
+.wall{--gap:8px;--band:clamp(36px,54px - 6px*var(--rows),42px);--foot:clamp(49px,61px - 4px*var(--rows),53px);--size:clamp(18px,24px - 2px*var(--rows),20px);--head:clamp(124px,264px - 44px*var(--rows),176px);height:var(--h);min-height:0;overflow:hidden;padding:0 32px 44px;display:flex;flex-direction:column}
+.wall .sky{height:calc(var(--head) + 24px)}
+.wall header{flex:none;height:var(--head);padding:0 8px 12px;gap:28px}
+.wall .orb{width:80px;height:80px;top:calc(var(--head)*.5 - 52px)}
+.wall .clock{display:block;font-size:calc(var(--head)*.6);letter-spacing:-.047em}
 .wall .degrees{display:none}
 .wall header>div{position:static}
 .wall .date{display:block;font-size:24px;line-height:30px;font-weight:600;color:var(--text)}
 .wall .weather{font-size:20px;line-height:26px}
-.wall .sum{position:absolute;right:12px;top:72px;font-size:20px;line-height:28px;max-width:420px;text-align:right}
+.wall .sum{position:absolute;right:12px;top:calc(var(--head)*.5 - 18px);font-size:20px;line-height:28px;max-width:420px;text-align:right}
 .wall .stagebox{flex:1;min-height:0;display:flex}
 .wall .plan{flex:1;min-width:0;border-radius:14px}
 .wall .row{flex:1 1 0}
-.wall .top{left:16px;right:12px;top:9px;height:34px;font-size:20px}
-.wall .sw{width:64px;height:54px}
+.wall .top{left:16px;right:12px;top:8px;height:34px}
+.wall .sw{width:64px;height:calc(var(--foot) + 1px)}
 .wall .page{position:absolute;inset:0;z-index:2}
-.wall .hero{height:296px}
-.wall .bar{position:absolute;left:24px;top:24px;height:68px;padding:0;gap:20px}
+/* The pictures get smaller first, so that all controls of a room fit on one page. */
+.wall .page{--hero:clamp(170px,var(--h) - 504px,296px);--big:min(160px,var(--hero) - 40px)}
+.wall .hero{height:var(--hero)}
+.wall .bar{position:absolute;background:none;left:24px;top:24px;height:68px;padding:0;gap:20px}
 .wall .bar h2{font-size:40px;letter-spacing:-1.2px;max-width:330px}
 .wall .bar .temp{margin:0;font-size:24px}
 .wall .hero .back{width:68px;height:68px}
 .wall .scene{height:100%}
-.wall .lead{position:absolute;right:32px;top:58px;padding:0;z-index:2}
-.wall .all{width:176px;height:160px;border-radius:32px;flex-direction:column;justify-content:center;gap:6px;text-align:center;padding:0 10px}
+.wall .lead{position:absolute;right:32px;top:calc((var(--hero) - var(--big))/2);padding:0;z-index:2}
+.wall .all{width:176px;height:var(--big);border-radius:32px;flex-direction:column;justify-content:center;gap:6px;text-align:center;padding:0 10px}
 .wall .all b{font-size:22px}
 .wall .all span{margin:0;font-size:16px;line-height:19px;text-align:center}
 .wall .turn-off{background:rgba(255,255,255,.3)}
@@ -251,3 +264,24 @@ aside .page{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin}
 .wall .volume{flex:none;width:100%}
 .wall .volume span{font-size:22px}
 .wall .toast{position:absolute}
+/* Many controls: two rows of lower boxes, so that nobody must scroll on the wall. */
+.wall .many{--hero:clamp(170px,var(--h) - 580px,220px)}
+.wall .many .body{padding-top:16px;gap:12px}
+.wall .many .lights{flex:none;grid-template-columns:repeat(auto-fit,minmax(112px,1fr))}
+.wall .many .lights .t{min-height:84px;gap:4px;font-size:16px;border-radius:20px}
+.wall .many .lights .icon{width:34px;height:34px}
+.wall .many .boxes{flex:1 0 auto;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px}
+.wall .many .box{max-width:none;min-height:0;padding:12px 16px;gap:6px;border-radius:22px}
+.wall .many .head{font-size:18px;line-height:24px}
+.wall .many .word{font-size:16px}
+.wall .many .dial b{font-size:48px;line-height:54px}
+.wall .many .dial .wide{font-size:30px}
+.wall .many .round{width:54px;height:54px}
+.wall .many .round.big{width:76px;height:76px}
+.wall .many .choices .t{min-height:54px;gap:1px;font-size:15px;border-radius:16px}
+.wall .many .choices.tall{flex:none}
+.wall .many .choices.tall .t{min-height:108px}
+.wall .many .pane{width:62px;height:73px}
+.wall .many .speeds{height:100px}
+.wall .many .player{flex-direction:row;justify-content:flex-start}
+.wall .many .volume{flex:1;width:auto}

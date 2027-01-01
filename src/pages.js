@@ -1,5 +1,5 @@
 /* The HTML of the home page and the room page. One set of pages serves the wall, the phone and the computer: style.css moves the parts. */
-import { artHtml } from './drawing';
+import { artHtml, FAN } from './drawing';
 
 const icon = (d, size = 24, width = 1.8) => `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" stroke-width="${width}" aria-hidden="true"><path d="${d}"/></svg>`;
 export const ICON = {
@@ -20,9 +20,12 @@ export const lightIcon = (name) => ICON[(/spot|down ?light/i.test(name) && 'spot
 const WAVE = '<svg viewBox="0 0 38 26" aria-hidden="true"><path d="M6 3q-5 5 0 10t0 10M19 3q-5 5 0 10t0 10M32 3q-5 5 0 10t0 10"/></svg>';
 const waves = `<span class="waves" aria-hidden="true"><i>${WAVE}</i><i>${WAVE}</i></span>`;
 
-const tile = (r, i) => `<div class="{{r${i}.cls}}" style="flex-grow:${r.weight};--turn:{{r${i}.turn}}">
-  <button class="open" @click="r${i}.enter" aria-label="{{r${i}.label}}">${r.art}
-    <span class="top"><span class="name">{{r${i}.name}}</span>
+/* The narrowest width of a room: its name and everything that can stand beside the name. */
+const beside = (r, phone) => 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0) + (r.fans.length && !phone ? 52 : 0);
+const tile = (r, i, phone) => `<div class="{{r${i}.cls}}${r.acs.length ? ' ac' : ''}" style="flex-grow:${r.weight};--turn:{{r${i}.turn}}">
+  <span class="need" style="padding-right:${beside(r, phone)}px" aria-hidden="true">{{r${i}.name}}</span>
+  <button class="open" @click="r${i}.enter" aria-label="{{r${i}.label}}">${r.tileArt}
+    <span class="top"><span class="name">{{r${i}.name}}</span>${r.fans.length && !phone ? FAN : ''}
       <x-if on="r${i}.music"><span class="notes" aria-hidden="true">${icon(ICON.note, 18)}${icon(ICON.note, 14, 2.2)}${icon(ICON.note, 12, 2.2)}</span></x-if>
       <x-if on="r${i}.heat"><span class="chip hot">${icon(ICON.heat, 19, 2)}${waves}</span></x-if><x-if on="r${i}.cool"><span class="chip cold">${icon(ICON.cool, 19, 2)}${waves}</span></x-if>
       <x-if on="r${i}.temp"><span class="temp">{{r${i}.temp}}</span></x-if></span></button>
@@ -47,7 +50,7 @@ const page = (rooms) => `<section class="{{o.cls}}" style="--turn:{{o.turn}}">
   <div class="body">
     <x-if on="o.hint"><p class="hint">{{o.hint}}</p></x-if>
     <x-if on="o.hasLights"><div class="lights"><x-for each="o.lights" as="l"><button class="{{l.cls}}" @click="l.flip" aria-pressed="{{l.on}}"><svg class="icon" width="40" height="40" viewBox="0 0 24 24" stroke-width="1.6" aria-hidden="true"><path d="{{l.icon}}"/></svg><span>{{l.name}}</span></button></x-for></div></x-if>
-    <x-if on="o.more"><div class="boxes">
+    <x-if on="o.more"><div class="boxes" style="--cols:{{o.cols}}">
       <x-for each="o.acs" as="a"><div class="{{a.cls}}">${head('{{a.name}}', '{{a.word}}')}
         <div class="dial">${round('a.less', 'Lower temperature', ICON.less, ' disabled="{{a.fixed}}"')}<b class="{{a.setCls}}">{{a.set}}</b>${round('a.more', 'Raise temperature', ICON.more, ' disabled="{{a.fixed}}"')}</div>
         <div class="choices"><x-for each="a.modes" as="m"><button class="{{m.cls}}" @click="m.go" aria-pressed="{{m.on}}"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="1.8" aria-hidden="true"><path d="{{m.icon}}"/></svg>{{m.name}}</button></x-for></div></div></x-for>
@@ -67,9 +70,9 @@ const SKY = `<div class="sky" aria-hidden="true"><x-if on="sunUp"><svg class="or
   <svg class="hills" viewBox="0 0 800 150" preserveAspectRatio="none"><path class="far" d="M0 104q180-34 380-8t420-22v90H0z"/><path class="near" d="M0 128q220-22 430-4t370-10v50H0z"/></svg></div>`;
 
 /* `rows` holds lists of room numbers. */
-export const homeHtml = (rooms, rows) => `<div class="{{cls}}">${SKY}
+export const homeHtml = (rooms, rows, phone) => `<div class="{{cls}}">${SKY}
   <header><b class="clock">{{clock}}</b><b class="degrees">{{degrees}}</b><div><span class="date">{{date}}</span><span class="weather">{{weather}}</span><span class="sum">{{sum}}</span></div></header>
-  <div class="stagebox"><div class="plan">${rows.map((row) => `<div class="row" style="--sum:${row.reduce((a, i) => a + rooms[i].weight, 0)}">${row.map((i) => tile(rooms[i], i)).join('')}</div>`).join('')}</div>
+  <div class="stagebox"><div class="plan">${rows.map((row) => `<div class="row" style="--n:${row.length};--sum:${row.reduce((a, i) => a + rooms[i].width, 0)};--up:${phone && row.some((i) => rooms[i].fans.length || rooms[i].acs.length) ? 20 : 52}">${row.map((i) => tile(rooms[i], i, phone)).join('')}</div>`).join('')}</div>
     <x-if on="side"><aside class="{{where}}">${page(rooms)}</aside></x-if></div>
   <x-if on="full">${page(rooms)}</x-if>
   <x-if on="told"><div class="toast" role="status">{{told}}</div></x-if></div>`;

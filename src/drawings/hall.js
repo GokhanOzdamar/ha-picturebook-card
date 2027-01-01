@@ -10,6 +10,6 @@ export default {
     <rect x="38" y="100" width="40" height="46" rx="4" class="glass"/>
     <rect x="38" y="158" width="40" height="50" rx="3" class="tint"/>
     <circle cx="82" cy="164" r="4" class="pop"/>
-    <rect x="22" y="228" width="72" height="7" rx="3" class="pop"/>
+    <rect x="22" y="223" width="72" height="6" rx="3" class="pop"/>
   `,
 };
