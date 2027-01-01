@@ -76,15 +76,28 @@ class PictureBookCard extends HTMLElement {
   rowsFor(rooms) {
     const at = (key) => rooms.findIndex((r) => r.key === key);
     if (this.kind !== 'phone') return this.config.rows.map((row) => row.map(at));
-    const rows = []; let sum = 1e9;
-    rooms.forEach((r, i) => { if (sum + r.weight > 560) { rows.push([]); sum = 0; } rows[rows.length - 1].push(i); sum += r.weight; });
+    /* Of all ways to break the list into rows, take the one where the rows are most equally full. The order stays. */
+    const full = 480, need = (r) => r.name.length * 9.5 + 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0), best = [{ cost: 0, rows: [] }];
+    rooms.forEach((_, end) => {
+      let sum = 0, wide = 0;
+      for (let from = end; from >= 0; from -= 1) {
+        sum += rooms[from].weight; wide += need(rooms[from]); if (from < end && (sum > 560 || wide > 370)) break;
+        const cost = best[from].cost + Math.min(1, Math.abs(sum - full) / full) ** 2;
+        if (!best[end + 1] || cost < best[end + 1].cost) best[end + 1] = { cost, rows: [...best[from].rows, rooms.slice(from, end + 1).map((r, i) => from + i)] };
+      }
+    });
+    const { rows } = best[rooms.length];
     return rows;
   }
   build() {
-    const rooms = this.rooms.map((r) => { const d = drawingOf(r.picture); return { ...r, weight: Math.round(d.width * r.grow), art: artHtml(r.picture, { fan: r.fans.length, tv: r.tvs.length, curtains: r.curtains, lights: r.lights.length }) }; });
-    const phone = this.kind === 'phone', shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length]).join();
+    const phone = this.kind === 'phone';
+    const rooms = this.rooms.map((r) => {
+      const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, lights: r.lights.length }, art = artHtml(r.picture, has);
+      return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, fan: 0 }) };
+    });
+    const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, r.name]).join();
     if (shape === this.built) return; this.built = shape;
-    const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows)); this.stage.style.setProperty('--rows', rows.length);
+    const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone)); this.stage.style.setProperty('--rows', rows.length);
     /* On a computer a room opens on the side away from the room that you click. */
     this.side = {}; rows.forEach((row) => { const all = row.reduce((a, i) => a + rooms[i].weight, 0); let x = 0; row.forEach((i) => { this.side[rooms[i].key] = (x + rooms[i].weight / 2) / all > 0.5 ? 'at-left' : 'at-right'; x += rooms[i].weight; }); });
   }
@@ -175,9 +188,10 @@ class PictureBookCard extends HTMLElement {
   page(r, v, i) {
     const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r), all = c ? [...c.main, ...c.sheer] : [];
     const part = c && c.main.some((id) => { const p = this.position(id); return p > 5 && p < 95; }), none = c && c.main.every((id) => this.away(id));
+    const boxes = r.acs.length + r.fans.length + (c ? 1 : 0) + r.tvs.length + r.speakers.length;
     const volume = (m) => this.see(m.id + '#', Math.round((this.att(m.id, 'volume_level') || 0) * 100));
     return {
-      ...v, cls: `page ${v.cls}`, ['is' + i]: true, hasLights: r.lights.length > 0, noLights: !r.lights.length, more: !!(r.acs.length || r.fans.length || c || r.tvs.length || r.speakers.length),
+      ...v, cls: `page ${v.cls}${boxes > 4 || r.lights.length > 7 ? ' many' : ''}`, cols: boxes > 4 ? Math.ceil(boxes / 2) : Math.max(boxes, 2), ['is' + i]: true, hasLights: r.lights.length > 0, noLights: !r.lights.length, more: !!(r.acs.length || r.fans.length || c || r.tvs.length || r.speakers.length),
       hint: !r.area ? `Home Assistant has no area for "${r.key}". Add "area:" to this room in the card's YAML.` : r.lights.length || r.acs.length || r.fans.length || c || r.tvs.length || r.speakers.length ? '' : `No lights, fans, AC, curtains, TV or speakers are in the area "${r.name}".`,
       allCls: 'all ' + (v.on ? 'turn-off' : 'turn-on'), allText: v.on ? 'Turn all off' : 'Turn on', count: v.on ? `${v.lit.length} of ${r.lights.length} on` : r.entry.map((id) => (r.lights.find((l) => l.id === id) || { name: 'Entry light' }).name).join(' + '),
       lights: r.lights.map((l) => { const on = this.isOn(l.id); return { name: l.name, on, icon: lightIcon(l.name), cls: t(on, 'lit', this.away(l.id)), flip: () => this.setLights([l.id], !on) }; }),
@@ -212,7 +226,7 @@ class PictureBookCard extends HTMLElement {
     out.degrees = deg === undefined || deg === null ? '' : Math.round(deg) + '°'; out.weather = this.kind === 'wall' ? [out.degrees, sky].filter(Boolean).join(', ') : sky;
     this.rooms.forEach((r, i) => { out['r' + i] = this.room(r, i); });
     const lit = this.rooms.filter((r, i) => out['r' + i].on).map((r) => r.name);
-    out.sum = !lit.length ? 'All lights are off' : lit.length > 3 ? `Lights on in ${lit.length} rooms` : 'Lights on in ' + lit.join(', ').replace(/, ([^,]*)$/, ' and $1');
+    out.sum = !lit.length ? 'All lights are off' : lit.length > (this.kind === 'phone' ? 2 : 3) ? `Lights on in ${lit.length} rooms` : 'Lights on in ' + lit.join(', ').replace(/, ([^,]*)$/, ' and $1');
     const at = this.rooms.findIndex((r) => r.key === this.open), side = at >= 0 && this.kind === 'computer';
     if (at >= 0) { out.o = this.page(this.rooms[at], out['r' + at], at); if (side) out['r' + at].cls += ' picked'; }
     out.side = side; out.full = at >= 0 && !side; out.where = this.side[this.open];

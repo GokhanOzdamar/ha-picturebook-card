@@ -24,7 +24,7 @@ async function open(home, layout, query = '', options = {}) {
 }
 const roomButton = (page, name) => page.getByRole('button', { name: 'Open ' + name, exact: true });
 
-for (const home of [4, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
+for (const home of [4, 5, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
   test(`${home} rooms on the ${layout}: each room opens, no command is sent, nothing is wider than the screen`, { skip }, async () => {
     const { page, errors, calls } = await open(home, layout, '&layout=' + layout);
     const keys = await page.evaluate(() => card.rooms.map((r) => r.key)); assert.equal(keys.length, home);
@@ -38,6 +38,45 @@ for (const home of [4, 8, 14]) for (const layout of ['wall', 'phone', 'computer'
     assert.deepEqual(await calls(), []); assert.deepEqual(errors, []); await page.close();
   });
 }
+
+/* What must never touch: a name and a fan, a name and a button, a button and the furniture. */
+const faults = () => {
+  const out = [], box = (e) => e.getBoundingClientRect(), hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
+  card.shadowRoot.querySelectorAll('.room').forEach((room) => {
+    const name = room.querySelector('.name'), words = name.textContent, text = document.createRange(); text.selectNodeContents(name); const at = box(text), buttons = [...room.querySelectorAll('.sw')].map(box), still = room.querySelector('.art .still');
+    if (name.scrollWidth > name.clientWidth) out.push(words + ': the name is cut');
+    room.querySelectorAll('.blades').forEach((f) => { if (hit(at, box(f))) out.push(words + ': the fan touches the name'); if (box(f).width < 30) out.push(words + ': the fan is too small'); });
+    room.querySelectorAll('.chip,.temp').forEach((c) => room.querySelectorAll('.blades').forEach((f) => { if (hit(box(c), box(f))) out.push(words + ': the fan touches the temperature'); }));
+    if (buttons.some((b) => hit(at, b))) out.push(words + ': a button touches the name');
+    /* Furniture stands on the floor line, at 222 of 276. */
+    const floor = box(still).top + box(still).height * 222 / 276; if (buttons.some((b) => b.top + 4 < floor)) out.push(words + ': a button covers the furniture');
+    if (box(still).height * 168 / 276 < 60) out.push(words + ': the furniture is too small');
+    if (box(room).right > box(room.parentElement).right + 1) out.push(words + ': the room is outside its row');
+  });
+  return out;
+};
+for (const home of [4, 5, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
+  test(`${home} rooms on the ${layout}: names, fans, buttons and furniture do not touch`, { skip }, async () => {
+    const { page } = await open(home, layout, '&layout=' + layout, { reducedMotion: 'reduce' }); await page.evaluate(() => document.fonts.ready); assert.deepEqual(await page.evaluate(faults), []);
+    for (const [width, height] of { wall: [[1280, 744], [1920, 1200], [1024, 600]], phone: [[360, 740], [430, 932]], computer: [[1280, 720], [1920, 1080]] }[layout]) {
+      await page.setViewportSize({ width, height }); await page.waitForTimeout(80); assert.deepEqual(await page.evaluate(faults), [], `${width} x ${height}`);
+    }
+    await page.close();
+  });
+}
+test('on the wall all controls of a room fit without a scroll', { skip }, async () => {
+  for (const home of [4, 5, 8, 14]) {
+    const { page } = await open(home, 'wall', '&layout=wall');
+    for (const height of [800, 744]) {
+      await page.setViewportSize({ width: 1280, height });
+      for (const key of await page.evaluate(() => card.rooms.map((r) => r.key))) {
+        await page.evaluate((k) => card.go(k), key); await page.waitForTimeout(60);
+        assert.ok(await page.evaluate(() => { const b = card.shadowRoot.querySelector('.body'); return b.scrollHeight <= b.clientHeight + 1; }), `${home} rooms, ${key}, ${height} high`);
+      }
+    }
+    await page.close();
+  }
+});
 
 test('the bulb button turns on the entry light only, and turns off every light', { skip }, async () => {
   const { page, calls } = await open(8, 'computer', '&layout=computer&lights=off'), bulb = page.getByRole('button', { name: 'Living Room lights' });

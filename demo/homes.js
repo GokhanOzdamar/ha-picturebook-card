@@ -1,4 +1,4 @@
-/* Three invented homes. No real home, device or person is in this file.
+/* Three invented homes, and one home that shows the five extra drawings. No real home, device or person is in this file.
    One room: [area, name, picture or '', devices]. One device: [domain, name, state, attributes]. */
 const light = (name, on) => ['light', name, on ? 'on' : 'off', on ? { brightness: 180 } : {}];
 const fan = (name, pct) => ['fan', name, pct ? 'on' : 'off', { percentage: pct || 0, percentage_step: 20, supported_features: 49 }];
@@ -17,6 +17,17 @@ export const HOMES = {
       kitchen: ['Kitchen', [light('Pendant', true), light('Counter Strip')]],
       bedroom: ['Bedroom', [light('Ceiling'), light('Left Lamp'), light('Right Lamp'), ac('cool', 23), fan('Fan', 60), cover('Curtain', 0)]],
       bathroom: ['Bathroom', [light('Ceiling'), light('Mirror')]],
+    },
+  },
+  5: {
+    title: 'The five extra drawings',
+    config: { rows: [['home_gym', 'stairs', 'storage_room'], ['sunroom', 'prayer_room']] },
+    areas: {
+      home_gym: ['Home Gym', [light('Ceiling', true), fan('Ceiling Fan', 60), ac('cool', 20), speaker('Speaker', true)]],
+      stairs: ['Stairs', [light('Wall Lamp', true), light('Step Strip')]],
+      storage_room: ['Storage Room', [light('Ceiling', true)]],
+      sunroom: ['Sunroom', [light('Floor Lamp', true), light('Ceiling'), fan('Ceiling Fan'), cover('Blind', 100, 'blind'), warm(23)]],
+      prayer_room: ['Prayer Room', [light('Table Lamp', true), light('Ceiling'), cover('Curtain', 100)]],
     },
   },
   8: {
