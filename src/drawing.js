@@ -8,10 +8,12 @@ export const drawingOf = (picture) => DRAWINGS[picture];
 const box = (x, y, w, h, rx, cls) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${cls}"/>`;
 const folds = (x, y, w, h, n, cls) => Array.from({ length: n }, (_, i) => box((x + w * (i + 1) / (n + 1)).toFixed(1), y, 2.5, h, 0, cls)).join('');
 
-const glass = ([x, y, w, h], curtains) => {
+/* One side of an open curtain. `way` is 1 for the left side and -1 for the right side. */
+const drape = (x, y, h, way) => `M${x} ${y}h${16 * way}q${-2 * way} ${h / 2} ${-10 * way} ${h}h${-6 * way}z`;
+const glass = ([x, y, w, h], curtains, breeze) => {
   const X = x + 4, Y = y + 4, W = w - 8, K = h - 8, R = X + W;
   return box(x, y, w, h, 6, 'light') + box(X, Y, W, K, 3, 'glass') + (!curtains ? '' : `
-    <g class="at-open"><path d="M${X} ${Y}h16q-2 ${K / 2} -10 ${K}h-6zM${R} ${Y}h-16q2 ${K / 2} 10 ${K}h6z" class="cloth"/></g>
+    ${breeze ? '' : `<g class="at-open"><path d="${drape(X, Y, K, 1)}${drape(R, Y, K, -1)}" class="cloth"/></g>`}
     <g class="at-sheer">${box(X, Y, W, K, 0, 'net')}${folds(X, Y, W, K, 5, 'cloth')}</g>
     <g class="at-closed">${box(X, Y, W, K, 0, 'cloth')}${folds(X, Y, W, K, 4, 'fold')}</g>`);
 };
@@ -33,15 +35,27 @@ export function artHtml(picture, has) {
   const d = drawingOf(picture), W = d.width, layers = []; let glows = 0;
   const parts = {
     fan: ([x]) => {
-      if (!has.fan) return '';
+      if (!has.fan || has.noFan) return '';
       if (has.aside) x -= 22; /* room for the AC sign */
       layers.push(layer(W, [x - BLADES, 24, BLADES * 2, 18], 'blades', `<path d="M${x - 8} 33l-30-4v6zM${x + 8} 33l30-4v6z" class="dark"/>`));
       return `<g class="fan"><path d="M${x} -900V30" class="line"/>${box(x - 9, 28, 18, 9, 4, 'dark')}<ellipse cx="${x}" cy="33" rx="${BLADES}" ry="6" class="dark blur"/></g>`;
     },
-    window: (n) => glass(n, has.curtains),
+    window: (n) => {
+      if (has.curtains) {
+        const X = n[0] + 4, Y = n[1] + 4, W2 = (n[2] - 8) / 2, K = n[3] - 8, M = X + W2;
+        /* The cloth that slides while the curtain opens or closes. */
+        [['left', X], ['right', M]].forEach(([side, x]) => layers.push(layer(W, [x, Y, W2, K], 'slide ' + side, box(x, Y, W2, K, 0, 'cloth') + folds(x, Y, W2, K, 3, 'fold'))));
+        /* An open curtain moves a little in the air of the fan. */
+        if (has.fan) [['left', X, 1], ['right', M + W2 - 16, -1]].forEach(([side, x, way]) => layers.push(layer(W, [x, Y, 16, K], 'at-open billow ' + side, `<path d="${drape(way > 0 ? x : x + 16, Y, K, way)}" class="cloth"/>`)));
+      }
+      return glass(n, has.curtains, has.fan);
+    },
     screen: (n) => {
       const [x, y, w, h] = n, r = Math.min(5, h / 7);
-      if (has.tv) layers.push(layer(W, n, 'evening', view(n, EVENING, true)));
+      if (has.tv) {
+        layers.push(layer(W, n, 'evening', view(n, EVENING, true)));
+        const rx = w * 0.78, ry = h * 0.95, cx = x + w / 2, cy = y + h / 2; layers.push(layer(W, [cx - rx, cy - ry, rx * 2, ry * 2], 'flicker', `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`));
+      }
       return (has.tv ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.78}" ry="${h * 0.95}" class="shine"/>` : '') + box(x, y, w, h, r, 'dark') + (has.tv ? `<g class="show">${view(n, DAY)}</g>` : '');
     },
     tv: (n) => (has.tv ? parts.screen(n) : ''),
@@ -52,7 +66,9 @@ export function artHtml(picture, has) {
       return shape.replace('/>', ' class="glow"/>');
     },
   };
-  const art = d.art.replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim()));
+  /* Leaves move in the air of the fan. Their path starts at the stem, so they turn around that point. */
+  const leaves = (path, x, y) => { if (!has.fan) return path; layers.push(layer(W, [x - 40, y - 66, 80, 66], 'leaves', path, `--d:${-(x % 7) / 2}s`)); return ''; };
+  const art = d.art.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim()));
   const side = (html, tag, move) => (d.repeat ? [-1, 1].map((n) => `<${tag} ${move(n)}>${html}</${tag}>`).join('') : '');
   const moving = layers.join('');
   return `<div class="art" style="--r:${W / H};--w:${W}" aria-hidden="true"><svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}</div>`;

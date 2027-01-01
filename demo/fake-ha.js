@@ -26,7 +26,7 @@ export function fakeHome(size, { night = false } = {}) {
     if (domain === 'light') return [300, () => put(id, on ? 'on' : 'off')];
     if (domain === 'fan') return [500, () => (service === 'set_percentage' ? put(id, 'on', { percentage: data.percentage }) : put(id, on ? 'on' : 'off', { percentage: on ? 40 : 0 }))];
     if (domain === 'climate') return [1500, () => (service === 'set_hvac_mode' ? put(id, data.hvac_mode) : put(id, states[id].state, { temperature: data.temperature }))];
-    if (domain === 'cover') return [2500, () => put(id, service === 'open_cover' ? 'open' : 'closed', { current_position: service === 'open_cover' ? 100 : 0 })];
+    if (domain === 'cover') return [6000, () => put(id, service === 'open_cover' ? 'open' : 'closed', { current_position: service === 'open_cover' ? 100 : 0 })];
     if (service === 'volume_set') return [300, () => put(id, states[id].state, { volume_level: data.volume_level })];
     return [500, () => put(id, { turn_on: 'on', turn_off: 'off', media_play: 'playing', media_pause: 'paused' }[service])];
   };

@@ -22,7 +22,7 @@ const waves = `<span class="waves" aria-hidden="true"><i>${WAVE}</i><i>${WAVE}</
 
 /* The narrowest width of a room: its name and everything that can stand beside the name. */
 const beside = (r, phone) => 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0) + (r.fans.length && !phone ? 52 : 0);
-const tile = (r, i, phone) => `<div class="{{r${i}.cls}}${r.acs.length ? ' ac' : ''}" style="flex-grow:${r.weight};--turn:{{r${i}.turn}}">
+const tile = (r, i, phone) => `<div class="{{r${i}.cls}}${r.acs.length ? ' ac' : ''}" style="flex-grow:${r.weight};{{r${i}.pace}}">
   <span class="need" style="padding-right:${beside(r, phone)}px" aria-hidden="true">{{r${i}.name}}</span>
   <button class="open" @click="r${i}.enter" aria-label="{{r${i}.label}}">${r.tileArt}
     <span class="top"><span class="name">{{r${i}.name}}</span>${r.fans.length && !phone ? FAN : ''}
@@ -41,7 +41,7 @@ const PANES = [
   glassIcon(`<rect x="8" y="10" width="64" height="76" class="q1"/>${bars('q2')}`),
 ];
 
-const page = (rooms) => `<section class="{{o.cls}}" style="--turn:{{o.turn}}">
+const page = (rooms) => `<section class="{{o.cls}}" style="{{o.pace}}">
   <div class="hero"><div class="bar"><button class="back" @click="leave" aria-label="Back to home">${icon(ICON.back, 28, 2.2)}</button><h2>{{o.name}}</h2><span class="temp">{{o.temp}}</span></div>
     <div class="scene">${rooms.map((r, i) => `<x-if on="o.is${i}">${r.art}</x-if>`).join('')}</div></div>
   <x-if on="o.hasLights"><div class="lead"><button class="back low" @click="leave" aria-label="Back to home">${icon(ICON.back, 28, 2.2)}</button>
