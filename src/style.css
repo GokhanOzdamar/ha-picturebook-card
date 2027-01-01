@@ -204,7 +204,7 @@ header .tap .date{display:block}
 
 /* ---- phone ---- */
 .phone{--gap:6px;--band:38px;--foot:48px;--size:17px;overflow-x:clip}
-.phone header{height:124px;padding:0 110px 14px 18px}
+.phone header{height:auto;min-height:124px;padding:0 110px 14px 18px}
 .phone header b{font-size:50px}
 .phone .orb{left:auto;right:20px;top:22px}
 .phone .stars{display:none}
