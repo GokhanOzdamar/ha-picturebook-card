@@ -198,7 +198,7 @@ class PictureBookCard extends HTMLElement {
       acs: r.acs.map((a) => {
         const s = this.climate(a.id), to = this.see(a.id + '#', this.att(a.id, 'temperature')), low = this.att(a.id, 'target_temp_low'), high = this.att(a.id, 'target_temp_high'), one = to !== undefined && to !== null, two = !one && low !== undefined && low !== null, m = MODES[s.mode];
         return { name: a.name, cls: 'box' + (s.heat ? ' hot' : s.cool ? ' cold' : ''), word: word(a.id, (s.heat || s.cool) && !s.moving ? 'Ready' : m ? m[1] : s.mode), set: one ? to + '°' : two ? `${low}–${high}°` : '–', setCls: (two ? 'wide' : '') + (s.mode === 'off' ? ' dim' : ''), fixed: !one, less: () => this.warm(a.id, -1), more: () => this.warm(a.id, 1),
-          modes: Object.keys(MODES).filter((k) => a.modes.includes(k)).slice(0, 4).map((k) => ({ name: MODES[k][0], icon: MODES[k][2], on: s.mode === k, cls: t(s.mode === k), go: () => this.setMode(a.id, k) })) };
+          modes: Object.keys(MODES).filter((k) => a.modes.includes(k)).slice(0, 4).map((k) => ({ name: k === 'heat_cool' && a.modes.includes('auto') ? 'Both' : MODES[k][0], icon: MODES[k][2], on: s.mode === k, cls: t(s.mode === k), go: () => this.setMode(a.id, k) })) };
       }),
       fans: r.fans.map((f) => {
         const on = this.isOn(f.id), n = f.speeds ? this.speed(f) : 0;

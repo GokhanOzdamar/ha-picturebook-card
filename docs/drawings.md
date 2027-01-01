@@ -1,6 +1,8 @@
 # How one drawing is stored
 
-One drawing is one file: `src/drawings/<name>.js`. The build adds every file in that folder. There is no list to change.
+One drawing is one file: `src/drawings/<name>.js`. The build adds every file in that folder.
+
+For a new drawing, also add its name to `PICTURES` in `src/home.js` and one line to the list in `README.md`. Then run `npm run pictures`. A test checks that the three agree.
 
 ```js
 export default {

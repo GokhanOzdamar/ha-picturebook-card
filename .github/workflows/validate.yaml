@@ -1,0 +1,20 @@
+# Checks that the Home Assistant Marketplace (before: HACS) can install the card.
+# It passes only when the repo is public and has a description and topics.
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  marketplace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: plugin
