@@ -110,7 +110,9 @@ Version 0.1 is tested in a browser and in a clean Home Assistant with invented d
 
 Blog post and live demo: https://diy.spsneo.com/home-as-a-picture/
 
-The card is free. If you like it, you can support the work with [GitHub Sponsors](https://github.com/sponsors/spsneo) or [Buy Me a Coffee](https://buymeacoffee.com/spsneo).
+The card is free. If you like it, you can support the work:
+
+[![GitHub Sponsors](docs/github-sponsors.svg)](https://github.com/sponsors/spsneo) [![Buy Me a Coffee](docs/buy-me-a-coffee.svg)](https://buymeacoffee.com/spsneo)
 
 ## Licence
 
