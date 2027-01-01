@@ -136,6 +136,17 @@ header .tap .date{display:block}
 .notes .icon+.icon{position:absolute;opacity:0;right:12px;top:4px}
 .notes .icon+.icon+.icon{right:-4px;top:8px}
 .switches{position:absolute;right:2px;bottom:0;display:flex}
+.status{position:absolute;left:6px;bottom:8px;display:flex;gap:4px;overflow:hidden;container-type:inline-size}
+/* A narrow room has no space for a robot's word; the lit, turning icon still says that it works. */
+@container (max-width:150px){.pill.busy span,.pill.bad span{display:none}}
+.pill{display:flex;flex:none;align-items:center;gap:5px;height:36px;padding:0 8px;border-radius:13px;font-size:14px;font-weight:600;white-space:nowrap;background:rgba(255,253,247,.62);color:#4A3E33}
+.night .pill{background:rgba(255,255,255,.14);color:#DADCE5}
+.room.on .pill{background:rgba(255,255,255,.28);color:#22150C}
+.room .pill.busy{background:#FFDF80;color:#22150C}
+.room .pill.bad{background:#A64522;color:#FFF}
+.pill.gone{opacity:.45}
+@media (prefers-reduced-motion:no-preference){.pill.busy svg{animation:roll 3s linear infinite}}
+@keyframes roll{to{transform:rotate(360deg)}}
 .sw{width:58px;height:52px;padding:5px 4px}
 .sw>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:13px;background:rgba(255,253,247,.62);color:#4A3E33}
 .night .sw>span{background:rgba(255,255,255,.14);color:#DADCE5}

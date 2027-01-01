@@ -112,16 +112,17 @@ export function findRooms(hass, config) {
     const sheer = covers.filter((c) => /(^|\W)(sheer|voile|net)(\W|$)/i.test(c.name)), main = covers.filter((c) => !sheer.includes(c));
     const curtains = covers.length ? (main.length ? { main: main.map((c) => c.id), sheer: sheer.map((c) => c.id) } : { main: sheer.map((c) => c.id), sheer: [] }) : null;
     const media = of('media_player').map((id) => ({ ...named(id, 'Speaker'), volume: can(state(id), 4), tv: attr(id).device_class === 'tv' || (!attr(id).device_class && /(^|\W)(tv|television)(\W|$)/i.test(nameOf(hass, id, area, ''))) }));
+    const vacuums = of('vacuum').map((id) => named(id, 'Vacuum'));
     const warm = (area && area.temperature_entity_id) || of('sensor').find((id) => attr(id).device_class === 'temperature');
     return {
       key: room.key, picture: room.picture, grow: room.grow, area: area ? area.area_id : null, name: room.name || (area && area.name) || title(room.key),
-      lights, entry, fans, acs, curtains, tvs: media.filter((m) => m.tv), speakers: media.filter((m) => !m.tv), temperature: warm && state(warm) ? warm : null,
+      lights, entry, fans, acs, curtains, vacuums, tvs: media.filter((m) => m.tv), speakers: media.filter((m) => !m.tv), temperature: warm && state(warm) ? warm : null,
     };
   });
 }
 
 /* Every entity that can change the picture. */
 export const watched = (rooms) => [...new Set(rooms.flatMap((r) => [
-  ...[r.lights, r.fans, r.acs, r.tvs, r.speakers].flat().map((x) => x.id), ...r.entry,
+  ...[r.lights, r.fans, r.acs, r.tvs, r.speakers, r.vacuums].flat().map((x) => x.id), ...r.entry,
   ...(r.curtains ? [...r.curtains.main, ...r.curtains.sheer] : []), ...(r.temperature ? [r.temperature] : []),
 ]))];

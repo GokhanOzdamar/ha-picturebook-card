@@ -6,6 +6,7 @@ import { mount } from './template';
 import { STYLE, FONT, VERSION } from './assets';
 
 const AWAY = ['unavailable', 'unknown'];
+const ROBOT = { cleaning: 'Cleaning', returning: 'Returning', paused: 'Paused', docked: 'Docked', idle: 'Idle', error: 'Needs help' };
 const WEATHER = { 'clear-night': 'Clear', sunny: 'Clear', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rainy: 'Rain', pouring: 'Heavy rain', lightning: 'Thunder', 'lightning-rainy': 'Thunderstorm', windy: 'Wind', 'windy-variant': 'Wind', hail: 'Hail', snowy: 'Snow', 'snowy-rainy': 'Sleet' };
 const MODES = { off: ['Off', 'Off', ICON.power], cool: ['Cool', 'Cooling', ICON.cool], heat: ['Heat', 'Heating', ICON.heat], heat_cool: ['Auto', 'Auto', ICON.auto], auto: ['Auto', 'Auto', ICON.auto], dry: ['Dry', 'Drying', ICON.dry], fan_only: ['Fan', 'Fan only', ICON.fan] };
 const t = (sel, kind = 'sel', away = false) => 't' + (sel ? ' ' + kind : '') + (away ? ' gone' : '');
@@ -95,7 +96,7 @@ class PictureBookCard extends HTMLElement {
       const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, lights: r.lights.length }, art = artHtml(r.picture, has);
       return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
-    const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, r.name]).join();
+    const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, r.vacuums.length, r.name]).join();
     if (shape === this.built) return; this.built = shape;
     const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone, { weather: !!this.config.weatherTap, date: !!this.config.dateTap })); this.stage.style.setProperty('--rows', rows.length);
     /* On a computer a room opens on the side away from the room that you click. */
@@ -189,13 +190,28 @@ class PictureBookCard extends HTMLElement {
     const loud = r.speakers.find((s) => this.see(s.id, this.val(s.id)) === 'playing'), volume = loud ? this.att(loud.id, 'volume_level') || 0 : 0;
     return `--turn:${(1.35 - 0.18 * (fast || 3)).toFixed(2)}s;--bright:${(0.5 + 0.7 * level).toFixed(2)};--work:${near(3.4 - 0.4 * (gap || 0), 1.6, 3.4).toFixed(1)}s;--beat:${near(4 - 2.4 * volume, 1.8, 4).toFixed(1)}s`;
   }
+  /* How far the main curtains are open, in words. */
+  opening(r) {
+    const live = r.curtains.main.filter((id) => !this.away(id)); if (!live.length) return 'No signal';
+    const p = Math.round(live.reduce((a, id) => a + this.position(id), 0) / live.length);
+    return p >= 100 ? 'Open' : p <= 0 ? 'Closed' : p + '% open';
+  }
+  robot(v) { const state = this.see(v.id, this.val(v.id)); return { state, busy: state === 'cleaning' || state === 'returning', word: AWAY.includes(state) ? 'No signal' : ROBOT[state] || state }; }
+  setRobot(v, service, next) { this.hope(v.id, next, 10000); this.call('vacuum', service, v.id); }
+  pills(r) {
+    const curtain = r.curtains ? [{ cls: 'pill', icon: ICON.blind, word: this.gliding(r) ? 'Moving' : this.opening(r), title: 'Curtains' }] : [];
+    return [...curtain, ...r.vacuums.map((v) => {
+      const s = this.robot(v);
+      return { cls: 'pill' + (s.busy ? ' busy' : s.state === 'error' ? ' bad' : this.away(v.id) ? ' gone' : ''), icon: ICON.vacuum, word: s.busy || s.state === 'paused' || s.state === 'error' ? s.word : '', title: `${v.name}: ${s.word}` };
+    })];
+  }
   room(r, i) {
     const lit = r.lights.filter((l) => this.isOn(l.id)), on = lit.length > 0, fans = r.fans.filter((f) => this.isOn(f.id)), ac = r.acs.map((a) => this.climate(a.id)).find((a) => a.heat || a.cool) || {};
     const warm = r.temperature ? parseFloat(this.val(r.temperature)) : r.acs.length ? parseFloat(this.att(r.acs[0].id, 'current_temperature')) : NaN, tvs = r.tvs.filter((x) => this.tvOn(x.id));
     return {
       name: r.name, label: 'Open ' + r.name, on, lit, heat: !!ac.heat, cool: !!ac.cool, temp: Number.isFinite(warm) ? Math.round(warm) + '°' : '', music: r.speakers.some((s) => this.see(s.id, this.val(s.id)) === 'playing'),
       cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${tvs.length ? ' tv-on' : ''}${tvs.length && tvs.every((x) => ['paused', 'idle'].includes(this.val(x.id))) ? ' tv-still' : ''}${this.gliding(r) ? ' gliding' : ''}${ac.moving || ''}`,
-      pace: this.pace(r, lit, fans), enter: () => this.go(r.key),
+      pace: this.pace(r, lit, fans), pills: this.pills(r), enter: () => this.go(r.key),
       bulbCls: on ? 'sw up' : 'sw', bulbLabel: r.name + ' lights', bulb: () => (on ? this.setLights(lit.map((l) => l.id), false) : this.setLights(r.entry, true)),
       fanOn: fans.length > 0, fanCls: fans.length ? 'sw up' : 'sw', fanLabel: r.name + ' fan', fanFlip: () => (fans.length ? fans.forEach((f) => this.setFan(f, 0)) : r.fans.forEach((f) => this.setFan(f, true))),
     };
@@ -203,11 +219,15 @@ class PictureBookCard extends HTMLElement {
   page(r, v, i) {
     const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r), all = c ? [...c.main, ...c.sheer] : [];
     const part = c && c.main.some((id) => { const p = this.position(id); return p > 5 && p < 95; }), none = c && c.main.every((id) => this.away(id));
-    const boxes = r.acs.length + r.fans.length + (c ? 1 : 0) + r.tvs.length + r.speakers.length;
+    const boxes = r.acs.length + r.fans.length + (c ? 1 : 0) + r.vacuums.length + r.tvs.length + r.speakers.length;
     const volume = (m) => this.see(m.id + '#', Math.round((this.att(m.id, 'volume_level') || 0) * 100));
     return {
-      ...v, cls: `page ${v.cls}${boxes > 4 || r.lights.length > 7 ? ' many' : ''}`, cols: boxes > 4 ? Math.ceil(boxes / 2) : Math.max(boxes, 2), ['is' + i]: true, hasLights: r.lights.length > 0, noLights: !r.lights.length, more: !!(r.acs.length || r.fans.length || c || r.tvs.length || r.speakers.length),
-      hint: !r.area ? `Home Assistant has no area for "${r.key}". Add "area:" to this room in the card's YAML.` : r.lights.length || r.acs.length || r.fans.length || c || r.tvs.length || r.speakers.length ? '' : `No lights, fans, AC, curtains, TV or speakers are in the area "${r.name}".`,
+      ...v, cls: `page ${v.cls}${boxes > 4 || r.lights.length > 7 ? ' many' : ''}`, cols: boxes > 4 ? Math.ceil(boxes / 2) : Math.max(boxes, 2), ['is' + i]: true, hasLights: r.lights.length > 0, noLights: !r.lights.length, more: !!(r.acs.length || r.fans.length || c || r.vacuums.length || r.tvs.length || r.speakers.length),
+      hint: !r.area ? `Home Assistant has no area for "${r.key}". Add "area:" to this room in the card's YAML.` : r.lights.length || r.acs.length || r.fans.length || c || r.vacuums.length || r.tvs.length || r.speakers.length ? '' : `No lights, fans, AC, curtains, TV or speakers are in the area "${r.name}".`,
+      vacs: r.vacuums.map((a) => {
+        const s = this.robot(a), on = s.state === 'cleaning';
+        return { name: a.name, word: s.word, cls: t(on, 'lit') + ' round big', icon: on ? ICON.pause : ICON.play, label: `${a.name}: ${on ? 'pause' : 'start cleaning'}`, flip: () => this.setRobot(a, on ? 'pause' : 'start', on ? 'paused' : 'cleaning'), dock: () => this.setRobot(a, 'return_to_base', 'returning') };
+      }),
       allCls: 'all ' + (v.on ? 'turn-off' : 'turn-on'), allText: v.on ? 'Turn all off' : 'Turn on', count: v.on ? `${v.lit.length} of ${r.lights.length} on` : r.entry.map((id) => (r.lights.find((l) => l.id === id) || { name: 'Entry light' }).name).join(' + '),
       lights: r.lights.map((l) => { const on = this.isOn(l.id); return { name: l.name, on, icon: lightIcon(l.name), cls: t(on, 'lit', this.away(l.id)), flip: () => this.setLights([l.id], !on) }; }),
       acs: r.acs.map((a) => {
@@ -219,7 +239,7 @@ class PictureBookCard extends HTMLElement {
         const on = this.isOn(f.id), n = f.speeds ? this.speed(f) : 0;
         return { name: f.name, on, word: word(f.id, on ? (n ? 'Speed ' + n : 'On') : 'Off'), cls: t(on, 'lit') + ' round big', flip: () => this.setFan(f, on ? 0 : true), bars: f.speeds > 1 && Array.from({ length: f.speeds }, (_, k) => ({ h: 100 - (f.speeds - 1 - k) * 14 + '%', label: `${f.name} speed ${k + 1}`, cls: 'speed' + (on && k < n ? ' lit' : ''), go: () => this.setFan(f, k + 1) })) };
       }),
-      curtains: c && { word: none ? 'No signal' : this.gliding(r) ? 'Moving' : part ? 'Partly open' : { open: 'Open', sheer: 'Sheer', closed: 'Closed' }[at], hasSheer: c.sheer.length > 0, c0: t(!none && at === 'open'), c1: t(!none && at === 'sheer'), c2: t(!none && at === 'closed'),
+      curtains: c && { word: none ? 'No signal' : this.gliding(r) ? 'Moving' : part ? this.opening(r) : { open: 'Open', sheer: 'Sheer', closed: 'Closed' }[at], hasSheer: c.sheer.length > 0, c0: t(!none && at === 'open'), c1: t(!none && at === 'sheer'), c2: t(!none && at === 'closed'),
         open: () => this.move(all, true), half: () => { this.move(c.main, true); this.move(c.sheer, false); }, close: () => this.move(c.main, false) },
       media: [...r.tvs, ...r.speakers].map((m) => {
         const on = m.tv ? this.tvOn(m.id) : this.see(m.id, this.val(m.id)) === 'playing', v2 = volume(m);
@@ -242,6 +262,8 @@ class PictureBookCard extends HTMLElement {
     this.rooms.forEach((r, i) => { out['r' + i] = this.room(r, i); });
     const lit = this.rooms.filter((r, i) => out['r' + i].on).map((r) => r.name);
     out.sum = !lit.length ? 'All lights are off' : lit.length > (this.kind === 'phone' ? 2 : 3) ? `Lights on in ${lit.length} rooms` : 'Lights on in ' + lit.join(', ').replace(/, ([^,]*)$/, ' and $1');
+    const busy = this.rooms.flatMap((r) => r.vacuums).filter((v) => this.robot(v).busy);
+    if (busy.length) out.sum += ` · ${busy.map((v) => v.name).join(' and ')} cleaning`;
     const at = this.rooms.findIndex((r) => r.key === this.open), side = at >= 0 && this.kind === 'computer';
     if (at >= 0) { out.o = this.page(this.rooms[at], out['r' + at], at); if (side) out['r' + at].cls += ' picked'; }
     out.side = side; out.full = at >= 0 && !side; out.where = this.side[this.open];
