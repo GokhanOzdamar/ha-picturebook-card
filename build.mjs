@@ -21,7 +21,7 @@ const DRAWINGS = {};
 ${drawings}
 const FONT = '${font}';
 const STYLE = ${JSON.stringify(css)};
-${['colors', 'home', 'drawing', 'template', 'pages', 'panel', 'card'].map((f) => `/* ---- ${f} ---- */\n${plain(`src/${f}.js`)}`).join('\n\n')}
+${['colors', 'home', 'drawing', 'template', 'time', 'sky', 'pages', 'weather', 'agenda', 'panel', 'card'].map((f) => `/* ---- ${f} ---- */\n${plain(`src/${f}.js`)}`).join('\n\n')}
 })();
 `;
 mkdirSync(new URL('dist/', import.meta.url), { recursive: true });

@@ -64,16 +64,31 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `layout` | auto, wall, phone, computer |
 | `weather` | The weather entity. Without it, the card uses the first one |
 | `theme` | auto (the wall follows the sun), device (always follows the light or dark theme of the device) |
-| `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view` |
+| `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view`. With it, a tap on the weather in the header opens it |
 | `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
-| `calendars` | The calendars on the calendar page, for example `[calendar.family]`. Without it, all calendars that are not hidden |
+| `calendars` | Calendars for the next events on the home page and for the calendar page, for example `[calendar.family]`. See below. Without it there is no list of events, and the calendar page shows all calendars that are not hidden |
 | `calendar_card` | Another card for the calendar page, written as on a dashboard, with its `type`. See below |
 
-The pages that `full` opens show Home Assistant's own weather and calendar cards. They are for reading only: a touch on an event or the forecast opens nothing. Their times follow the Home Assistant profile, not the browser. An earlier version of the card does not know `full`, so remove it before you go back to one.
+The forecast page that `full` opens is drawn by the card: the weather now, the next hours and seven days with high, low and chance of rain. It shows what your weather service gives. The calendar page shows Home Assistant's own calendar card. Both are for reading only: a touch opens nothing. Their times follow the Home Assistant profile. An earlier version of the card does not know `full`, so remove it before you go back to one.
+
+### The next events
+
+With `calendars`, the home page shows the next three events of the next 30 days. A touch on them opens `date_tap`, or the calendar page in the card. Each calendar can have a colour, and a name for the message when it does not answer:
+
+```yaml
+calendars:
+  - calendar.family
+  - { entity: calendar.school, color: green }
+  - { entity: calendar.clubs, color: "#b34bff", name: Clubs }
+```
+
+A colour is one of the room colours above, or `"#rrggbb"` in quotes. The card asks Home Assistant for one calendar at a time in each request, at most two requests at once, and again every 5 minutes. More parallel requests make some calendars, such as Outlook, answer very slowly.
+
+An earlier version of the card accepts only plain calendar names in `calendars`, so use plain names before you go back to one.
 
 ### Your own calendar card
 
-With `calendar_card`, the calendar page shows your card in place of Home Assistant's calendar, and `calendars` is not used. Install that card first. Its own settings decide what a touch can do, so if it allows adding and editing events, anyone at the screen can do that with the rights of the signed-in user. For example, with [Daylight Calendar Card](https://github.com/superdingo101/daylight-calendar-card):
+With `calendar_card`, the calendar page shows your card in place of Home Assistant's calendar; `calendars` then counts only for the next events on the home page. Install that card first. Its own settings decide what a touch can do, so if it allows adding and editing events, anyone at the screen can do that with the rights of the signed-in user. For example, with [Daylight Calendar Card](https://github.com/superdingo101/daylight-calendar-card):
 
 ```yaml
 date_tap: full
@@ -86,6 +101,8 @@ calendar_card:
 ```
 
 On such a page Esc does nothing, and on a phone only a swipe on the title bar goes back, so that a form is not lost. The Back button of the phone or browser still leaves the page, and drops what was not saved. The wall goes back after 5 minutes without a touch or typing.
+
+The header of the Daylight card gets a dark green with white words, because its usual white on the theme colour is hard to read. Set `header_color` or `header_text_color` in `calendar_card` to choose your own.
 
 ## Drawings
 

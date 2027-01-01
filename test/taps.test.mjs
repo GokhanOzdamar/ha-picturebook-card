@@ -60,16 +60,15 @@ const panel = (page) => page.evaluate(() => {
     cards: made.filter((c) => c.isConnected).map((c) => c.config), title: el.querySelector('h2').textContent, hint: el.querySelector('.hint') && el.querySelector('.hint').textContent, fed: made.every((c) => c.hass === undefined || !!c.hass.states) };
 });
 for (const layout of ['wall', 'phone', 'computer']) {
-  test(`on the ${layout} "full" opens a page with Home Assistant's cards, and sends no command`, { skip }, async () => {
+  test(`on the ${layout} "full" opens the card's own forecast page and Home Assistant's calendar, and sends no command`, { skip }, async () => {
     const page = await open(layout, { weather_tap: 'full', date_tap: 'full' }); await stubCards(page);
     await page.getByTitle('Open the forecast').locator('visible=true').first().click(); await page.waitForTimeout(100);
-    let s = await panel(page); assert.ok(s.shown && s.stage && s.fed); assert.equal(s.title, 'Weather');
-    assert.deepEqual(s.cards.map((c) => [c.type, c.forecast_type]), [['weather-forecast', 'daily'], ['weather-forecast', 'hourly']]);
-    assert.ok(s.cards.every((c) => c.tap_action.action === 'none' && c.hold_action.action === 'none'));
+    let s = await panel(page); assert.ok(s.shown && s.stage); assert.equal(s.title, 'Weather'); assert.deepEqual(s.cards, []);
+    assert.deepEqual(await page.evaluate(() => [...home.subscriptions].map((x) => x.message.forecast_type).sort()), ['daily', 'hourly']);
     await page.getByRole('button', { name: 'Back to home' }).locator('visible=true').click(); await page.waitForTimeout(100);
-    s = await panel(page); assert.ok(!s.shown && !s.stage); assert.deepEqual(s.cards, []);
+    s = await panel(page); assert.ok(!s.shown && !s.stage); assert.equal(await page.evaluate(() => home.subscriptions.size), 0);
     await page.getByTitle('Open the calendar').click(); await page.waitForTimeout(100);
-    s = await panel(page); assert.ok(s.shown && s.stage); assert.deepEqual(s.cards[0].entities, ['calendar.alpha', 'calendar.beta']);
+    s = await panel(page); assert.ok(s.shown && s.stage && s.fed); assert.deepEqual(s.cards[0].entities, ['calendar.alpha', 'calendar.beta']);
     assert.equal(s.cards[0].initial_view, layout === 'phone' ? 'listWeek' : 'dayGridMonth');
     await page.keyboard.press('Escape'); await page.waitForTimeout(100); assert.ok(!(await panel(page)).shown);
     assert.deepEqual(await page.evaluate(() => home.calls), []); await page.close();
@@ -95,9 +94,9 @@ test('an open page follows entities that arrive late, and keeps its cards otherw
   await page.evaluate(() => { home.put('calendar.alpha', 'on'); push(); }); await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => made.length), count);
   await page.evaluate(() => { card.go(''); card.go('@weather'); }); await page.waitForTimeout(100);
-  assert.equal((await panel(page)).cards.length, 1);
+  assert.match(await page.evaluate(() => card.shadowRoot.querySelector('.forecast').textContent), /no signal/);
   await page.evaluate(() => { home.put('weather.home', 'sunny', { supported_features: 3 }); push(); }); await page.waitForTimeout(100);
-  assert.deepEqual((await panel(page)).cards.map((c) => c.forecast_type), ['daily', 'hourly']);
+  assert.equal(await page.evaluate(() => home.subscriptions.size), 2);
   await page.close();
 });
 test('a card from the YAML takes the calendar page as written, away from the styles of the page, and its settings decide', { skip }, async () => {

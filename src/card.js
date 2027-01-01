@@ -4,11 +4,12 @@ import { drawingOf, artHtml } from './drawing';
 import { homeHtml, ICON, lightIcon } from './pages';
 import { mount } from './template';
 import { makePanel, panelPlan } from './panel';
+import { makeAgenda } from './agenda';
+import { skyIcon, conditionWord } from './sky';
 import { STYLE, FONT, VERSION } from './assets';
 
 const AWAY = ['unavailable', 'unknown'];
 const ROBOT = { cleaning: 'Cleaning', returning: 'Returning', paused: 'Paused', docked: 'Docked', idle: 'Idle', error: 'Needs help' };
-const WEATHER = { 'clear-night': 'Clear', sunny: 'Clear', partlycloudy: 'Partly cloudy', cloudy: 'Cloudy', fog: 'Fog', rainy: 'Rain', pouring: 'Heavy rain', lightning: 'Thunder', 'lightning-rainy': 'Thunderstorm', windy: 'Wind', 'windy-variant': 'Wind', hail: 'Hail', snowy: 'Snow', 'snowy-rainy': 'Sleet' };
 const MODES = { off: ['Off', 'Off', ICON.power], cool: ['Cool', 'Cooling', ICON.cool], heat: ['Heat', 'Heating', ICON.heat], heat_cool: ['Auto', 'Auto', ICON.auto], auto: ['Auto', 'Auto', ICON.auto], dry: ['Dry', 'Drying', ICON.dry], fan_only: ['Fan', 'Fan only', ICON.fan] };
 const t = (sel, kind = 'sel', away = false) => 't' + (sel ? ' ' + kind : '') + (away ? ' gone' : '');
 
@@ -18,6 +19,7 @@ class PictureBookCard extends HTMLElement {
     const style = document.createElement('style'); style.textContent = STYLE + colorCss();
     this.stage = document.createElement('div'); this.stage.className = 'stage';
     this.panel = makePanel(() => this.go('')); this.shadowRoot.append(style, this.stage, this.panel.el);
+    this.agenda = makeAgenda(() => this.draw());
     this.open = ''; this.told = ''; this.want = {}; this.acTimers = {}; this.rooms = [];
     /* Escape does not close a page with a card from the YAML, where it may be meant for a form. */
     this.fit = this.fit.bind(this); this.draw = this.draw.bind(this); this.onKey = (e) => { if (e.key === 'Escape' && this.open && !this.panel.own()) this.go(''); };
@@ -31,7 +33,7 @@ class PictureBookCard extends HTMLElement {
   setConfig(config) {
     this.config = readConfig(config, Object.keys(COLORS));
     this.colors = giveColors(this.config.rooms, (p) => drawingOf(p).color, Object.keys(COLORS));
-    this.open = ''; this.built = ''; this.pages(); if (this._hass) this.find(); this.fit(); this.draw();
+    this.open = ''; this.built = ''; this.agenda.set(this.config.agenda); this.pages(); if (this._hass) this.find(); this.fit(); this.draw();
   }
   getCardSize() { return 12; }
   getGridOptions() { return { columns: 'full' }; }
@@ -46,7 +48,7 @@ class PictureBookCard extends HTMLElement {
     const old = this._hass; this._hass = h; if (!this.config) return;
     /* A device that went away keeps no "just touched" value. */
     Object.keys(this.want).map((k) => k.replace('#', '')).filter((id) => this.away(id)).forEach((id) => this.forget(id));
-    this.panel.feed(h);
+    this.panel.feed(h); this.agenda.feed(h);
     const moved = !old || ['areas', 'devices', 'entities'].some((k) => old[k] !== h[k]) || this.missing !== this.count(h);
     if (moved) this.find();
     /* Entities can arrive, or become available, while the forecast or calendar page is open. */
@@ -67,9 +69,10 @@ class PictureBookCard extends HTMLElement {
     window.addEventListener('resize', this.fit); window.addEventListener('keydown', this.onKey); window.addEventListener('popstate', this.onBack); this.theme.addEventListener('change', this.draw);
     this.eye = new ResizeObserver(this.fit); this.eye.observe(this);
     this.tick = setInterval(() => { const m = new Date().getMinutes(); if (m !== this.minute) { this.minute = m; this.fit(); this.draw(); } }, 1000);
-    this.fit(); this.draw();
+    this.fit(); this.draw(); this.agenda.start();
   }
   disconnectedCallback() {
+    this.agenda.stop();
     window.removeEventListener('resize', this.fit); window.removeEventListener('keydown', this.onKey); window.removeEventListener('popstate', this.onBack); this.theme.removeEventListener('change', this.draw);
     this.eye.disconnect(); clearInterval(this.tick); [this.idle, this.timer].forEach(clearTimeout); this.open = ''; this.told = ''; this.pages();
     /* A temperature that was not sent yet is not shown later. */
@@ -86,7 +89,7 @@ class PictureBookCard extends HTMLElement {
     this.panel.el.style.setProperty('--h', Math.max(300, room) + 'px');
     if (look === 'wall' && !full) {
       const k = Math.min(w / 1280, Math.max(room, 300) / 680), high = Math.max(room, 300) / k;
-      css.width = w / k + 'px'; css.setProperty('--h', high + 'px'); css.transform = k === 1 ? '' : `scale(${k})`; css.transformOrigin = '0 0'; this.style.height = high * k + 'px'; this.style.overflow = 'hidden';
+      css.width = w / k + 'px'; css.setProperty('--h', high + 'px'); css.setProperty('--tap', Math.ceil(44 / k) + 'px'); css.transform = k === 1 ? '' : `scale(${k})`; css.transformOrigin = '0 0'; this.style.height = high * k + 'px'; this.style.overflow = 'hidden';
     } else { css.width = ''; css.transform = ''; css.setProperty('--h', Math.max(560, room) + 'px'); this.style.height = ''; this.style.overflow = ''; }
     if (kind !== this.kind || look !== this.look) { this.kind = kind; this.look = look; this.draw(); }
   }
@@ -119,13 +122,18 @@ class PictureBookCard extends HTMLElement {
       const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, lights: r.lights.length }, art = artHtml(r.picture, has);
       return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
-    const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.vacuums.length, r.name]).join();
+    const shape = phone + JSON.stringify(this.config.agenda) + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.vacuums.length, r.name]).join();
     if (shape === this.built) return; this.built = shape;
     const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone, { weather: !!this.config.weatherTap, date: !!this.config.dateTap })); this.stage.style.setProperty('--rows', rows.length);
   }
   draw() {
     if (this.due) return;
-    this.due = requestAnimationFrame(() => { this.due = 0; if (!this._hass || !this.config || !this.kind || !this.isConnected) return; this.build(); this.show(this.view()); });
+    this.due = requestAnimationFrame(() => { this.due = 0; if (!this._hass || !this.config || !this.kind || !this.isConnected) return; this.build(); this.show(this.view()); this.drawIcon(); });
+  }
+  /* The small weather drawing on its tile. */
+  drawIcon() {
+    const slot = this.stage.querySelector('.wxslot'); if (!slot || slot.drawn === this.icon) return;
+    const [state, night] = this.icon.split(' '); slot.drawn = this.icon; slot.innerHTML = skyIcon(state, !!night, 30);
   }
 
   /* ---- moving between pages ---- */
@@ -138,6 +146,8 @@ class PictureBookCard extends HTMLElement {
       if (open) this.was = window.scrollY;
       const y = open ? 0 : this.was || 0; requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
     }
+    /* Someone may have added an event on the calendar page. */
+    if (this.open === '@calendar') this.agenda.refresh();
     /* The calendar keeps the view it opened with, also when the device is turned. */
     this.open = open; this.opened = this.kind; this.pages(); this.rest(); this.fit(); this.draw();
   }
@@ -292,14 +302,26 @@ class PictureBookCard extends HTMLElement {
     /* The wall follows the sun. The phone and the computer follow the light or dark theme of the device. */
     const night = this.kind === 'wall' && sun && this.config.theme !== 'device' ? moon : this.theme.matches, lang = h.language || 'en', clock = (h.locale || {}).time_format;
     const text = (o) => { try { return new Intl.DateTimeFormat(lang, o).formatToParts(now); } catch (e) { return new Intl.DateTimeFormat('en', o).formatToParts(now); } };
-    const out = { night, sunUp: sun ? !moon : !night, moonUp: sun ? moon : night, leave: () => this.go(''), told: this.told, openWeather: () => this.launch(this.config.weatherTap, '@weather'), openDate: () => this.launch(this.config.dateTap, '@calendar') };
-    this.panel.el.className = `panel ${night ? 'night' : 'day'}`;
+    const out = { night, sunUp: sun ? !moon : !night, moonUp: sun ? moon : night, leave: () => this.go(''), told: this.told, openWeather: () => this.launch(this.config.weatherTap, '@weather'), openDate: () => this.launch(this.config.dateTap, '@calendar'), openAgenda: () => this.launch(this.config.dateTap || 'full', '@calendar') };
+    this.panel.el.className = `panel ${night ? 'night' : 'day'}`; this.panel.tick(sun ? moon : night);
     /* 12 or 24 hours: the Home Assistant profile when it says so, else the browser. */
     const twelve = clock === '12' || (clock !== '24' && /^h1[12]$/.test(new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hourCycle));
     out.clock = text({ hour: 'numeric', minute: '2-digit', hourCycle: twelve ? 'h12' : 'h23' }).filter((p) => p.type === 'hour' || p.type === 'minute').map((p) => p.value).join(':');
     out.date = text({ weekday: 'long', day: 'numeric', month: 'long' }).map((p) => p.value).join('');
-    const w = this.weather, deg = w ? this.att(w, 'temperature') : undefined, sky = w ? WEATHER[this.val(w)] || '' : '';
-    out.degrees = deg === undefined || deg === null ? '' : Math.round(deg) + '°'; out.weather = this.kind === 'wall' ? [out.degrees, sky].filter(Boolean).join(', ') : sky;
+    const w = this.weather, deg = w ? this.att(w, 'temperature') : undefined, state = w ? this.val(w) : '', down = sun ? moon : night;
+    out.degrees = deg === undefined || deg === null ? '' : Math.round(deg) + '°'; out.sky = conditionWord(state, down) || 'Forecast';
+    /* The wall, and a phone with the short header, have no large temperature, so the words carry it. */
+    const short = this.kind === 'wall' || (this.kind === 'phone' && !!(this.config.dateTap || this.config.agenda.length));
+    out.weather = [short ? out.degrees : '', conditionWord(state, down)].filter(Boolean).join(short ? ', ' : '');
+    this.icon = `${state}${down ? ' night' : ''}`;
+    if (this.config.agenda.length) {
+      const a = this.agenda.view(now), some = a.events.length > 0;
+      out.agenda = {
+        events: a.events.map((e) => ({ ...e, color: COLORS[e.color] ? COLORS[e.color][0] : e.color })),
+        note: some ? '' : a.loading ? 'Looking at the calendars…' : a.all ? '' : 'Nothing coming up',
+        warn: a.failed.length ? (a.all ? 'The calendar could not be loaded' : `No answer from ${a.failed.join(', ')}`) : '',
+      };
+    }
     this.rooms.forEach((r, i) => { out['r' + i] = this.room(r, i); });
     const lit = this.rooms.filter((r, i) => out['r' + i].on).map((r) => r.name);
     out.sum = !lit.length ? 'All lights are off' : lit.length > (this.kind === 'phone' ? 2 : 3) ? `Lights on in ${lit.length} rooms` : 'Lights on in ' + lit.join(', ').replace(/, ([^,]*)$/, ' and $1');
@@ -308,7 +330,8 @@ class PictureBookCard extends HTMLElement {
     const at = this.rooms.findIndex((r) => r.key === this.open);
     if (at >= 0) out.o = this.page(this.rooms[at], out['r' + at], at);
     out.full = at >= 0;
-    out.cls = `home ${this.look} ${night ? 'night' : 'day'}${out.full ? ' away' : ''}`;
+    const rich = this.config.weatherTap || this.config.dateTap || this.config.agenda.length;
+    out.cls = `home ${this.look} ${night ? 'night' : 'day'}${out.full ? ' away' : ''}${rich ? ' rich' : ''}${out.agenda ? ' has-agenda' : ''}`;
     return out;
   }
 }

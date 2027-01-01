@@ -16,7 +16,8 @@ Issues for this fork are tracked in the owner's private operations repository,
 
 - `src/` is the source. `dist/ha-picturebook-card.js` is built from it and committed;
   never edit it by hand.
-- No packages at run time and no network calls or browser storage.
+- No packages at run time and no browser storage. No network calls except to Home Assistant
+  through `hass`, and those only read, apart from the commands below.
 - Anything that sends a command must ignore unavailable entities, and a touch must never
   send a command by accident.
 - Keep LF line endings (`.gitattributes` does this). With CRLF the build leaves `import`
