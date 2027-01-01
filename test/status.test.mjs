@@ -54,6 +54,7 @@ test('the room page starts, pauses and docks a robot', { skip }, async () => {
   await page.getByRole('button', { name: 'Robo: start cleaning' }).click();
   await page.getByRole('button', { name: 'Mopper: pause' }).click();
   await page.getByRole('button', { name: 'Send to the dock' }).first().click();
+  assert.deepEqual(await page.evaluate(() => home.calls.map((c) => [c.domain, c.service, [].concat(c.target.entity_id)[0]])), [['vacuum', 'start', 'vacuum.one'], ['vacuum', 'pause', 'vacuum.two'], ['vacuum', 'return_to_base', 'vacuum.one']]);
   await page.close();
 });
   test('an offline robot is not started, and a returning one is not announced as cleaning', { skip }, async () => {
