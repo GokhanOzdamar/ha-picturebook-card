@@ -125,10 +125,48 @@ test('the wall follows the sun, the phone follows the dark theme', { skip }, asy
   assert.equal(await night('wall', '&night=1', 'light'), true); assert.equal(await night('wall', '', 'dark'), false);
   assert.equal(await night('phone', '&night=1', 'light'), false); assert.equal(await night('phone', '', 'dark'), true);
 });
-test('on a computer a room opens on the other side', { skip }, async () => {
+test('on a computer a room opens as a full page, and a narrow window uses the phone page', { skip }, async () => {
   const { page } = await open(4, 'computer', '&layout=computer');
-  for (const [key, side] of [['living_room', 'at-right'], ['kitchen', 'at-left']]) { await page.evaluate((k) => card.go(k), key); await page.waitForTimeout(80); assert.equal(await page.evaluate(() => card.shadowRoot.querySelector('aside').className), side); }
+  const shown = () => page.evaluate(() => { const r = card.shadowRoot, box = (s) => r.querySelector(s) && r.querySelector(s).getBoundingClientRect(); return { look: r.querySelector('.home').classList[1], kind: card.kind, page: box('.page') && box('.page').width, card: card.getBoundingClientRect().width, aside: !!r.querySelector('aside') }; });
+  await page.evaluate(() => card.go('kitchen')); await page.waitForTimeout(100);
+  let s = await shown(); assert.equal(s.look, 'wall'); assert.equal(s.kind, 'computer'); assert.equal(s.aside, false); assert.ok(Math.abs(s.page - s.card) < 2);
+  await page.setViewportSize({ width: 800, height: 1280 }); await page.waitForTimeout(100); s = await shown(); assert.equal(s.look, 'phone'); assert.equal(s.kind, 'computer'); assert.ok(Math.abs(s.page - s.card) < 2);
+  await page.evaluate(() => card.go('')); await page.waitForTimeout(100); s = await shown(); assert.equal(s.look, 'computer'); assert.equal(s.page, null);
   await page.close();
+});
+test('on a computer all controls of a room fit without a scroll', { skip }, async () => {
+  for (const home of [4, 5, 8, 14]) {
+    const { page } = await open(home, 'computer', '&layout=computer');
+    for (const [width, height] of [[1280, 720], [1440, 900], [1920, 1080], [1920, 900]]) {
+      await page.setViewportSize({ width, height });
+      for (const key of await page.evaluate(() => card.rooms.map((r) => r.key))) {
+        await page.evaluate((k) => card.go(k), key); await page.waitForTimeout(60);
+        assert.ok(await page.evaluate(() => { const b = card.shadowRoot.querySelector('.body'); return b.scrollHeight <= b.clientHeight + 1; }), `${home} rooms, ${key}, ${width} x ${height}`);
+      }
+    }
+    await page.close();
+  }
+});
+test('a room with no light on is dark by day, and a lit one is not', { skip }, async () => {
+  const { page } = await open(8, 'computer', '&layout=computer&lights=off');
+  const look = () => page.evaluate(() => { const r = card.shadowRoot, room = [...r.querySelectorAll('.room')].find((x) => x.querySelector('.name').textContent === 'Kitchen'), css = (e, n) => getComputedStyle(e).getPropertyValue(n).trim(); return { day: !!r.querySelector('.home.day'), wall: css(room, '--wall'), glass: css(room, '--glass'), fan: getComputedStyle(r.querySelector('.room:not(.on) .sw.up>span') || room).color }; });
+  let s = await look(); assert.equal(s.day, true); assert.equal(s.wall, '#2C3140');
+  await page.evaluate(() => { home.put('light.kitchen_pendant', 'on'); home.put('fan.living_room_ceiling_fan', 'on'); push(); }); await page.waitForTimeout(100);
+  s = await look(); assert.notEqual(s.wall, '#2C3140'); assert.equal(s.glass, '#C9DEE2'); assert.equal(s.fan, 'rgb(34, 21, 12)');
+  await page.evaluate(() => card.go('bedroom')); await page.waitForTimeout(100);
+  assert.equal(await page.evaluate(() => getComputedStyle(card.shadowRoot.querySelector('.page')).getPropertyValue('--wall').trim()), '#2C3140');
+  await page.close();
+});
+test('the clock follows the browser unless the Home Assistant profile says 12 or 24', { skip }, async () => {
+  for (const [locale, profile, expected] of [['en-US', 'language', '2:05'], ['en-GB', 'language', '14:05'], ['en-GB', 'system', '14:05'], ['en-US', '24', '14:05'], ['en-GB', '12', '2:05']]) {
+    const context = await browser.newContext({ locale, timezoneId: 'UTC' }), page = await context.newPage();
+    await page.clock.setFixedTime(new Date('2027-01-01T14:05:00Z'));
+    await page.goto(`${base}?home=4&layout=wall`); await page.waitForFunction(() => window.card && card.shadowRoot.querySelector('.clock')?.textContent);
+    await page.evaluate((p) => { const old = home.hass; home.hass = () => ({ ...old(), locale: { language: 'en', time_format: p } }); home.put('sun.sun', 'below_horizon'); push(); }, profile);
+    await page.waitForTimeout(100);
+    assert.equal(await page.evaluate(() => card.shadowRoot.querySelector('.clock').textContent), expected, `${locale} ${profile}`);
+    await context.close();
+  }
 });
 test('swipe right goes back on a phone', { skip }, async () => {
   const { page } = await open(8, 'phone', '&layout=phone', { hasTouch: true, isMobile: true }); await page.evaluate(() => card.go('kitchen')); await page.waitForTimeout(400);

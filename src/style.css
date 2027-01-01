@@ -7,15 +7,15 @@ h2,p{margin:0}
 i{font-style:normal}
 .icon{flex:none;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 .icon.solid{fill:currentColor;stroke:none}
-.stage{font-family:Figtree,system-ui,sans-serif;font-weight:500}
+.stage,.panel{font-family:Figtree,system-ui,sans-serif;font-weight:500}
+[hidden]{display:none!important}
 
 /* ---- colors ---- */
 .day{--sky:#D9E4E1;--ground:#E2D3B8;--hill:#E8DCC5;--paper:#FCF9F3;--text:#2A221B;--quiet:#5A4E41;--tile:#EDE4D6;--card:#F3ECE0;--inner:#E1D3BD;--sel:#6A5946;--selText:#FFF;--faint:rgba(42,34,27,.09);--q1:#FFFDF8;--q2:#A8967A;--qs:#A9CBD4}
 .night{--sky:#1B2233;--ground:#2B2E3C;--hill:#242838;--paper:#0F1117;--text:#F3EEE6;--quiet:#B4B7C2;--tile:#262A36;--card:#1A1D26;--inner:#343A4B;--sel:#D3D7E3;--selText:#12141B;--faint:rgba(243,238,230,.13);--q1:#D9DCE6;--q2:#868DA3;--qs:#31406A}
-/* Day, no light on: pale colors come from colors.js. Night, no light on: dark, but you can still read it. */
-.day .room{--ink:#3E342B;--glass:#C9DEE2;--cloth:#FFFDF7;--fold:var(--floor)}
-.night .room{--wall:#2C3140;--dark:#4A5165;--light:#575E74;--main:#5F667C;--pop:#50576C;--floor:#373D4D;--ink:#D0D3DD;--glass:#394770;--cloth:#6A7188;--fold:#4A5165;--leaf:#4A5165}
-.day .room.on{--ink:#22150C;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
+/* No light on: dark, day and night, but you can still read it. */
+.room:not(.on){--wall:#2C3140;--dark:#4A5165;--light:#575E74;--main:#5F667C;--pop:#50576C;--floor:#373D4D;--ink:#D0D3DD;--glass:#394770;--cloth:#6A7188;--fold:#4A5165;--leaf:#4A5165}
+.day .room.on{--ink:#22150C;--glass:#C9DEE2;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
 .night .room.on{--ink:#22150C;--glass:#27314C;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
 
 /* ---- one drawing ---- */
@@ -51,8 +51,7 @@ i{font-style:normal}
 .blur{opacity:0}
 .fan-on .blur{opacity:.22}
 /* A fan that runs in a dark room keeps the room's color, so you can see it. */
-.day .fan-on:not(.on) .fan,.day .fan-on:not(.on) .blades{--dark:var(--deep)}
-.night .fan-on:not(.on) .fan,.night .fan-on:not(.on) .blades{--dark:var(--room)}
+.fan-on:not(.on) .fan,.fan-on:not(.on) .blades{--dark:var(--room)}
 .layer{position:absolute;display:block;pointer-events:none}
 .layer svg{display:block;width:100%;height:100%;overflow:visible}
 .copy{position:absolute;top:0;width:100%;height:100%}
@@ -77,7 +76,6 @@ i{font-style:normal}
 .notes .icon+.icon+.icon{animation-delay:calc(var(--beat)/2)}
 .notes .icon:first-child{animation:sway calc(var(--beat)/2) ease-in-out infinite;transform-origin:50% 80%}
 .phone .page{animation:enter .24s cubic-bezier(.2,.8,.3,1)}
-aside{animation:drawer .22s cubic-bezier(.2,.8,.3,1)}
 .toast{animation:enter .24s}
 .round,.back,.all,.t,.sw>span{transition:background .18s,transform .12s}
 .round:active,.back:active,.all:active,.t:active,.sw:active>span{transform:scale(.95)}
@@ -94,7 +92,6 @@ aside{animation:drawer .22s cubic-bezier(.2,.8,.3,1)}
 @keyframes float{0%{opacity:0;transform:translateY(26px)}30%{opacity:.9}100%{opacity:0;transform:translateY(4px)}}
 @keyframes sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
 @keyframes enter{from{transform:translateX(28px);opacity:0}}
-@keyframes drawer{from{opacity:0;transform:translateX(var(--from))}}
 
 /* ---- home page ---- */
 .home{position:relative;color:var(--text);background:var(--ground);min-height:var(--h)}
@@ -130,7 +127,7 @@ header .tap .date{display:block}
 .chip.hot{background:#A64522}.chip.cold{background:#2A5F7C}
 .waves i{position:absolute;left:0;top:32px;width:30px;opacity:0;color:#8E2F10}
 .cold .waves i{color:#0F567B}
-.night .room:not(.on) .hot .waves i{color:#FFA277}.night .room:not(.on) .cold .waves i{color:#A6DAF5}
+.room:not(.on) .hot .waves i{color:#FFA277}.room:not(.on) .cold .waves i{color:#A6DAF5}
 .waves svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .notes{position:relative;flex:none;display:flex}
 .notes .icon+.icon{position:absolute;opacity:0;right:12px;top:4px}
@@ -140,7 +137,7 @@ header .tap .date{display:block}
 /* A narrow room has no space for a robot's word; the lit, turning icon still says that it works. */
 @container (max-width:150px){.pill.busy span,.pill.bad span{display:none}.status .pill{padding:0 5px;border-radius:11px}}
 .pill{display:flex;flex:none;align-items:center;gap:5px;height:36px;padding:0 8px;border-radius:13px;font-size:14px;font-weight:600;white-space:nowrap;background:rgba(255,253,247,.62);color:#4A3E33}
-.night .pill{background:rgba(255,255,255,.14);color:#DADCE5}
+.room:not(.on) .pill{background:rgba(255,255,255,.14);color:#DADCE5}
 .room.on .pill{background:rgba(255,255,255,.28);color:#22150C}
 .room .pill.busy{background:#FFDF80;color:#22150C}
 .room .pill.bad{background:#A64522;color:#FFF}
@@ -148,11 +145,9 @@ header .tap .date{display:block}
 @media (prefers-reduced-motion:no-preference){.pill.busy svg{animation:roll 3s linear infinite}}
 @keyframes roll{to{transform:rotate(360deg)}}
 .sw{width:58px;height:52px;padding:5px 4px}
-.sw>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:13px;background:rgba(255,253,247,.62);color:#4A3E33}
-.night .sw>span{background:rgba(255,255,255,.14);color:#DADCE5}
+.sw>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:13px;background:rgba(255,255,255,.14);color:#DADCE5}
 .room.on .sw>span{background:rgba(255,255,255,.28);color:#22150C}
-.day .sw.up>span{background:var(--deep);color:#FFFDF7}
-.night .sw.up>span{background:var(--room);color:#22150C}
+.room:not(.on) .sw.up>span{background:var(--room);color:#22150C}
 .day .room.on .sw.up>span{background:#FFDF80;color:#22150C}
 .night .room.on .sw.up>span{background:#FFF6D6;color:#22150C}
 .toast{position:fixed;z-index:5;left:50%;bottom:96px;translate:-50% 0;padding:18px 26px;border-radius:26px;background:var(--text);color:var(--paper);font-size:17px;font-weight:600;white-space:nowrap}
@@ -165,7 +160,7 @@ header .tap .date{display:block}
 .bar .temp{margin-left:auto;font-size:20px}
 .back{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--faint)}
 .hero .back{background:rgba(255,255,255,.3)}
-.night .page:not(.on) .hero .back{background:rgba(255,255,255,.14)}
+.page:not(.on) .hero .back{background:rgba(255,255,255,.14)}
 .low{display:none}
 .scene{position:relative;height:150px;overflow:hidden;container-type:size}
 .scene .art{width:min(100cqw,calc(116cqh*var(--r)));transform:translate(-50%,13.77%)}
@@ -213,6 +208,14 @@ header .tap .date{display:block}
 .volume{flex:1}
 .away .sky,.away header,.away .stagebox{display:none}
 
+/* ---- forecast and calendar pages: not scaled, so Home Assistant's cards keep their own size ---- */
+.panel{display:flex;flex-direction:column;height:var(--h);background:var(--paper);color:var(--text)}
+.panel .bar{flex:none;height:76px}
+.panel .back{width:56px;height:56px}
+.cards{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:12px 16px}
+.cards>*{flex:none;display:block}
+.cards>.fill{flex:1 0 420px}
+
 /* ---- phone ---- */
 .phone{--gap:6px;--band:38px;--foot:48px;--size:17px;overflow-x:clip}
 .phone header{height:auto;min-height:124px;padding:0 110px 14px 18px}
@@ -239,10 +242,6 @@ header .tap .date{display:block}
 .computer .stagebox{flex:1;min-height:0;display:flex}
 .computer .plan{flex:1;min-width:0;border-radius:14px}
 .computer .row{flex:1 1 0}
-.computer .picked{box-shadow:0 0 0 4px var(--text);z-index:1}
-aside{position:absolute;z-index:3;top:0;bottom:0;width:400px;display:flex;border-radius:26px;overflow:hidden;background:var(--paper);box-shadow:0 0 0 1px var(--faint),0 18px 50px rgba(20,16,10,.28)}
-.at-right{right:0;--from:24px}.at-left{left:0;--from:-24px}
-aside .page{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin}
 @media (hover:hover){.computer .row .room:hover{filter:brightness(1.04)}.t:hover,.round:hover,.back:hover{filter:brightness(.96)}}
 
 /* ---- wall: drawn for 1280 wide, then scaled. Nothing to touch on the bottom edge. ---- */
@@ -275,7 +274,6 @@ aside .page{flex:1;min-width:0;overflow-y:auto;scrollbar-width:thin}
 .wall .all b{font-size:22px}
 .wall .all span{margin:0;font-size:16px;line-height:19px;text-align:center}
 .wall .turn-off{background:rgba(255,255,255,.3)}
-.day.wall .turn-on{box-shadow:0 0 0 4px #FFFDF7}
 .wall .body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:20px 24px 44px;gap:16px}
 .wall .lights{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;flex:1 0 auto}
 .wall .lights .t{min-height:110px;border-radius:24px;font-size:17px;line-height:20px;gap:9px}
