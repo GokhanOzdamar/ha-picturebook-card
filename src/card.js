@@ -93,7 +93,7 @@ class PictureBookCard extends HTMLElement {
     const phone = this.kind === 'phone';
     const rooms = this.rooms.map((r) => {
       const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, lights: r.lights.length }, art = artHtml(r.picture, has);
-      return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, fan: 0 }) };
+      return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
     const shape = phone + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, r.name]).join();
     if (shape === this.built) return; this.built = shape;
@@ -174,13 +174,22 @@ class PictureBookCard extends HTMLElement {
     return { mode, heat: mode === 'heat' || (mode !== 'cool' && runs === 'heat'), cool: mode === 'cool' || (mode !== 'heat' && runs === 'cool'), moving: runs === 'heat' ? ' heating' : runs === 'cool' ? ' cooling' : '' };
   }
   curtain(r) { const c = r.curtains; if (!c) return 'open'; const low = (ids) => ids.length && ids.reduce((a, id) => a + this.position(id), 0) / ids.length < 50; return low(c.main) ? 'closed' : low(c.sheer) ? 'sheer' : 'open'; }
+  gliding(r) { const c = r.curtains; return !!c && [...c.main, ...c.sheer].some((id) => this.want[id] || ['opening', 'closing'].includes(this.val(id))); }
+  /* How fast and how strong things move: fan speed, light brightness, AC work and speaker volume. */
+  pace(r, lit, fans) {
+    const fast = fans[0] && fans[0].speeds ? this.speed(fans[0]) / fans[0].speeds * 5 : 3, near = (v, low, high) => Math.min(high, Math.max(low, v));
+    const levels = lit.map((l) => this.att(l.id, 'brightness')).filter((b) => b > 0), level = levels.length ? levels.reduce((a, b) => a + b, 0) / levels.length / 255 : 0.7;
+    const ac = r.acs.find((a) => this.climate(a.id).moving), gap = ac ? Math.abs(this.see(ac.id + '#', this.att(ac.id, 'temperature')) - this.att(ac.id, 'current_temperature')) : 0;
+    const loud = r.speakers.find((s) => this.see(s.id, this.val(s.id)) === 'playing'), volume = loud ? this.att(loud.id, 'volume_level') || 0 : 0;
+    return `--turn:${(1.35 - 0.18 * (fast || 3)).toFixed(2)}s;--bright:${(0.5 + 0.7 * level).toFixed(2)};--work:${near(3.4 - 0.4 * (gap || 0), 1.6, 3.4).toFixed(1)}s;--beat:${near(4 - 2.4 * volume, 1.8, 4).toFixed(1)}s`;
+  }
   room(r, i) {
     const lit = r.lights.filter((l) => this.isOn(l.id)), on = lit.length > 0, fans = r.fans.filter((f) => this.isOn(f.id)), ac = r.acs.map((a) => this.climate(a.id)).find((a) => a.heat || a.cool) || {};
-    const warm = r.temperature ? parseFloat(this.val(r.temperature)) : r.acs.length ? parseFloat(this.att(r.acs[0].id, 'current_temperature')) : NaN, fast = fans[0] && fans[0].speeds ? this.speed(fans[0]) / fans[0].speeds * 5 : 3;
+    const warm = r.temperature ? parseFloat(this.val(r.temperature)) : r.acs.length ? parseFloat(this.att(r.acs[0].id, 'current_temperature')) : NaN, tvs = r.tvs.filter((x) => this.tvOn(x.id));
     return {
       name: r.name, label: 'Open ' + r.name, on, lit, heat: !!ac.heat, cool: !!ac.cool, temp: Number.isFinite(warm) ? Math.round(warm) + '°' : '', music: r.speakers.some((s) => this.see(s.id, this.val(s.id)) === 'playing'),
-      cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${r.tvs.some((x) => this.tvOn(x.id)) ? ' tv-on' : ''}${ac.moving || ''}`,
-      turn: (1.35 - 0.18 * (fast || 3)).toFixed(2) + 's', enter: () => this.go(r.key),
+      cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${tvs.length ? ' tv-on' : ''}${tvs.length && tvs.every((x) => ['paused', 'idle'].includes(this.val(x.id))) ? ' tv-still' : ''}${this.gliding(r) ? ' gliding' : ''}${ac.moving || ''}`,
+      pace: this.pace(r, lit, fans), enter: () => this.go(r.key),
       bulbCls: on ? 'sw up' : 'sw', bulbLabel: r.name + ' lights', bulb: () => (on ? this.setLights(lit.map((l) => l.id), false) : this.setLights(r.entry, true)),
       fanOn: fans.length > 0, fanCls: fans.length ? 'sw up' : 'sw', fanLabel: r.name + ' fan', fanFlip: () => (fans.length ? fans.forEach((f) => this.setFan(f, 0)) : r.fans.forEach((f) => this.setFan(f, true))),
     };
@@ -204,7 +213,7 @@ class PictureBookCard extends HTMLElement {
         const on = this.isOn(f.id), n = f.speeds ? this.speed(f) : 0;
         return { name: f.name, on, word: word(f.id, on ? (n ? 'Speed ' + n : 'On') : 'Off'), cls: t(on, 'lit') + ' round big', flip: () => this.setFan(f, on ? 0 : true), bars: f.speeds > 1 && Array.from({ length: f.speeds }, (_, k) => ({ h: 100 - (f.speeds - 1 - k) * 14 + '%', label: `${f.name} speed ${k + 1}`, cls: 'speed' + (on && k < n ? ' lit' : ''), go: () => this.setFan(f, k + 1) })) };
       }),
-      curtains: c && { word: none ? 'No signal' : all.some((id) => this.want[id] || ['opening', 'closing'].includes(this.val(id))) ? 'Moving' : part ? 'Partly open' : { open: 'Open', sheer: 'Sheer', closed: 'Closed' }[at], hasSheer: c.sheer.length > 0, c0: t(!none && at === 'open'), c1: t(!none && at === 'sheer'), c2: t(!none && at === 'closed'),
+      curtains: c && { word: none ? 'No signal' : this.gliding(r) ? 'Moving' : part ? 'Partly open' : { open: 'Open', sheer: 'Sheer', closed: 'Closed' }[at], hasSheer: c.sheer.length > 0, c0: t(!none && at === 'open'), c1: t(!none && at === 'sheer'), c2: t(!none && at === 'closed'),
         open: () => this.move(all, true), half: () => { this.move(c.main, true); this.move(c.sheer, false); }, close: () => this.move(c.main, false) },
       media: [...r.tvs, ...r.speakers].map((m) => {
         const on = m.tv ? this.tvOn(m.id) : this.see(m.id, this.val(m.id)) === 'playing', v2 = volume(m);

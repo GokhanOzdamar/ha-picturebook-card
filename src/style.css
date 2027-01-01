@@ -33,11 +33,19 @@ i{font-style:normal}
 .cloth{fill:var(--cloth)}.net{fill:var(--cloth);opacity:.6}.fold{fill:var(--fold)}
 .on .lamp{fill:#FFF6D6}
 .glow{fill:#FFF3C4;opacity:0}
-.on .glow{opacity:.42}
+.on .glow{opacity:calc(.42*var(--bright,1))}
 .at-open,.at-sheer,.at-closed{opacity:0}
 .c-open .at-open,.c-sheer .at-sheer,.c-closed .at-closed{opacity:1}
 .show,.shine{opacity:0}
-.shine{fill:#CFE6F7}
+.shine,.flicker{fill:#CFE6F7}
+.flicker{opacity:0}
+.layer path{transition:fill .5s}
+.leaves{transform-origin:50% 100%}
+.left{transform-origin:0 50%}.right{transform-origin:100% 50%}
+.slide{opacity:0;transform:scaleX(.2)}
+.c-closed .slide{transform:scaleX(1)}
+.gliding .slide{opacity:1}
+.gliding .at-open,.gliding .at-closed{opacity:0}
 .tv-on .show{opacity:1}
 .tv-on .shine{opacity:.22}
 .blur{opacity:0}
@@ -55,13 +63,19 @@ i{font-style:normal}
 @media (prefers-reduced-motion:no-preference){
 .fan-on .blades{animation:blade var(--turn) linear infinite;will-change:transform}
 .on .breath{animation:breath var(--p) ease-in-out var(--d) infinite;will-change:opacity}
-.tv-on .evening{animation:evening 14s ease-in-out infinite;will-change:opacity}
-.heating .waves i{animation:up 2.6s linear infinite}
-.cooling .waves i{animation:down 2.6s linear infinite}
-.waves i+i{animation-delay:-1.3s!important}
-.notes .icon+.icon{animation:float 3.2s ease-out infinite}
-.notes .icon+.icon+.icon{animation-delay:1.6s}
-.notes .icon:first-child{animation:sway 1.6s ease-in-out infinite;transform-origin:50% 80%}
+.tv-on:not(.tv-still) .evening{animation:evening 14s ease-in-out infinite;will-change:opacity}
+.tv-on:not(.tv-still) .flicker{animation:flicker 5s linear infinite;will-change:opacity}
+.fan-on .leaves{animation:leaves calc(var(--turn)*5) ease-in-out var(--d) infinite;will-change:transform}
+.fan-on.c-open:not(.gliding) .billow{animation:billow calc(var(--turn)*6) ease-in-out infinite;will-change:transform}
+.fan-on .billow.right{animation-delay:-1.1s!important}
+.slide{transition:transform 6s ease-in-out,opacity .4s}
+.gliding .slide{will-change:transform}
+.heating .waves i{animation:up var(--work) linear infinite}
+.cooling .waves i{animation:down var(--work) linear infinite}
+.waves i+i{animation-delay:calc(var(--work)/-2)!important}
+.notes .icon+.icon{animation:float var(--beat) ease-out infinite}
+.notes .icon+.icon+.icon{animation-delay:calc(var(--beat)/2)}
+.notes .icon:first-child{animation:sway calc(var(--beat)/2) ease-in-out infinite;transform-origin:50% 80%}
 .phone .page{animation:enter .24s cubic-bezier(.2,.8,.3,1)}
 aside{animation:drawer .22s cubic-bezier(.2,.8,.3,1)}
 .toast{animation:enter .24s}
@@ -70,6 +84,9 @@ aside{animation:drawer .22s cubic-bezier(.2,.8,.3,1)}
 }
 @media (prefers-reduced-motion:reduce){.still *{transition:none}}
 @keyframes blade{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.12)}}
+@keyframes leaves{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(3deg)}}
+@keyframes billow{0%,100%{transform:scaleX(1)}50%{transform:scaleX(1.3)}}
+@keyframes flicker{0%,100%{opacity:.02}13%{opacity:.14}21%{opacity:.05}38%{opacity:.17}52%{opacity:.08}60%{opacity:.16}79%{opacity:.04}88%{opacity:.12}}
 @keyframes breath{0%,100%{opacity:0}50%{opacity:.25}}
 @keyframes evening{0%,42%{opacity:0}50%,92%{opacity:1}100%{opacity:0}}
 @keyframes up{0%{opacity:0;transform:translateY(13px)}35%,60%{opacity:.75}100%{opacity:0;transform:translateY(-3px)}}

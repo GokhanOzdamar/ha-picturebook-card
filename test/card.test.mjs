@@ -97,6 +97,25 @@ test('moving parts use only transform and opacity', { skip }, async () => {
   const used = await page.evaluate(() => [...new Set(card.shadowRoot.getAnimations().flatMap((a) => a.effect.getKeyframes().flatMap(Object.keys)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)));
   assert.deepEqual(used.sort(), ['opacity', 'transform']); await page.close();
 });
+test('the motion follows the device state', { skip }, async () => {
+  const { page } = await open(8, 'wall', '&layout=wall');
+  /* The names of the animations and the style of one room, after a change. */
+  const after = async (id, state, attributes = {}) => {
+    await page.evaluate(([id, state, attributes]) => { home.put(id, state, attributes); push(); }, [id, state, attributes]); await page.waitForTimeout(80);
+    return page.evaluate(() => { const room = [...card.shadowRoot.querySelectorAll('.room')].find((r) => r.querySelector('.name').textContent === 'Living Room'); return { moves: [...new Set(card.shadowRoot.getAnimations().filter((a) => room.contains(a.effect.target)).map((a) => a.animationName).filter(Boolean))], look: room.className, style: room.getAttribute('style') }; });
+  };
+  const num = (x, name) => parseFloat(x.style.match(new RegExp(`--${name}:([\\d.]+)`))[1]), fan = 'fan.living_room_ceiling_fan', tv = 'media_player.living_room_tv', curtain = 'cover.living_room_curtain', ac = 'climate.living_room_ac', speaker = 'media_player.living_room_speaker', lamp = 'light.living_room_floor_lamp';
+  const slow = await after(fan, 'on', { percentage: 20 }), quick = await after(fan, 'on', { percentage: 100 });
+  for (const m of ['leaves', 'billow', 'blade']) assert.ok(quick.moves.includes(m), m);
+  assert.ok(num(quick, 'turn') < num(slow, 'turn'));
+  const off = await after(fan, 'off'); for (const m of ['leaves', 'billow', 'blade']) assert.ok(!off.moves.includes(m), m);
+  assert.ok((await after(tv, 'playing')).moves.includes('flicker')); const paused = (await after(tv, 'paused')).moves; assert.ok(!paused.includes('flicker') && !paused.includes('evening'));
+  assert.match((await after(curtain, 'closing', { current_position: 60 })).look, /gliding/); assert.doesNotMatch((await after(curtain, 'closed', { current_position: 0 })).look, /gliding/);
+  assert.ok(num(await after(lamp, 'on', { brightness: 255 }), 'bright') > num(await after(lamp, 'on', { brightness: 20 }), 'bright'));
+  await after(ac, 'cool', { temperature: 23, current_temperature: 24 }); const near = await after(ac, 'cool'), far = await after(ac, 'cool', { current_temperature: 29 }); assert.ok(num(far, 'work') < num(near, 'work'));
+  assert.ok(num(await after(speaker, 'playing', { volume_level: 0.8 }), 'beat') < num(await after(speaker, 'playing', { volume_level: 0.1 }), 'beat'));
+  await page.close();
+});
 test('"reduce motion" stops the moving parts', { skip }, async () => {
   const { page } = await open(14, 'wall', '&layout=wall', { reducedMotion: 'reduce' }); assert.equal(await page.evaluate(() => card.shadowRoot.getAnimations().length), 0); await page.close();
 });
