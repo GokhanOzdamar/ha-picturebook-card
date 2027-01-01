@@ -1,0 +1,96 @@
+/* Runs the built card in a real browser with the invented homes. It needs Playwright; without it these tests are skipped. */
+import test, { before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
+
+let chromium; try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch (e) { /* skipped below */ }
+const skip = chromium ? false : 'Playwright is not installed';
+const SIZE = { wall: { width: 1280, height: 800 }, phone: { width: 390, height: 844 }, computer: { width: 1440, height: 900 } };
+let server, browser, base;
+before(async () => {
+  if (skip) return;
+  server = createServer(async (q, r) => { const f = q.url.split('?')[0]; try { const d = await readFile(new URL('..' + f, import.meta.url)); r.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript' : 'text/html' }); r.end(d); } catch (e) { r.writeHead(404); r.end(); } });
+  await new Promise((ok) => server.listen(0, ok)); base = `http://localhost:${server.address().port}/demo/index.html`; browser = await chromium.launch();
+});
+after(async () => { if (browser) await browser.close(); if (server) server.close(); });
+
+async function open(home, layout, query = '', options = {}) {
+  const page = await browser.newPage({ viewport: SIZE[layout], ...options }), errors = [];
+  page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => m.type() === 'error' && !/404/.test(m.text()) && errors.push(m.text()));
+  await page.goto(`${base}?home=${home}${query}`); await page.waitForFunction(() => window.card && card.shadowRoot.querySelector('.room')); await page.waitForTimeout(150);
+  return { page, errors, calls: () => page.evaluate(() => home.calls.map((c) => ({ ...c }))), kind: () => page.evaluate(() => card.kind) };
+}
+const roomButton = (page, name) => page.getByRole('button', { name: 'Open ' + name, exact: true });
+
+for (const home of [4, 8, 14]) for (const layout of ['wall', 'phone', 'computer']) {
+  test(`${home} rooms on the ${layout}: each room opens, no command is sent, nothing is wider than the screen`, { skip }, async () => {
+    const { page, errors, calls } = await open(home, layout, '&layout=' + layout);
+    const keys = await page.evaluate(() => card.rooms.map((r) => r.key)); assert.equal(keys.length, home);
+    for (const key of keys) {
+      const name = await page.evaluate((k) => card.rooms.find((r) => r.key === k).name, key);
+      await roomButton(page, name).click({ position: { x: 20, y: 40 } });
+      await page.waitForFunction((n) => { const h = card.shadowRoot.querySelector('.page h2'); return h && h.textContent === n; }, name);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'too wide: ' + key);
+      await page.getByRole('button', { name: 'Back to home' }).locator('visible=true').click(); await page.waitForFunction(() => !card.shadowRoot.querySelector('.page'));
+    }
+    assert.deepEqual(await calls(), []); assert.deepEqual(errors, []); await page.close();
+  });
+}
+
+test('the bulb button turns on the entry light only, and turns off every light', { skip }, async () => {
+  const { page, calls } = await open(8, 'computer', '&layout=computer&lights=off'), bulb = page.getByRole('button', { name: 'Living Room lights' });
+  await bulb.click(); assert.equal(await bulb.getAttribute('aria-pressed').then(async () => { await page.waitForTimeout(50); return bulb.getAttribute('aria-pressed'); }), 'true');
+  assert.deepEqual(await calls(), [{ domain: 'light', service: 'turn_on', data: {}, target: { entity_id: ['light.living_room_ceiling'] } }]);
+  await page.evaluate(() => { home.put('light.living_room_track', 'on'); home.put('light.living_room_ceiling', 'on'); push(); }); await page.waitForTimeout(80);
+  await bulb.click(); const last = (await calls()).pop();
+  assert.equal(last.service, 'turn_off'); assert.deepEqual(last.target.entity_id.sort(), ['light.living_room_ceiling', 'light.living_room_track']); await page.close();
+});
+test('everything off: nothing moves. Something on: it moves', { skip }, async () => {
+  const { page } = await open(14, 'wall', '&layout=wall'), moving = () => page.evaluate(() => card.shadowRoot.getAnimations().filter((a) => a.constructor.name === 'CSSAnimation').length);
+  assert.ok(await moving() > 0);
+  await page.evaluate(() => { for (const id in home.states) if (!/^(sun|weather|sensor|cover)/.test(id)) home.put(id, 'off'); push(); }); await page.waitForTimeout(700);
+  assert.equal(await moving(), 0); await page.close();
+});
+test('moving parts use only transform and opacity', { skip }, async () => {
+  const { page } = await open(14, 'wall', '&layout=wall');
+  const used = await page.evaluate(() => [...new Set(card.shadowRoot.getAnimations().flatMap((a) => a.effect.getKeyframes().flatMap(Object.keys)))].filter((k) => !['offset', 'computedOffset', 'easing', 'composite'].includes(k)));
+  assert.deepEqual(used.sort(), ['opacity', 'transform']); await page.close();
+});
+test('"reduce motion" stops the moving parts', { skip }, async () => {
+  const { page } = await open(14, 'wall', '&layout=wall', { reducedMotion: 'reduce' }); assert.equal(await page.evaluate(() => card.shadowRoot.getAnimations().length), 0); await page.close();
+});
+test('the layout follows the device', { skip }, async () => {
+  for (const [layout, options] of [['phone', { hasTouch: true, isMobile: true }], ['wall', { hasTouch: true, isMobile: true }], ['computer', {}]]) { const x = await open(8, layout, '', options); assert.equal(await x.kind(), layout); await x.page.close(); }
+});
+test('the wall follows the sun, the phone follows the dark theme', { skip }, async () => {
+  const night = async (layout, query, colorScheme) => { const x = await open(4, layout, `&layout=${layout}${query}`, { colorScheme }), r = await x.page.evaluate(() => !!card.shadowRoot.querySelector('.home.night')); await x.page.close(); return r; };
+  assert.equal(await night('wall', '&night=1', 'light'), true); assert.equal(await night('wall', '', 'dark'), false);
+  assert.equal(await night('phone', '&night=1', 'light'), false); assert.equal(await night('phone', '', 'dark'), true);
+});
+test('on a computer a room opens on the other side', { skip }, async () => {
+  const { page } = await open(4, 'computer', '&layout=computer');
+  for (const [key, side] of [['living_room', 'at-right'], ['kitchen', 'at-left']]) { await page.evaluate((k) => card.go(k), key); await page.waitForTimeout(80); assert.equal(await page.evaluate(() => card.shadowRoot.querySelector('aside').className), side); }
+  await page.close();
+});
+test('swipe right goes back on a phone', { skip }, async () => {
+  const { page } = await open(8, 'phone', '&layout=phone', { hasTouch: true, isMobile: true }); await page.evaluate(() => card.go('kitchen')); await page.waitForTimeout(400);
+  const cdp = await page.context().newCDPSession(page), touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 300 }] });
+  await touch('touchStart', 60); for (const x of [90, 140, 200, 260]) await touch('touchMove', x); await touch('touchEnd');
+  await page.waitForFunction(() => !card.shadowRoot.querySelector('.page'), null, { timeout: 2000 }); await page.close();
+});
+test('the new state shows at once. After an error it goes back, with a message', { skip }, async () => {
+  const { page } = await open(8, 'computer', '&layout=computer&lights=off');
+  await page.evaluate(() => { const old = home.hass; home.hass = () => ({ ...old(), callService: async () => { await new Promise((r) => setTimeout(r, 200)); throw new Error('test'); } }); push(); });
+  const bulb = page.getByRole('button', { name: 'Kitchen lights' }); await bulb.click(); await page.waitForTimeout(60); assert.equal(await bulb.getAttribute('aria-pressed'), 'true');
+  await page.waitForTimeout(300); assert.equal(await bulb.getAttribute('aria-pressed'), 'false'); assert.match(await page.getByRole('status').textContent(), /did not work/); await page.close();
+});
+test('a room without an area says what to change', { skip }, async () => {
+  const { page } = await open(4, 'computer', '&layout=computer'); await page.evaluate(() => { card.setConfig({ rows: [['garden']] }); card.go('garden'); }); await page.waitForTimeout(150);
+  assert.match(await page.evaluate(() => card.shadowRoot.querySelector('.hint').textContent), /no area for "garden"/); await page.close();
+});
+test('devices that arrive late appear', { skip }, async () => {
+  const { page } = await open(4, 'computer', '&layout=computer'); await page.evaluate(() => { home.put('fan.kitchen_new', 'on', { supported_features: 49, percentage: 40, percentage_step: 20 }); home.register('fan.kitchen_new', { area_id: 'kitchen' }, 'New Fan'); push(); });
+  await page.getByRole('button', { name: 'Kitchen fan' }).waitFor({ timeout: 2000 }); await page.close();
+});
