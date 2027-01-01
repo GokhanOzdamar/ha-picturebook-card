@@ -1,5 +1,5 @@
 # Checks that the Home Assistant Marketplace (before: HACS) can install the card.
-# It passes only when the repo is public and has a description and topics.
+# It can pass only on a public repo with a description and topics, so it is skipped while the repo is private.
 name: Validate
 
 on:
@@ -13,6 +13,7 @@ permissions: {}
 
 jobs:
   marketplace:
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
