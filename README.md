@@ -1,6 +1,35 @@
-# ha-picturebook-card
+# Picturebook Card
 
-A Home Assistant dashboard card. Your home as a picture book. This is work in progress for version 0.1.
+Your home as a picture book, on your Home Assistant dashboard. No floor plan and no 3D model: pick a drawing for each room.
+
+![An invented home with eight rooms. A touch opens the living room. Then the evening comes, and the lights go on.](docs/home.gif)
+
+- The card finds the lights, fans, AC, curtains, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
+- Touch a room to open it. The small bulb button works like the switch by the door.
+- Color means which room. Glow means that a light is on.
+- A thing moves only while it is on.
+- It has a layout for a wall panel, a phone and a computer, for 4 rooms or for 14.
+
+<!-- ha-marketplace:exclude-start -->
+## Install
+
+**Home Assistant 2026.11 or later.** You must be an administrator, and the Marketplace asks you to connect a GitHub account.
+
+1. Go to **Settings > Marketplace**.
+2. Select **Add from link**, and enter `https://github.com/spsneo/ha-picturebook-card`.
+3. Open **Picturebook Card** in the list, and install it.
+4. If Home Assistant asks for a restart, restart it. Then reload the browser.
+
+[![Open this repository in the Marketplace of your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=spsneo&repository=ha-picturebook-card&category=plugin)
+
+**Before Home Assistant 2026.11, with HACS.** In HACS, open the menu with the three dots, select **Custom repositories**, and add the same address with the type **Dashboard**. Then download the card and reload the browser.
+
+**By hand.** Copy `dist/ha-picturebook-card.js` to the folder `config/www/`. Then go to **Settings > Dashboards**, open the menu with the three dots, select **Resources**, and add `/local/ha-picturebook-card.js` as a JavaScript module. If the folder `www` is new, restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
+
+## Use
+
+First put your devices in areas: **Settings > Areas**. Then make a dashboard view of the type **Panel (single card)**, add the card, and list your rooms:
 
 ```yaml
 type: custom:picturebook-card
@@ -12,11 +41,11 @@ rooms:
   office: { picture: study, color: teal }
 ```
 
-Each room name is a Home Assistant area. The card finds the lights, fans, AC, curtains, TV and speakers in that area.
+Each name in `rows` is an area. Under `rooms`, give options only to the rooms that need them.
 
 | Option for one room | Use |
 | --- | --- |
-| `picture` | living, dining, kitchen, hall, garden, kids, study, guest, bedroom, bathroom, garage, laundry. Without it, the card uses the room name |
+| `picture` | The drawing, from the list below. Without it, the card chooses one from the room name. If it does not know the name, it uses `plain` |
 | `size` | small, medium, large |
 | `color` | teal, plum, yellow, olive, green, coral, indigo, blue, orange, aqua, pink, terracotta, lime, violet |
 | `name` | The name on the picture |
@@ -29,9 +58,54 @@ Each room name is a Home Assistant area. The card finds the lights, fans, AC, cu
 | `layout` | auto, wall, phone, computer |
 | `weather` | The weather entity. Without it, the card uses the first one |
 
+## Drawings
+
+![All drawings](docs/drawings.png)
+
+<!-- drawings -->
+| `picture` | Use it for |
+| --- | --- |
+| `bathroom` | Bathroom, ensuite, powder room, toilet |
+| `bedroom` | Bedroom |
+| `dining` | Dining room |
+| `garage` | Garage, carport |
+| `garden` | Garden, yard, patio, deck, balcony |
+| `guest` | Guest room |
+| `gym` | Home gym |
+| `hall` | Hallway, entry, porch, mudroom |
+| `kids` | Kids room, nursery, playroom, rumpus room |
+| `kitchen` | Kitchen, pantry |
+| `laundry` | Laundry, utility room |
+| `living` | Living room, lounge, family room, den, snug |
+| `plain` | All other rooms, such as a sunroom or conservatory |
+| `prayer` | Prayer room, meditation room |
+| `stairs` | Stairs, landing |
+| `storage` | Basement, attic, loft, closet, shed |
+| `study` | Study, home office, library |
+<!-- drawings -->
+
+## If something is wrong
+
+- **A device is not in its room.** Look at its area in Home Assistant. The card shows only devices that have an area. An entity without a unique ID cannot have one.
+- **"Custom element doesn't exist: picturebook-card".** Reload the browser without its cache. In the app, close the app and open it again.
+- **The card is narrow.** Use a view of the type **Panel (single card)**.
+
 ## Work on the card
 
 - `npm run build` puts `src/` together as `dist/ha-picturebook-card.js`.
 - `npm test` runs the tests. The browser tests need Playwright.
+- `npm run pictures` makes the two pictures on this page again. It needs Playwright and ffmpeg.
 - `demo/index.html?home=14&layout=wall` shows an invented home. Use a local web server.
 - [How one drawing is stored](docs/drawings.md)
+
+All homes in this repo are invented.
+
+## Who made it
+
+Built with Claude. The author directed and tested it. Claude drew it and wrote the code.
+
+Blog post and live demo: https://diy.spsneo.com/home-as-a-picture/
+
+## Licence
+
+The card: [MIT](LICENSE). The font in it is Figtree, with its own licence: [SIL Open Font License](src/assets/OFL.txt).

@@ -133,3 +133,10 @@ test('devices that arrive late appear', { skip }, async () => {
   const { page } = await open(4, 'computer', '&layout=computer'); await page.evaluate(() => { home.put('fan.kitchen_new', 'on', { supported_features: 49, percentage: 40, percentage_step: 20 }); home.register('fan.kitchen_new', { area_id: 'kitchen' }, 'New Fan'); push(); });
   await page.getByRole('button', { name: 'Kitchen fan' }).waitFor({ timeout: 2000 }); await page.close();
 });
+
+test('an AC with the modes auto and heat_cool gives each button its own name', { skip }, async () => {
+  const { page } = await open(4, 'computer', '&layout=computer');
+  await page.evaluate(() => { home.put('climate.bedroom_ac', 'heat_cool', { hvac_modes: ['off', 'heat_cool', 'auto'] }); home.entities = { ...home.entities }; push(); card.find(); card.go('bedroom'); });
+  for (const name of ['Both', 'Auto']) assert.equal(await page.getByRole('button', { name, exact: true }).count(), 1, name);
+  await page.close();
+});
