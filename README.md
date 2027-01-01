@@ -65,18 +65,18 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 <!-- drawings -->
 | `picture` | Use it for |
 | --- | --- |
-| `bathroom` | Bathroom, toilet |
+| `bathroom` | Bathroom, ensuite, powder room, toilet |
 | `bedroom` | Bedroom |
 | `dining` | Dining room |
 | `garage` | Garage, carport |
-| `garden` | Garden, balcony, terrace |
+| `garden` | Garden, yard, patio, deck, balcony |
 | `guest` | Guest room |
-| `hall` | Hall, entrance, stairs |
+| `hall` | Hallway, entry, porch, stairs |
 | `kids` | Kids room, nursery, playroom |
 | `kitchen` | Kitchen, pantry |
 | `laundry` | Laundry, utility room |
-| `living` | Living room, TV room |
-| `study` | Study, office, library |
+| `living` | Living room, lounge, family room, den |
+| `study` | Study, home office, library |
 <!-- drawings -->
 
 ## If something is wrong
@@ -97,7 +97,7 @@ All homes in this repo are invented.
 
 ## Who made it
 
-Built with Claude. Sid directed and tested it. Claude drew it and wrote the code.
+Built with Claude. The author directed and tested it. Claude drew it and wrote the code.
 
 Blog post and live demo: https://diy.spsneo.com/home-as-a-picture/
 
