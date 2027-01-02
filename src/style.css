@@ -21,8 +21,8 @@ i{font-style:normal}
 .room.on{--ink:#22150C;--glass:#C9DEE2}
 .sun-night .room.on{--glass:#27314C}
 /* Each kind of device has one color: soft when it is off, strong when it is on, and an outline in every room.
-   Curtains and blinds are always soft. */
-.home{--edge:#3F3947;--lamp-off:#FFF6DC;--lamp-on:#FFC21A;--fan-off:#91BEBC;--fan-on:#0B6E69;--fan-ink:#FFF;--tv-off:#C2BCE1;--tv-on:#4B3AA8;--speaker-off:#E8B3CE;--speaker-on:#C2367F;--curtain:#F2CBC0;--curtain-fold:#E2A999}
+   Curtains and blinds are always soft. By day the outline is a deeper shade of that color; at night one light --edge. */
+.home{--lamp-edge:#C79A45;--fan-edge:#548A88;--tv-edge:#877DBA;--speaker-edge:#BC7397;--curtain-edge:#C98E7F;--lamp-off:#FFF6DC;--lamp-on:#FFC21A;--fan-off:#91BEBC;--fan-on:#0B6E69;--fan-ink:#FFF;--tv-off:#C2BCE1;--tv-on:#4B3AA8;--speaker-off:#E8B3CE;--speaker-on:#C2367F;--curtain:#F2CBC0;--curtain-fold:#E2A999}
 .home.sun-night{--edge:#AEB3C6;--lamp-off:#4A4B55;--lamp-on:#FFD023;--fan-off:#3F5F66;--fan-on:#5FD6CB;--fan-ink:#102524;--tv-off:#494773;--tv-on:#B3A6FF;--speaker-off:#5C4260;--speaker-on:#FF8CC6;--curtain:#6E525C;--curtain-fold:#553F4A}
 
 /* ---- one drawing ---- */
@@ -43,8 +43,12 @@ i{font-style:normal}
 .dev-tv{fill:var(--tv-off)}.tv-on .dev-tv{fill:var(--tv-on)}
 .dev-speaker{fill:var(--speaker-off)}.playing .dev-speaker{fill:var(--speaker-on)}
 .dev-fan{fill:var(--fan-off)}.fan-on .dev-fan{fill:var(--fan-on)}
-.lamps .lamp,.dev-tv,.dev-speaker,.dev-fan:not(.blur){stroke:var(--edge);stroke-width:1.6;stroke-linejoin:round}
-.fan .line{stroke:var(--edge);stroke-width:1.5}
+.lamps .lamp,.dev-tv,.dev-speaker,.dev-fan:not(.blur){stroke-width:1.6;stroke-linejoin:round}
+.lamps .lamp{stroke:var(--edge,var(--lamp-edge))}
+.dev-tv{stroke:var(--edge,var(--tv-edge))}
+.dev-speaker{stroke:var(--edge,var(--speaker-edge))}
+.dev-fan:not(.blur),.fan .line{stroke:var(--edge,var(--fan-edge))}
+.fan .line{stroke-width:1.5}
 .cone,.standby{fill:#FFF}.dome{fill:#4A4652}
 .tv-on .standby{opacity:0}
 .glow{fill:#FFF0A0;opacity:0}
@@ -82,7 +86,7 @@ i{font-style:normal}
 .mullion{fill:none;stroke:var(--light);stroke-width:4}
 /* A window without a cover: a flat, quiet sky that knows only day and night. */
 .plain-sky{fill:#93A6B5}.by-night .plain-sky{fill:#3A4361}
-.blind{overflow:hidden;border-radius:2px;box-shadow:0 0 0 1.5px var(--edge)}
+.blind{overflow:hidden;border-radius:2px;box-shadow:0 0 0 1.5px var(--edge,var(--curtain-edge))}
 /* A blind that is all the way down leaves a strip of the view. */
 .blind i{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 22%,rgba(0,0,0,.08) 22% 25%),var(--curtain);transform:translateY(calc(-12% + var(--blind,1)*-78%))}
 /* The hem bar and the knob of the cord. */
