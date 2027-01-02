@@ -124,7 +124,7 @@ class PictureBookCard extends HTMLElement {
       const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, speakers: r.speakers.length, curtains: r.curtains, blinds: r.blinds.length, lights: r.lights.length, noWindow: r.noWindow }, art = artHtml(r.picture, has);
       return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
-    const shape = phone + JSON.stringify(this.config.agenda) + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.blinds.length, r.vacuums.length, r.name]).join();
+    const shape = phone + JSON.stringify(this.config.agenda) + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.blinds.length, r.name]).join();
     if (shape === this.built) return; this.built = shape;
     const rows = this.rowsFor(rooms); this.show = mount(this.stage, homeHtml(rooms, rows, phone, { weather: !!this.config.weatherTap, date: !!this.config.dateTap })); this.stage.style.setProperty('--rows', rows.length);
   }
@@ -258,14 +258,8 @@ class PictureBookCard extends HTMLElement {
     const p = Math.round(live.reduce((a, id) => a + this.position(id), 0) / live.length);
     return p >= 100 ? 'Open' : p <= 0 ? 'Closed' : p + '% open';
   }
-  robot(v) { const state = this.see(v.id, this.val(v.id)); return { state, busy: state === 'cleaning' || state === 'returning', word: AWAY.includes(state) ? 'No signal' : ROBOT[state] || state }; }
+  robot(v) { const state = this.see(v.id, this.val(v.id)); return { state, word: AWAY.includes(state) ? 'No signal' : ROBOT[state] || state }; }
   setRobot(v, service, next) { if (this.away(v.id)) return; this.hope(v.id, next, 10000); this.call('vacuum', service, v.id); }
-  pills(r) {
-    return r.vacuums.map((v) => {
-      const s = this.robot(v);
-      return { cls: 'pill' + (s.busy ? ' busy' : s.state === 'error' ? ' bad' : this.away(v.id) ? ' gone' : ''), icon: ICON.vacuum, word: s.busy || s.state === 'paused' || s.state === 'error' ? s.word : '', title: `${v.name}: ${s.word}` };
-    });
-  }
   room(r, i) {
     const lit = r.lights.filter((l) => this.isOn(l.id)), on = lit.length > 0, fans = r.fans.filter((f) => this.isOn(f.id)), ac = r.acs.map((a) => this.climate(a.id)).find((a) => a.heat || a.cool) || {};
     const warm = r.temperature ? parseFloat(this.val(r.temperature)) : r.acs.length ? parseFloat(this.att(r.acs[0].id, 'current_temperature')) : NaN, tvs = r.tvs.filter((x) => this.tvOn(x.id)), pane = this.window(r);
@@ -273,7 +267,7 @@ class PictureBookCard extends HTMLElement {
     return {
       name: r.name, label: 'Open ' + r.name, on, lit, heat: !!ac.heat, cool: !!ac.cool, temp: Number.isFinite(warm) ? Math.round(warm) + '°' : '', music,
       cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${tvs.length ? ' tv-on' : ''}${tvs.length && tvs.every((x) => ['paused', 'idle'].includes(this.val(x.id))) ? ' tv-still' : ''}${music ? ' playing' : ''}${this.gliding(r) ? ' gliding' : ''}${ac.moving || ''}${pane.cls}`,
-      pace: this.pace(r, lit, fans) + pane.vars, pills: this.pills(r), enter: () => this.go(r.key),
+      pace: this.pace(r, lit, fans) + pane.vars, enter: () => this.go(r.key),
       bulb: () => this.flipLights(r, lit), sw: r.switches.map((s) => this.button(r, s, lit, fans)),
     };
   }
