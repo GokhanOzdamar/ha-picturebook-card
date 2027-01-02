@@ -23,7 +23,7 @@ export default {
     <circle cx="84" cy="69" r="5" class="lamp"/>
     [[glow 112 69 15]]
     <circle cx="112" cy="69" r="5" class="lamp"/>
-    [[coverwindow 38 88 52 48 bare]]
+    [[coverwindow 38 88 52 48]]
     <path d="M42 200q-28-20-24-56 20 10 24 36 0-32 22-46 6 28-12 66z" class="plant"/>
     <rect x="28" y="198" width="32" height="30" rx="4" class="main"/>
     <path d="M98 204q-16-10-12-28 12 6 14 18 4-18 14-22 4 18-8 32z" class="plant"/>

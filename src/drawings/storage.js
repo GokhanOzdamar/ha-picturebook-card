@@ -25,7 +25,7 @@ export default {
     <rect x="24" y="200" width="40" height="22" rx="3" class="main"/>
     <rect x="39" y="200" width="10" height="9" rx="0" class="light"/>
     <rect x="70" y="204" width="38" height="18" rx="4" class="pop"/>
-    [[coverwindow 176 56 40 46 bare]]
+    [[coverwindow 176 56 40 46]]
     [[glow 160 96 42]]
     <path d="M160 -120V84" class="line"/>
     <rect x="155" y="80" width="10" height="9" rx="2" class="dark"/>

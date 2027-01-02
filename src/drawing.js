@@ -23,14 +23,12 @@ const outside = (X, Y, W, K) => {
   const stars = [[0.14, 0.2], [0.32, 0.38], [0.44, 0.12], [0.88, 0.5]].map(([a, b]) => `M${X + W * a} ${Y + K * b}h.1`).join('');
   return `<g class="outside">${box(X, Y, W, K, 3, 'out-sky')}<circle cx="${cx}" cy="${cy}" r="${r}" class="out-day out-sun"/><g class="out-night"><path d="M${cx + r * 0.3} ${cy - r * 1.15}a${r * 1.2} ${r * 1.2} 0 1 0 ${r * 0.9} ${r * 1.65}a${r} ${r} 0 0 1 ${-r * 0.9} ${-r * 1.65}z" class="out-sun"/><path d="${stars}" class="out-stars"/></g>${hill(0.7, 'out-far')}${hill(0.86, 'out-near')}</g>`;
 };
-/* Still curtains around a window that has a roller blind: they are only a frame. */
-const frame = ([x, y, w, h]) => `<g class="valance"><path d="M${x - 11} ${y - 2}h${w + 22}" class="line"/><path d="${drape(x - 11, y - 2, h + 10, 1)}${drape(x + w + 11, y - 2, h + 10, -1)}" class="cloth"/></g>`;
-const glass = (n, { curtains, blinds }, breeze, drapes) => {
+const glass = (n, { curtains, blinds }, breeze) => {
   const [x, y, w, h] = n, X = x + 4, Y = y + 4, W = w - 8, K = h - 8, covered = curtains || blinds;
   const bars = `<path d="M${X + W / 2} ${Y}v${K}M${X} ${Y + K * 0.5}h${W}" class="mullion"/>`;
   return box(x, y, w, h, 6, 'light') + box(X, Y, W, K, 3, 'glass') + (covered ? outside(X, Y, W, K) + bars : '')
     /* With a blind the curtains are their own layer above it. */
-    + (curtains && !blinds ? cloth(n, breeze) : '') + (blinds && !curtains && drapes ? frame(n) : '');
+    + (curtains && !blinds ? cloth(n, breeze) : '');
 };
 
 /* A small view with a sun and two hills. The TV fades between a day view and an evening view. */
@@ -59,7 +57,7 @@ export function artHtml(picture, has) {
   const d = drawingOf(picture), W = d.width, layers = [], behind = []; let glows = 0;
   const covered = !!(has.curtains || has.blinds);
   /* `extra` marks the parts of a window that a drawing shows only for a cover. */
-  const pane = (n, drapes, extra) => {
+  const pane = (n, extra) => {
     const at = n.slice(0, 4), X = at[0] + 4, Y = at[1] + 4, W2 = (at[2] - 8) / 2, K = at[3] - 8, M = X + W2, mark = extra ? ' extra' : '';
     if (covered) {
       const l = light(W, at);
@@ -75,7 +73,7 @@ export function artHtml(picture, has) {
       /* An open curtain moves a little in the air of the fan. */
       if (has.fan) [['left', X, 1], ['right', M + W2 - 16, -1]].forEach(([side, x, way]) => layers.push(layer(W, [x, Y, 16, K], 'at-open billow ' + side + mark, `<path d="${drape(way > 0 ? x : x + 16, Y, K, way)}" class="cloth"/>`)));
     }
-    const art = glass(at, has, has.fan, drapes);
+    const art = glass(at, has, has.fan);
     return extra ? `<g class="extra">${art}</g>` : art;
   };
   const parts = {
@@ -85,9 +83,9 @@ export function artHtml(picture, has) {
       layers.push(layer(W, [x - BLADES, 24, BLADES * 2, 18], 'blades', `<path d="M${x - 8} 33l-30-4v6zM${x + 8} 33l30-4v6z" class="dark"/>`));
       return `<g class="fan"><path d="M${x} -900V30" class="line"/>${box(x - 9, 28, 18, 9, 4, 'dark')}<ellipse cx="${x}" cy="33" rx="${BLADES}" ry="6" class="dark blur"/></g>`;
     },
-    window: (n) => pane(n, true),
-    /* For a drawing that has no window of its own. "bare" as a fifth word leaves out the framing curtains. */
-    coverwindow: (n, raw) => (covered ? pane(n, !raw.endsWith('bare'), true) : ''),
+    window: (n) => pane(n),
+    /* For a drawing that has no window of its own. */
+    coverwindow: (n) => (covered ? pane(n, true) : ''),
     screen: (n) => {
       const [x, y, w, h] = n, r = Math.min(5, h / 7);
       if (has.tv) {

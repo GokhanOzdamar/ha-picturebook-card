@@ -53,6 +53,13 @@ test('the light of a window follows the blind, the curtain and the real sun', { 
   /* An offline blind may be down, also when the curtain beside it is open. */
   await set(page, [['cover.bedroom_shade', 'unavailable']]); assert.equal((await pane(page, 'Bedroom'))[0], '0.00'); await page.close();
 });
+test('only a window with a curtain cover has curtains', { skip }, async () => {
+  const { page } = await open('wall', { width: 1280, height: 800 });
+  const cloth = await page.evaluate(() => Object.fromEntries([...card.shadowRoot.querySelectorAll('.room')].map((r) => [r.querySelector('.name').textContent, !!r.querySelector('.cloth')])));
+  /* Dining, kitchen and office have only a blind. The bedroom has both, the living room only curtains. */
+  assert.deepEqual(['Dining Room', 'Kitchen', 'Office', 'Bedroom', 'Living Room'].map((n) => cloth[n]), [false, false, false, true, true]);
+  await page.close();
+});
 test('half way is sent only to a blind that can be set to a position and has a signal', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 }), half = () => page.getByRole('button', { name: 'Half' }).locator('visible=true');
   await page.evaluate(() => card.go('dining')); await page.waitForTimeout(100);
