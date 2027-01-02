@@ -1,6 +1,6 @@
 {
   "name": "ha-picturebook-card",
-  "version": "0.1.0-gooz.10",
+  "version": "0.1.0-gooz.11",
   "private": true,
   "type": "module",
   "scripts": {
