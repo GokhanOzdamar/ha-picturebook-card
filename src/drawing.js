@@ -100,8 +100,9 @@ export function artHtml(picture, has) {
   };
   /* Leaves move in the air of the fan. Their path starts at the stem, so they turn around that point. */
   const leaves = (path, x, y) => { if (!has.fan) return path; layers.push(layer(W, [x - 40, y - 66, 80, 66], 'leaves', path, `--d:${-(x % 7) / 2}s`)); return ''; };
-  const art = d.art.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim()));
+  /* What follows [[front]] stands before a window, so it is above the layers that move over the window. */
+  const [art, front] = d.art.split('[[front]]').map((part) => part.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim())));
   const side = (html, tag, move) => (d.repeat ? [-1, 1].map((n) => `<${tag} ${move(n)}>${html}</${tag}>`).join('') : '');
   const moving = layers.join('');
-  return `<div class="art${covered ? ' covered' : ''}${has.lights ? ' lamps' : ''}" style="--r:${W / H};--w:${W}" aria-hidden="true"><svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}</div>`;
+  return `<div class="art${covered ? ' covered' : ''}${has.lights ? ' lamps' : ''}" style="--r:${W / H};--w:${W}" aria-hidden="true"><svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}${front ? `<svg class="still front" viewBox="0 0 ${W} ${H}">${front}</svg>` : ''}</div>`;
 }

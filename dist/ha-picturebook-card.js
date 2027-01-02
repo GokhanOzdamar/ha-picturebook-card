@@ -148,23 +148,23 @@ DRAWINGS.bedroom = {
   width: 268,
   color: 'indigo',
   art: `
-    [[fan 146]]
-    [[window 78 56 128 66]]
-    [[tv 214 68 58 38]]
+    [[fan 134]]
+    [[window 70 56 128 66]]
+    [[tv 212 68 54 36]]
     [[speaker 18 88 1]]
-    <rect x="56" y="128" width="150" height="94" rx="12" class="dark"/>
-    <rect x="68" y="150" width="56" height="26" rx="9" class="light"/>
-    <rect x="138" y="150" width="56" height="26" rx="9" class="light"/>
-    <rect x="50" y="172" width="162" height="42" rx="9" class="main"/>
-    <rect x="50" y="172" width="162" height="12" rx="6" class="light"/>
-    <rect x="18" y="184" width="30" height="38" rx="4" class="dark"/>
-    <rect x="214" y="184" width="30" height="38" rx="4" class="dark"/>
-    [[glow 33 158 40]]
-    <rect x="31.5" y="166" width="3" height="18" class="dark"/>
-    <path d="M25 146h16l7 20h-30z" class="lamp"/>
-    [[glow 229 158 40]]
-    <rect x="227.5" y="166" width="3" height="18" class="dark"/>
-    <path d="M221 146h16l7 20h-30z" class="lamp"/>
+    <rect x="59" y="128" width="150" height="94" rx="12" class="dark"/>
+    <rect x="71" y="150" width="56" height="26" rx="9" class="light"/>
+    <rect x="141" y="150" width="56" height="26" rx="9" class="light"/>
+    <rect x="53" y="172" width="162" height="42" rx="9" class="main"/>
+    <rect x="53" y="172" width="162" height="12" rx="6" class="light"/>
+    <rect x="21" y="184" width="30" height="38" rx="4" class="dark"/>
+    <rect x="217" y="184" width="30" height="38" rx="4" class="dark"/>
+    [[glow 36 158 40]]
+    <rect x="34.5" y="166" width="3" height="18" class="dark"/>
+    <path d="M28 146h16l7 20h-30z" class="lamp"/>
+    [[glow 232 158 40]]
+    <rect x="230.5" y="166" width="3" height="18" class="dark"/>
+    <path d="M224 146h16l7 20h-30z" class="lamp"/>
   `,
 };
 DRAWINGS.dining = {
@@ -192,7 +192,7 @@ DRAWINGS.dining = {
   `,
 };
 DRAWINGS.garage = {
-  width: 236,
+  width: 276,
   color: 'orange',
   art: `
     [[fan 118]]
@@ -216,8 +216,10 @@ DRAWINGS.garage = {
     </g>
     [[glow 99 112 54]]
     <path d="M87 60h24l7 12h-38z" class="lamp"/>
-    [[coverwindow 194 104 34 40]]
-    [[speaker 201 160 1]]
+    [[coverwindow 196 92 70 66]]
+    [[front]]
+    <rect x="192" y="156" width="78" height="6" rx="2" class="dark"/>
+    [[speaker 236 126]]
   `,
 };
 DRAWINGS.garden = {
@@ -350,12 +352,12 @@ DRAWINGS.hall = {
   `,
 };
 DRAWINGS.kids = {
-  width: 268,
+  width: 292,
   color: 'pink',
   art: `
     [[fan 128]]
     [[window 166 60 88 76]]
-    [[tv 56 54 54 28]]
+    [[tv 48 51 74 35]]
     <rect x="27" y="97" width="36" height="17" rx="7" class="light"/>
     <rect x="56" y="101" width="90" height="20" rx="8" class="pop"/>
     <rect x="56" y="101" width="90" height="7" rx="3.5" class="light"/>
@@ -393,7 +395,7 @@ DRAWINGS.kids = {
     <rect x="232" y="164" width="14" height="14" rx="2" class="light"/>
     <rect x="224" y="150" width="14" height="14" rx="2" class="pop"/>
     <path d="M224 150l7-10 7 10z" class="main"/>
-    [[speaker 118 52 1]]
+    [[speaker 263 148 1]]
     [[glow 192 160 40]]
     <rect x="184" y="174" width="16" height="4" rx="2" class="dark"/>
     <path d="M198 145a16 16 0 1 0 4 25 14 14 0 0 1-4-25z" class="lamp"/>
@@ -435,14 +437,15 @@ DRAWINGS.laundry = {
     [[glow 196 76 36]]
     <path d="M196 -120V54" class="line"/>
     <path d="M186 54h20l8 14h-36z" class="lamp"/>
-    [[coverwindow 78 54 48 42]]
-    <rect x="18" y="96" width="182" height="7" rx="3" class="dark"/>
-    <rect x="32" y="72" width="15" height="24" rx="4" class="main"/>
-    <rect x="36" y="66" width="7" height="7" rx="2" class="dark"/>
-    <rect x="54" y="78" width="18" height="18" rx="3" class="pop"/>
-    <rect x="132" y="86" width="46" height="9" rx="3" class="pop"/>
-    <rect x="132" y="76" width="46" height="9" rx="3" class="main"/>
-    <rect x="136" y="66" width="38" height="9" rx="3" class="light"/>
+    [[coverwindow 34 52 146 74]]
+    [[front]]
+    <rect x="18" y="124" width="182" height="7" rx="3" class="dark"/>
+    <rect x="32" y="100" width="15" height="24" rx="4" class="main"/>
+    <rect x="36" y="94" width="7" height="7" rx="2" class="dark"/>
+    <rect x="54" y="106" width="18" height="18" rx="3" class="pop"/>
+    <rect x="132" y="114" width="46" height="9" rx="3" class="pop"/>
+    <rect x="132" y="104" width="46" height="9" rx="3" class="main"/>
+    <rect x="136" y="94" width="38" height="9" rx="3" class="light"/>
     <rect x="18" y="132" width="86" height="90" rx="8" class="light"/>
     <rect x="26" y="139" width="26" height="7" rx="2" class="tint"/>
     <circle cx="94" cy="142" r="4" class="pop"/>
@@ -542,11 +545,13 @@ DRAWINGS.stairs = {
     [[glow 50 104 40]]
     <rect x="47" y="110" width="6" height="16" rx="2" class="dark"/>
     <path d="M40 92h20l7 20h-34z" class="lamp"/>
-    [[coverwindow 70 56 46 36]]
+    [[speaker 12 56 1]]
+    [[coverwindow 74 52 108 68]]
     <rect x="84" y="64" width="30" height="38" rx="3" class="dark bare"/>
     <rect x="88" y="68" width="22" height="30" rx="1" class="glass bare"/>
     <rect x="122" y="58" width="26" height="30" rx="3" class="dark bare"/>
     <rect x="126" y="62" width="18" height="22" rx="1" class="light bare"/>
+    [[front]]
     <path d="M28 222V204H54V186H80V168H106V150H132V132H158V114H184V222z" class="main"/>
     <rect x="26" y="202" width="29" height="5" rx="2" class="light"/>
     <rect x="52" y="184" width="29" height="5" rx="2" class="light"/>
@@ -565,7 +570,6 @@ DRAWINGS.stairs = {
     <path d="M36 158L174 62.500l4 6L40 164z" class="dark"/>
     <rect x="34" y="152" width="8" height="70" rx="3" class="dark"/>
     <circle cx="38" cy="150" r="6" class="pop"/>
-    [[speaker 10 116 1]]
   `,
 };
 DRAWINGS.storage = {
@@ -595,12 +599,14 @@ DRAWINGS.storage = {
     <rect x="24" y="200" width="40" height="22" rx="3" class="main"/>
     <rect x="39" y="200" width="10" height="9" rx="0" class="light"/>
     <rect x="70" y="204" width="38" height="18" rx="4" class="pop"/>
-    [[coverwindow 176 56 40 46]]
+    [[coverwindow 128 54 90 90]]
+    [[front]]
+    <rect x="124" y="143" width="98" height="6" rx="2" class="dark"/>
     [[glow 160 96 42]]
     <path d="M160 -120V84" class="line"/>
     <rect x="155" y="80" width="10" height="9" rx="2" class="dark"/>
     <circle cx="160" cy="97" r="9" class="lamp"/>
-    [[speaker 124 96 1]]
+    [[speaker 180 113]]
     <path d="M152 138l-18 84M168 138l18 84" class="line"/>
     <path d="M148 136h24l4 8h-32z" class="main"/>
     <rect x="148" y="160" width="26" height="5" rx="2" class="main"/>
@@ -935,10 +941,11 @@ function artHtml(picture, has) {
   };
   /* Leaves move in the air of the fan. Their path starts at the stem, so they turn around that point. */
   const leaves = (path, x, y) => { if (!has.fan) return path; layers.push(layer(W, [x - 40, y - 66, 80, 66], 'leaves', path, `--d:${-(x % 7) / 2}s`)); return ''; };
-  const art = d.art.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim()));
+  /* What follows [[front]] stands before a window, so it is above the layers that move over the window. */
+  const [art, front] = d.art.split('[[front]]').map((part) => part.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim())));
   const side = (html, tag, move) => (d.repeat ? [-1, 1].map((n) => `<${tag} ${move(n)}>${html}</${tag}>`).join('') : '');
   const moving = layers.join('');
-  return `<div class="art${covered ? ' covered' : ''}${has.lights ? ' lamps' : ''}" style="--r:${W / H};--w:${W}" aria-hidden="true"><svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}</div>`;
+  return `<div class="art${covered ? ' covered' : ''}${has.lights ? ' lamps' : ''}" style="--r:${W / H};--w:${W}" aria-hidden="true"><svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}${front ? `<svg class="still front" viewBox="0 0 ${W} ${H}">${front}</svg>` : ''}</div>`;
 }
 
 /* ---- template ---- */

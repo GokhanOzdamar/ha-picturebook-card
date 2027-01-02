@@ -40,6 +40,8 @@ A window can have a blind over it, so keep furniture out of it. Furniture that m
 
 Put each part on the line where it belongs, from back to front.
 
+Curtains that move and roller blinds are layers above the drawing. Put `[[front]]` on its own line before furniture that stands in front of a window, such as things on a sill. All that follows it is drawn above those layers. Draw it once.
+
 | Part | Numbers | When the card draws it |
 | --- | --- | --- |
 | `[[fan x]]` | center | The room has a fan |

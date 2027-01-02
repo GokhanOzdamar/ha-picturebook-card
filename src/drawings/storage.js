@@ -25,12 +25,14 @@ export default {
     <rect x="24" y="200" width="40" height="22" rx="3" class="main"/>
     <rect x="39" y="200" width="10" height="9" rx="0" class="light"/>
     <rect x="70" y="204" width="38" height="18" rx="4" class="pop"/>
-    [[coverwindow 176 56 40 46]]
+    [[coverwindow 128 54 90 90]]
+    [[front]]
+    <rect x="124" y="143" width="98" height="6" rx="2" class="dark"/>
     [[glow 160 96 42]]
     <path d="M160 -120V84" class="line"/>
     <rect x="155" y="80" width="10" height="9" rx="2" class="dark"/>
     <circle cx="160" cy="97" r="9" class="lamp"/>
-    [[speaker 124 96 1]]
+    [[speaker 180 113]]
     <path d="M152 138l-18 84M168 138l18 84" class="line"/>
     <path d="M148 136h24l4 8h-32z" class="main"/>
     <rect x="148" y="160" width="26" height="5" rx="2" class="main"/>

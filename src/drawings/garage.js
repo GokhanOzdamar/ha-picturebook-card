@@ -1,5 +1,5 @@
 export default {
-  width: 236,
+  width: 276,
   color: 'orange',
   art: `
     [[fan 118]]
@@ -23,7 +23,9 @@ export default {
     </g>
     [[glow 99 112 54]]
     <path d="M87 60h24l7 12h-38z" class="lamp"/>
-    [[coverwindow 194 104 34 40]]
-    [[speaker 201 160 1]]
+    [[coverwindow 196 92 70 66]]
+    [[front]]
+    <rect x="192" y="156" width="78" height="6" rx="2" class="dark"/>
+    [[speaker 236 126]]
   `,
 };
