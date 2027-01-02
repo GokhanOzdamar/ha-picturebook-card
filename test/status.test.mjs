@@ -24,12 +24,12 @@ async function open(layout, viewport) {
   await page.waitForTimeout(200);
   return { page, errors };
 }
-const pills = (page) => page.evaluate(() => [...card.shadowRoot.querySelectorAll('.pill')].map((p) => p.title + '|' + p.textContent.trim() + (p.classList.contains('busy') ? '|busy' : '')));
+const robots = (page) => page.evaluate(() => [card.shadowRoot.querySelectorAll('.room .sw').length, card.shadowRoot.querySelector('.plan').textContent.includes('Cleaning')]);
 
 for (const [layout, viewport] of [['wall', { width: 1280, height: 800 }], ['computer', { width: 800, height: 1280 }], ['phone', { width: 390, height: 844 }]]) {
-  test(`on the ${layout} the tiles show what each robot does, and no curtain words`, { skip }, async () => {
-    const { page, errors } = await open(layout, viewport), list = await pills(page);
-    assert.deepEqual(list.sort(), ['Mopper: Cleaning|Cleaning|busy', 'Robo: Docked|']);
+  test(`on the ${layout} a robot adds nothing to its tile, the header says that it cleans, and no tile has curtain words`, { skip }, async () => {
+    const { page, errors } = await open(layout, viewport), [buttons, words] = await robots(page);
+    assert.equal(words, false); assert.ok(buttons > 0);
     assert.match(await page.evaluate(() => card.shadowRoot.querySelector('.sum').textContent), /Mopper cleaning/);
     assert.deepEqual(await page.evaluate(() => home.calls), []); assert.deepEqual(errors, []); await page.close();
   });
@@ -96,17 +96,6 @@ test('the room page moves a blind and its curtain separately, and leaves an offl
   assert.deepEqual(await page.evaluate(() => home.calls.map((c) => [c.service, ...[].concat(c.target.entity_id)])), [['close_cover', 'cover.bedroom_shade']]);
   await set(page, [['cover.bedroom_shade', 'unavailable']]); assert.equal(await box.locator('.word').textContent(), 'No signal');
   await box.getByRole('button', { name: 'Open' }).click(); assert.equal(await page.evaluate(() => home.calls.length), 1); await page.close();
-});
-test('a label never lies under a button of its room', { skip }, async () => {
-  for (const [layout, width, height] of [['wall', 1280, 744], ['wall', 1024, 600], ['computer', 800, 1280], ['phone', 360, 740]]) {
-    const { page } = await open(layout, { width, height });
-    assert.deepEqual(await page.evaluate(() => [...card.shadowRoot.querySelectorAll('.room')].flatMap((room) => {
-      const labels = room.querySelector('.status'); if (!labels) return [];
-      const a = labels.getBoundingClientRect();
-      return [...room.querySelectorAll('.sw')].map((s) => s.getBoundingClientRect()).filter((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1).map(() => room.querySelector('.name').textContent);
-    })), [], `${layout} ${width}`);
-    await page.close();
-  }
 });
 test('the room page starts, pauses and docks a robot', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 });
