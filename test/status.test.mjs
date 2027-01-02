@@ -49,7 +49,9 @@ test('the light of a window follows the blind, the curtain and the real sun', { 
   await set(page, [['cover.bedroom_curtain', 'open', { current_position: 100 }]]); assert.equal((await pane(page, 'Bedroom'))[0], '1.00');
   await set(page, [['cover.dining_blind', 'unavailable']]); assert.match((await pane(page, 'Dining Room'))[2], /unsure/); assert.equal((await pane(page, 'Dining Room'))[0], '0.00');
   /* A room without a cover gets no light. */
-  assert.equal((await pane(page, 'Laundry'))[0], ''); await page.close();
+  assert.equal((await pane(page, 'Laundry'))[0], '');
+  /* An offline blind may be down, also when the curtain beside it is open. */
+  await set(page, [['cover.bedroom_shade', 'unavailable']]); assert.equal((await pane(page, 'Bedroom'))[0], '0.00'); await page.close();
 });
 test('the room page moves a blind and its curtain separately, and leaves an offline one alone', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 });

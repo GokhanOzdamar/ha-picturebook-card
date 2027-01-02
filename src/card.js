@@ -234,7 +234,8 @@ class PictureBookCard extends HTMLElement {
   /* How the window looks: how far the blind is up, how much light comes in, and what moves. */
   window(r) {
     const c = r.curtains, all = [...(c ? [...c.main, ...c.sheer] : []), ...r.blinds]; if (!all.length) return { cls: '', vars: '' };
-    const live = this.live(r.blinds), up = live.length ? live.reduce((a, id) => a + this.position(id), 0) / live.length / 100 : 1, known = this.live(all).length > 0;
+    /* An offline blind may be down, so a window with only offline blinds lets no light in, whatever its curtain does. */
+    const live = this.live(r.blinds), up = live.length ? live.reduce((a, id) => a + this.position(id), 0) / live.length / 100 : 1, known = r.blinds.length ? live.length > 0 : this.live(all).length > 0;
     const glow = known ? up * { open: 1, sheer: 0.55, closed: 0 }[this.curtain(r)] : 0;
     return { cls: ` by-${this.dark ? 'night' : 'day'}${known ? '' : ' unsure'}${this.moving(r.blinds) ? ' rolling' : ''}`, vars: `;--blind:${up.toFixed(2)};--glow:${glow.toFixed(2)}` };
   }
