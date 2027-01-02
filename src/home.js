@@ -93,7 +93,7 @@ const nameOf = (hass, id, area, other) => {
   return name.replace(/^./, (c) => c.toUpperCase());
 };
 
-const CURTAIN = ['curtain', 'blind', 'shade', 'shutter', 'drapery'];
+const CURTAIN = ['curtain', 'drapery'], BLIND = ['blind', 'shade', 'shutter'];
 const can = (s, bit) => !!((s.attributes.supported_features || 0) & bit);
 
 export function findRooms(hass, config) {
@@ -119,6 +119,7 @@ export function findRooms(hass, config) {
     const fans = of('fan').map((id) => ({ ...named(id, 'Fan'), speeds: can(state(id), 1) ? Math.max(1, Math.min(5, Math.round(100 / (attr(id).percentage_step || 20)))) : 0 }));
     const acs = of('climate').map((id) => ({ ...named(id, 'AC'), modes: attr(id).hvac_modes || ['off', 'cool', 'heat'] }));
     /* Garage doors, gates and covers of an unknown kind stay out: this card must not open a door by mistake. */
+    const blinds = of('cover').filter((id) => BLIND.includes(attr(id).device_class));
     const covers = of('cover').filter((id) => CURTAIN.includes(attr(id).device_class)).map((id) => named(id, 'Curtain'));
     const sheer = covers.filter((c) => /(^|\W)(sheer|voile|net)(\W|$)/i.test(c.name)), main = covers.filter((c) => !sheer.includes(c));
     const curtains = covers.length ? (main.length ? { main: main.map((c) => c.id), sheer: sheer.map((c) => c.id) } : { main: sheer.map((c) => c.id), sheer: [] }) : null;
@@ -127,7 +128,7 @@ export function findRooms(hass, config) {
     const warm = (area && area.temperature_entity_id) || of('sensor').find((id) => attr(id).device_class === 'temperature');
     return {
       key: room.key, picture: room.picture, grow: room.grow, area: area ? area.area_id : null, name: room.name || (area && area.name) || title(room.key),
-      lights, entry, fans, acs, curtains, vacuums, tvs: media.filter((m) => m.tv), speakers: media.filter((m) => !m.tv), temperature: warm && state(warm) ? warm : null,
+      lights, entry, fans, acs, curtains, blinds, vacuums, tvs: media.filter((m) => m.tv), speakers: media.filter((m) => !m.tv), temperature: warm && state(warm) ? warm : null,
     };
   });
 }
@@ -135,5 +136,5 @@ export function findRooms(hass, config) {
 /* Every entity that can change the picture. */
 export const watched = (rooms) => [...new Set(rooms.flatMap((r) => [
   ...[r.lights, r.fans, r.acs, r.tvs, r.speakers, r.vacuums].flat().map((x) => x.id), ...r.entry,
-  ...(r.curtains ? [...r.curtains.main, ...r.curtains.sheer] : []), ...(r.temperature ? [r.temperature] : []),
+  ...(r.curtains ? [...r.curtains.main, ...r.curtains.sheer] : []), ...r.blinds, ...(r.temperature ? [r.temperature] : []),
 ]))];

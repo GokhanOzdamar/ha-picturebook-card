@@ -3,7 +3,8 @@ export default {
   color: 'yellow',
   art: `
     [[fan 136]]
-    <rect x="12" y="66" width="58" height="40" rx="4" class="dark"/>
+    <rect x="12" y="66" width="58" height="40" rx="4" class="dark bare"/>
+    [[coverwindow 18 58 42 66]]
     <rect x="74" y="66" width="40" height="22" rx="3" class="light"/>
     <path d="M74 88h40l8 14H66z" class="light"/>
     [[glow 94 128 42]]

@@ -2,13 +2,14 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Picturebook Card: test homes</title>
 <style>body{margin:0}</style></head><body>
 <!-- Options: ?home=4 | 5 | 8 | 14, &layout=wall | phone | computer, &night=1 (for the wall), &room=kitchen, &lights=off,
-     &extras=1 (forecast and calendar pages, and the next events), &weather=rainy -->
+     &extras=1 (forecast and calendar pages, and the next events), &weather=rainy, &cover=50 (every curtain and blind) -->
 <script src="../dist/ha-picturebook-card.js"></script>
 <script type="module">
 import { fakeHome, CALENDARS } from './fake-ha.js';
 const q = new URLSearchParams(location.search), home = fakeHome(q.get('home') || 8, { night: q.get('night') === '1' });
 if (q.get('lights') === 'off') Object.keys(home.states).forEach((id) => { if (id.startsWith('light.')) home.put(id, 'off'); });
 if (q.get('weather')) home.put('weather.home', q.get('weather'));
+if (q.get('cover')) Object.keys(home.states).forEach((id) => { if (id.startsWith('cover.')) home.put(id, +q.get('cover') ? 'open' : 'closed', { current_position: +q.get('cover') }); });
 const extras = q.get('extras') === '1' ? { weather_tap: 'full', date_tap: 'full', calendars: CALENDARS } : {};
 if (extras.calendars) CALENDARS.forEach((c) => home.put(c.entity, 'off', { friendly_name: c.entity.split('.')[1].replace(/^./, (x) => x.toUpperCase()) }));
 const card = document.createElement('picturebook-card');

@@ -5,10 +5,11 @@ export default {
     [[glow 50 104 40]]
     <rect x="47" y="110" width="6" height="16" rx="2" class="dark"/>
     <path d="M40 92h20l7 20h-34z" class="lamp"/>
-    <rect x="84" y="64" width="30" height="38" rx="3" class="dark"/>
-    <rect x="88" y="68" width="22" height="30" rx="1" class="glass"/>
-    <rect x="122" y="58" width="26" height="30" rx="3" class="dark"/>
-    <rect x="126" y="62" width="18" height="22" rx="1" class="light"/>
+    [[coverwindow 70 56 46 36]]
+    <rect x="84" y="64" width="30" height="38" rx="3" class="dark bare"/>
+    <rect x="88" y="68" width="22" height="30" rx="1" class="glass bare"/>
+    <rect x="122" y="58" width="26" height="30" rx="3" class="dark bare"/>
+    <rect x="126" y="62" width="18" height="22" rx="1" class="light bare"/>
     <path d="M28 222V204H54V186H80V168H106V150H132V132H158V114H184V222z" class="main"/>
     <rect x="26" y="202" width="29" height="5" rx="2" class="light"/>
     <rect x="52" y="184" width="29" height="5" rx="2" class="light"/>

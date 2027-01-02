@@ -3,7 +3,7 @@ export default {
   color: 'lime',
   art: `
     [[fan 122]]
-    [[window 84 60 86 60]]
+    [[window 60 56 100 66]]
     [[glow 32 122 44]]
     <rect x="30.5" y="126" width="3" height="92" rx="0" class="dark"/>
     <rect x="20" y="217" width="24" height="5" rx="2" class="dark"/>
