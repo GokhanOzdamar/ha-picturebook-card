@@ -24,15 +24,16 @@ const waves = `<span class="waves" aria-hidden="true"><i>${WAVE}</i><i>${WAVE}</
 /* The narrowest width of a room: its name and everything that can stand beside the name. */
 const beside = (r, phone) => 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0) + (r.fans.length && !phone ? 52 : 0);
 /* Small labels on the floor, left of the buttons: what a robot vacuum does. */
-const status = (r, i) => (r.vacuums.length ? `<span class="status" style="right:${((r.fans.length ? 1 : 0) + (r.lights.length ? 1 : 0)) * 64 + 4}px" aria-hidden="true"><x-for each="r${i}.pills" as="p"><span class="{{p.cls}}" title="{{p.title}}"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="{{p.icon}}"/></svg><x-if on="p.word"><span>{{p.word}}</span></x-if></span></x-for></span>` : '');
+const status = (r, i) => (r.vacuums.length ? `<span class="status" style="right:${r.switches.length * 64 + 4}px" aria-hidden="true"><x-for each="r${i}.pills" as="p"><span class="{{p.cls}}" title="{{p.title}}"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="{{p.icon}}"/></svg><x-if on="p.word"><span>{{p.word}}</span></x-if></span></x-for></span>` : '');
+const SWITCH = `<button class="{{s.cls}}" @click="s.click" @pointerdown="s.down" @pointermove="s.move" @pointerup="s.up" @pointercancel="s.cancel" @pointerleave="s.cancel" @contextmenu="s.menu" aria-pressed="{{s.pressed}}" aria-label="{{s.label}}"><span><x-if on="s.path"><svg class="icon" width="26" height="26" viewBox="0 0 24 24" stroke-width="1.7" aria-hidden="true"><path d="{{s.path}}"/></svg></x-if><x-if on="s.mdi"><ha-icon icon="{{s.mdi}}" aria-hidden="true"></ha-icon></x-if></span></button>`;
 const tile = (r, i, phone) => `<div class="{{r${i}.cls}}${r.acs.length ? ' ac' : ''}" style="flex-grow:${r.weight};{{r${i}.pace}}">
-  <span class="need" style="padding-right:${beside(r, phone)}px" aria-hidden="true">{{r${i}.name}}</span>
+  <span class="need" style="padding-right:${beside(r, phone)}px" aria-hidden="true">{{r${i}.name}}</span>${r.switches.length > 2 ? `<span class="span-switches" style="--count:${r.switches.length}"></span>` : ''}
   <button class="open" @click="r${i}.enter" aria-label="{{r${i}.label}}">${r.tileArt}
     <span class="top"><span class="name">{{r${i}.name}}</span>${r.fans.length && !phone ? FAN : ''}
       <x-if on="r${i}.music"><span class="notes" aria-hidden="true">${icon(ICON.note, 18)}${icon(ICON.note, 14, 2.2)}${icon(ICON.note, 12, 2.2)}</span></x-if>
       <x-if on="r${i}.heat"><span class="chip hot">${icon(ICON.heat, 19, 2)}${waves}</span></x-if><x-if on="r${i}.cool"><span class="chip cold">${icon(ICON.cool, 19, 2)}${waves}</span></x-if>
       <x-if on="r${i}.temp"><span class="temp">{{r${i}.temp}}</span></x-if></span>${status(r, i)}</button>
-  <div class="switches">${r.fans.length ? `<button class="{{r${i}.fanCls}}" @click="r${i}.fanFlip" aria-pressed="{{r${i}.fanOn}}" aria-label="{{r${i}.fanLabel}}"><span>${icon(ICON.fan, 26, 1.7)}</span></button>` : ''}${r.lights.length ? `<button class="{{r${i}.bulbCls}}" @click="r${i}.bulb" aria-pressed="{{r${i}.on}}" aria-label="{{r${i}.bulbLabel}}"><span>${icon(ICON.bulb, 26, 1.7)}</span></button>` : ''}</div></div>`;
+  <div class="switches"><x-for each="r${i}.sw" as="s">${SWITCH}</x-for></div></div>`;
 
 const head = (name, word) => `<div class="head"><span>${name}</span><span class="word">${word}</span></div>`;
 const round = (click, label, d, more = '') => `<button class="round soft" @click="${click}" aria-label="${label}"${more}>${icon(d, 28, 2)}</button>`;

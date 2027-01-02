@@ -9,7 +9,7 @@ Your home as a picture book, on your Home Assistant dashboard. No floor plan and
 - The card finds the lights, fans, AC, curtains, blinds, robot vacuums, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
 - A window shows whether it is open. Covers of the type `curtain` are curtains. Covers of the type `blind`, `shade` or `shutter` are a roller blind that comes down as far as the cover is closed. A window with only a blind has no curtains. The room page opens and closes a blind, and sets it half way if the cover supports a position. The window shows day while the sun is up and night after it sets, also through the narrow gap that closed curtains and blinds leave. A room with no curtain or blind has a plain window with four panes, which shows only day or night. A drawing without a window gets one when its room has a cover, except `garden`, which has no wall for it. The position in words is on the room page.
 - A robot vacuum shows when it cleans, and you can start, pause and dock it on the room page.
-- Touch a room to open it. The small bulb button works like the switch by the door.
+- Touch a room to open it. The small bulb button works like the switch by the door. You can choose the buttons of each room, and what a tap and a hold do.
 - Color means which room, and which device. Walls and furniture are shades of the room's color. Each kind of device has its own color: lamps amber, fans teal, TVs violet, speakers pink, curtains and blinds coral. A device is soft when it is off and strong when it is on. Curtains and blinds are always soft. Glow means that a light is on.
 - A speaker appears in every drawing when its room has one. A TV appears in the drawings `bedroom`, `guest`, `kids`, `kitchen`, `living` and `study`.
 - A room with no light on is pale by day and through dusk. It turns dark when the sun is 6 degrees below the horizon, a little after sunset.
@@ -61,6 +61,7 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `name` | The name on the picture |
 | `area` | The area, if it is not the room name |
 | `entry` | The light, or a list of lights, that the bulb button turns on |
+| `switches` | The buttons at the bottom of the room. Without it: the fan and the bulb. See below |
 | `hide` | A list of entities to leave out |
 | `window` | `false` takes the window out of the drawing, for a room that has none. A room with a curtain or blind always shows its window |
 
@@ -73,6 +74,47 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
 | `calendars` | Calendars for the next events on the home page and for the calendar page, for example `[calendar.family]`. See below. Without it there is no list of events, and the calendar page shows all calendars that are not hidden |
 | `calendar_card` | Another card for the calendar page, written as on a dashboard, with its `type`. See below |
+
+### The switches of a room
+
+`switches` is the list of buttons of one room, from left to right. A small room takes 2, a medium room 3 and a large room 4. `[]` gives a room no buttons. In a row with many buttons, the buttons get narrower.
+
+```yaml
+rooms:
+  living_room:
+    size: large
+    switches:
+      - type: bulb
+        hold_action: { action: navigate, navigation_path: "#living-lights" }
+      - type: fan
+        hold_action: { action: more-info }
+      - icon: vacuum
+        name: Robot
+        entity: vacuum.downstairs
+        hold_action: { action: perform-action, perform_action: vacuum.start, target: { entity_id: vacuum.downstairs } }
+```
+
+`bulb` and `fan` are ready-made buttons. Write the word alone for the usual button, or give it as `type` with your own actions. They show only when the room has lights or fans, or when the button has an `entity` of its own. A button without `type` is your own.
+
+| Option for one switch | Use |
+| --- | --- |
+| `type` | `bulb` or `fan`. Leave it out for your own button |
+| `icon` | `mdi:` and a name, or one of: bulb, fan, vacuum, power, play, pause, note, heat, cool, auto, dry, dock, lamp, spot, strip, wall, ceiling, track. Your own button needs one |
+| `entity` | The entity that the button shows and acts on. The button lights up when it is on, and also for the `entity` inside a `toggle` action. On `bulb` and `fan` it takes the place of the room's lights or fans |
+| `name` | The name that a screen reader says |
+| `tap_action` | What a tap does. Without it, `bulb` and `fan` switch on and off, and your own button shows the details of its `entity` |
+| `hold_action` | What a hold of half a second does, when you lift the finger. Without it, a hold is a tap. With it, a finger that moves away does nothing |
+
+| `action` | Does |
+| --- | --- |
+| `more-info` | Opens the details dialog of Home Assistant for the `entity` |
+| `navigate` | Opens `navigation_path`: `#name` for a pop-up, such as one of Bubble Card, or `/dashboard/view` |
+| `toggle` | Switches the `entity` on or off |
+| `perform-action` | Runs `perform_action`, with `target: { entity_id: ... }` and `data`. Unavailable entities are left out |
+| `fire-dom-event` | Sends `ll-custom`, which add-ons such as browser_mod listen to |
+| `none` | Nothing |
+
+There is no question before an action runs. Put an action that you do not want by accident on `hold_action`. A pop-up needs its own card or add-on; this card only opens it.
 
 The forecast page that `full` opens is drawn by the card: the weather now, the next hours and seven days with high, low and chance of rain. It shows what your weather service gives. The calendar page shows Home Assistant's own calendar card. Both are for reading only: a touch opens nothing. Their times follow the Home Assistant profile. An earlier version of the card does not know `full`, so remove it before you go back to one.
 

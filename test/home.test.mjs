@@ -78,3 +78,30 @@ test('fourteen rooms get fourteen colors', () => {
   const c = read(HOMES[14].config), usual = { living: 'teal', bathroom: 'blue', bedroom: 'indigo' };
   assert.equal(new Set(giveColors(c.rooms, (p) => usual[p] || 'green', names)).size, 14);
 });
+test('a room takes as many switches as its size allows', () => {
+  const of = (size, n) => read({ rows: [['hall']], rooms: { hall: { size, switches: Array(n).fill('bulb') } } }).rooms[0].switches.length;
+  for (const [size, most] of [['small', 2], ['medium', 3], ['large', 4], [undefined, 3]]) { assert.equal(of(size, most), most); assert.throws(() => of(size, most + 1), /at most/); }
+});
+test('a mistake in a switch is refused, so that it cannot send a command nobody asked for', () => {
+  const bad = (one, m) => assert.throws(() => read({ rows: [['hall']], rooms: { hall: { switches: [one] } } }), m), run = (more) => ({ icon: 'play', tap_action: { action: 'perform-action', perform_action: 'vacuum.start', ...more } });
+  bad({ type: 'bulb', tap_action: { action: 'toggle', confirmation: true } }, /"confirmation" is not supported/);
+  bad({ type: 'bulb', hold_action: { action: 'fire-dom-event', confirmation: true } }, /"confirmation" is not supported/);
+  bad({ type: 'bulb', hold_action: { action: 'call-service' } }, /needs "action"/);
+  bad({ type: 'bulb', hold_action: { action: 'navigate', navigation_path: '//example.com' } }, /navigation_path/);
+  bad(run({ target: { area_id: 'hall' } }), /"target" takes "entity_id" only/);
+  bad(run({ data: { entity_id: 'vacuum.one' } }), /under "target"/);
+  bad({ icon: 'play', tap_action: { action: 'toggle' } }, /needs "entity"/);
+  bad({ icon: 'rocket', entity: 'light.hall' }, /rocket/);
+  bad({ icon: 'play' }, /does nothing/);
+  bad({ type: 'door' }, /door/);
+});
+test('the bulb and the fan show only when the room has something for them', () => {
+  const h = fakeHome(8), found = findRooms(h.hass(), read({ ...h.config, rooms: { ...h.config.rooms, dining: { switches: ['fan', 'bulb', { icon: 'play', entity: 'script.supper' }] } } }));
+  assert.deepEqual(found.find((r) => r.key === 'dining').switches.map((s) => s.type || s.entity), ['bulb', 'script.supper']);
+});
+test('a bulb or a fan with an entity of its own shows also in a room without lights or fans', () => {
+  const h = fakeHome(8), of = (fan) => findRooms(h.hass(), read({ ...h.config, rooms: { ...h.config.rooms, laundry: { switches: [fan] } } })).find((r) => r.key === 'laundry').switches.length;
+  assert.equal(of({ type: 'fan', entity: 'switch.extractor' }), 1);
+  assert.equal(of({ type: 'fan', tap_action: { action: 'toggle', entity: 'switch.extractor' } }), 1);
+  assert.equal(of('fan'), 0);
+});
