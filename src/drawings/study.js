@@ -3,7 +3,7 @@ export default {
   color: 'coral',
   art: `
     [[fan 132]]
-    [[window 28 62 104 56]]
+    [[window 22 56 118 68]]
     <rect x="24" y="166" width="140" height="8" rx="3" class="dark"/>
     <rect x="32" y="174" width="7" height="48" class="dark"/>
     <rect x="149" y="174" width="7" height="48" class="dark"/>

@@ -21,7 +21,12 @@ test('an entity area wins over the device area', () => {
   const r = rooms(4, (h) => { h.entities['light.kitchen_counter_strip'].area_id = 'bathroom'; });
   assert.equal(r.kitchen.lights.length, 1); assert.equal(r.bathroom.lights.length, 3);
 });
-test('a garage door is never a curtain', () => assert.equal(rooms(14).garage.curtains, null));
+test('a garage door is never a curtain', () => { const r = rooms(14).garage; assert.equal(r.curtains, null); assert.deepEqual(r.blinds, []); });
+test('a blind, shade or shutter is a roller blind, and a curtain stays a curtain', () => {
+  const r = rooms(8, (h) => { h.put('cover.laundry_screen', 'open', { device_class: 'shutter' }); h.register('cover.laundry_screen', { area_id: 'laundry' }, 'Screen'); });
+  assert.deepEqual(r.bedroom.curtains, { main: ['cover.bedroom_curtain'], sheer: [] }); assert.deepEqual(r.bedroom.blinds, ['cover.bedroom_shade']);
+  assert.deepEqual(r.laundry.blinds, ['cover.laundry_screen']); assert.equal(r.laundry.curtains, null); assert.equal(r.dining.curtains, null);
+});
 test('hidden, settings and copied entities stay out', () => {
   const r = rooms(4, (h) => {
     h.entities['light.kitchen_pendant'].hidden = true; h.entities['light.bathroom_mirror'].entity_category = 'config';

@@ -52,6 +52,9 @@ const { server, base } = await serveDemo(), browser = await chromium.launch();
     await page.mouse.click(x, y); await run(200); await page.evaluate(() => { dot.style.opacity = 0; });
   };
   await run(1200); await tap('Open Living Room'); await run(900); await tap('Ceiling'); await run(500); await tap('Closed'); await run(1000); await tap('Back to home'); await run(1000);
+  /* The evening is a cut: the curtain arrives first, so that no light is caught halfway. */
+  await page.clock.runFor(8000);
+  await page.evaluate(() => { for (const r of [document, card.shadowRoot]) for (const a of r.getAnimations()) if (a.transitionProperty) a.finish(); });
   await page.clock.setSystemTime(new Date('2027-05-14T21:10:00'));
   await page.evaluate(() => { home.put('sun.sun', 'below_horizon'); home.put('weather.home', 'clear-night', { temperature: 12 }); push(); }); await run(1400);
   await tap('Bedroom lights'); await run(700); await tap('Dining Room lights'); await run(700); await tap('Living Room lights'); await run(1800);

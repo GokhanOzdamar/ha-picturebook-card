@@ -6,8 +6,9 @@ Your home as a picture book, on your Home Assistant dashboard. No floor plan and
 
 > **This card is in beta.** It works, but you can find faults, and options can change. Your feedback helps: [report a fault, share an idea or ask for a drawing](https://github.com/spsneo/ha-picturebook-card/issues).
 
-- The card finds the lights, fans, AC, curtains, robot vacuums, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
-- A room with curtains shows how far they are open. A robot vacuum shows when it cleans, and you can start, pause and dock it on the room page.
+- The card finds the lights, fans, AC, curtains, blinds, robot vacuums, TVs and speakers in each Home Assistant **area**. A room shows only what it has.
+- A window shows whether it is open. Covers of the type `curtain` are curtains. Covers of the type `blind`, `shade` or `shutter` are a roller blind that comes down as far as the cover is closed, with curtains framing the window (most of the small windows that drawings add have none). The room page opens and closes a blind, and sets it half way if the cover supports a position. Light comes in through an open window: daylight while the sun is up, moonlight after it sets. A drawing without a window gets one when its room has a cover. The position in words is on the room page.
+- A robot vacuum shows when it cleans, and you can start, pause and dock it on the room page.
 - Touch a room to open it. The small bulb button works like the switch by the door.
 - Color means which room. Glow means that a light is on. A room with no light on is dark, by day and by night.
 - A thing moves only while it is on.

@@ -4,6 +4,7 @@ export default {
   art: `
     [[fan 116]]
     [[glow 110 104 48]]
+    [[coverwindow 78 54 48 42 bare]]
     <rect x="18" y="96" width="182" height="7" rx="3" class="dark"/>
     <rect x="32" y="72" width="15" height="24" rx="4" class="main"/>
     <rect x="36" y="66" width="7" height="7" rx="2" class="dark"/>

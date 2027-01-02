@@ -3,7 +3,7 @@ export default {
   color: 'terracotta',
   art: `
     [[fan 128]]
-    [[window 76 62 92 56]]
+    [[window 70 56 108 74]]
     <rect x="188" y="86" width="62" height="7" rx="3" class="dark"/>
     <rect x="200" y="90" width="4" height="9" rx="2" class="dark"/>
     <rect x="232" y="90" width="4" height="9" rx="2" class="dark"/>

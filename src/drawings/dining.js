@@ -2,7 +2,7 @@ export default {
   width: 276,
   color: 'plum',
   art: `
-    [[window 18 66 66 76]]
+    [[window 18 56 86 88]]
     [[glow M140 102L90 222H238L188 102z]]
     <path d="M164 -120V86" class="line"/>
     <path d="M153 86h22l13 16h-48z" class="main"/>

@@ -58,6 +58,30 @@ i{font-style:normal}
 .breath{opacity:0;fill:#FFF3C4}
 .evening{opacity:0}
 
+/* ---- windows with a cover ---- */
+/* The view and the light follow the real sun, not the theme. --glow is how much light comes in, from 0 to 1.
+   --blind is how far the roller blind is up. */
+.by-day{--out-sky:#BFE4F5;--out-sun:#FFD661;--out-far:#A4CB8F;--out-near:#7FAF76;--ray:255,221,140}
+.by-night{--out-sky:#5574BC;--out-sun:#FBF0C9;--out-far:#37508C;--out-near:#293C70;--ray:150,184,255}
+.out-sky{fill:var(--out-sky)}.out-sun{fill:var(--out-sun)}.out-far{fill:var(--out-far)}.out-near{fill:var(--out-near)}
+.out-stars{fill:none;stroke:var(--out-sun);stroke-width:2.6;stroke-linecap:round}
+.out-night,.by-night .out-day,.unsure .outside{display:none}
+.by-night .out-night{display:inline}
+.mullion{fill:none;stroke:var(--light);stroke-width:2.5}
+.spill{position:absolute;pointer-events:none;opacity:var(--glow,0)}
+.on .spill{opacity:calc(var(--glow,0)*.75)}
+.halo{background:radial-gradient(closest-side,rgba(var(--ray),.62),rgba(var(--ray),.26) 62%,rgba(var(--ray),0));transform:scaleY(calc(.4 + var(--glow,0)*.6));transform-origin:50% 100%}
+.beam{background:linear-gradient(rgba(var(--ray),.34),rgba(var(--ray),.1));transform:scaleX(calc(.6 + var(--glow,0)*.4))}
+.pool{background:radial-gradient(closest-side,rgba(var(--ray),.6),rgba(var(--ray),.22) 60%,rgba(var(--ray),0));transform:scaleX(calc(.5 + var(--glow,0)*.5))}
+.blind{overflow:hidden;border-radius:2px}
+.blind i{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 22%,rgba(0,0,0,.08) 22% 25%),var(--main);transform:translateY(calc(var(--blind,1)*-90%))}
+/* The hem bar and the knob of the cord. */
+.blind i::before{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;min-height:2px;background:var(--dark)}
+.blind i::after{content:"";position:absolute;left:50%;bottom:7%;width:7%;aspect-ratio:1;border-radius:50%;background:var(--light);transform:translate(-50%,40%)}
+/* The roll at the top. */
+.blind b{position:absolute;left:0;right:0;top:0;height:9%;min-height:3px;border-radius:0 0 3px 3px;background:var(--dark)}
+.copy .extra,.still g[transform] .extra,.covered .bare{display:none}
+
 /* ---- movement: only while the thing is on ---- */
 @media (prefers-reduced-motion:no-preference){
 .fan-on .blades{animation:blade var(--turn) linear infinite;will-change:transform}
@@ -68,7 +92,11 @@ i{font-style:normal}
 .fan-on.c-open:not(.gliding) .billow{animation:billow calc(var(--turn)*6) ease-in-out infinite;will-change:transform}
 .fan-on .billow.right{animation-delay:-1.1s!important}
 .slide{transition:transform 6s ease-in-out,opacity .4s}
+.drapes g{transition:opacity .5s}
 .gliding .slide{will-change:transform}
+.blind i{transition:transform 6s ease-in-out,background-color .5s}
+.spill{transition:opacity 6s ease-in-out,transform 6s ease-in-out}
+.rolling .blind i{will-change:transform}
 .heating .waves i{animation:up var(--work) linear infinite}
 .cooling .waves i{animation:down var(--work) linear infinite}
 .waves i+i{animation-delay:calc(var(--work)/-2)!important}

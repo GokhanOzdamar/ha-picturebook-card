@@ -3,7 +3,7 @@ export default {
   color: 'teal',
   art: `
     [[fan 176]]
-    [[window 48 66 132 74]]
+    [[window 44 56 156 86]]
     <rect x="36" y="160" width="176" height="46" rx="12" class="main"/>
     <rect x="48" y="146" width="152" height="40" rx="12" class="main"/>
     <rect x="26" y="166" width="24" height="44" rx="10" class="main"/>

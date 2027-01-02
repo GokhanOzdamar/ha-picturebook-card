@@ -3,7 +3,7 @@ export default {
   color: 'pink',
   art: `
     [[fan 128]]
-    [[window 170 78 82 52]]
+    [[window 166 60 88 76]]
     <rect x="27" y="97" width="36" height="17" rx="7" class="light"/>
     <rect x="56" y="101" width="90" height="20" rx="8" class="pop"/>
     <rect x="56" y="101" width="90" height="7" rx="3.5" class="light"/>

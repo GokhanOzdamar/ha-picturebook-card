@@ -11,7 +11,7 @@ export const ICON = {
   softer: 'M4 9v6h4l5 4V5L8 9zM17 12h4', louder: 'M4 9v6h4l5 4V5L8 9zM16 9.5a4 4 0 0 1 0 5M18.5 7a8 8 0 0 1 0 10',
   note: 'M9 18V6l10-2v12M9 18a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0zM19 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0z',
   play: 'M7 4l13 8-13 8z', pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
-  blind: 'M3 4h18M5 4v13h14V4M5 8.500h14M5 13h14M12 17v4', vacuum: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM7 7h10', dock: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5',
+  vacuum: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 10a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM7 7h10', dock: 'M4 11l8-7 8 7M6 10v10h12V10M10 20v-5h4v5',
   spot: 'M8 3h8v4l2.5 5h-13L8 7zM7 16l-1.5 4M12 16v4M17 16l1.5 4', strip: 'M3 6h18M6 10v3M10 10v7M14 10v7M18 10v3', lamp: 'M8 4h8l3 8H5zM12 12v8M8 20h8',
   wall: 'M5 4v16M5 12h4M9 7h8v10H9z', ceiling: 'M12 3v5M5 14a7 6 0 0 1 14 0zM10 17.5a2 2 0 0 0 4 0', track: 'M3 4h18M8 4v3M16 4v3M6 7h4v5H6zM14 7h4v5h-4zM6 16l-1 3M10 16l1 3M14 16l-1 3M18 16l1 3',
 };
@@ -23,8 +23,8 @@ const waves = `<span class="waves" aria-hidden="true"><i>${WAVE}</i><i>${WAVE}</
 
 /* The narrowest width of a room: its name and everything that can stand beside the name. */
 const beside = (r, phone) => 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0) + (r.fans.length && !phone ? 52 : 0);
-/* Small labels on the floor, left of the buttons: how far the curtains are open and what a robot vacuum does. */
-const status = (r, i) => (r.curtains || r.vacuums.length ? `<span class="status" style="right:${((r.fans.length ? 1 : 0) + (r.lights.length ? 1 : 0)) * 64 + 4}px" aria-hidden="true"><x-for each="r${i}.pills" as="p"><span class="{{p.cls}}" title="{{p.title}}"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="{{p.icon}}"/></svg><x-if on="p.word"><span>{{p.word}}</span></x-if></span></x-for></span>` : '');
+/* Small labels on the floor, left of the buttons: what a robot vacuum does. */
+const status = (r, i) => (r.vacuums.length ? `<span class="status" style="right:${((r.fans.length ? 1 : 0) + (r.lights.length ? 1 : 0)) * 64 + 4}px" aria-hidden="true"><x-for each="r${i}.pills" as="p"><span class="{{p.cls}}" title="{{p.title}}"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" stroke-width="1.8"><path d="{{p.icon}}"/></svg><x-if on="p.word"><span>{{p.word}}</span></x-if></span></x-for></span>` : '');
 const tile = (r, i, phone) => `<div class="{{r${i}.cls}}${r.acs.length ? ' ac' : ''}" style="flex-grow:${r.weight};{{r${i}.pace}}">
   <span class="need" style="padding-right:${beside(r, phone)}px" aria-hidden="true">{{r${i}.name}}</span>
   <button class="open" @click="r${i}.enter" aria-label="{{r${i}.label}}">${r.tileArt}
@@ -43,6 +43,9 @@ const PANES = [
   glassIcon(`<rect x="8" y="10" width="64" height="76" class="q1" opacity=".55"/>${bars('q1')}`),
   glassIcon(`<rect x="8" y="10" width="64" height="76" class="q1"/>${bars('q2')}`),
 ];
+/* A roller blind: rolled up, half way and all the way down. */
+const roller = (to) => glassIcon(`<rect x="8" y="10" width="64" height="${to}" class="q1"/><rect x="6" y="${to + 7}" width="68" height="5" rx="2" class="q2"/><rect x="6" y="8" width="68" height="9" rx="4" class="q2"/>`);
+const ROLLERS = [roller(12), roller(40), roller(72)];
 
 const page = (rooms) => `<section class="{{o.cls}}" style="{{o.pace}}">
   <div class="hero"><div class="bar"><button class="back" @click="leave" aria-label="Back to home">${icon(ICON.back, 28, 2.2)}</button><h2>{{o.name}}</h2><span class="temp">{{o.temp}}</span></div>
@@ -62,6 +65,8 @@ const page = (rooms) => `<section class="{{o.cls}}" style="{{o.pace}}">
           <x-if on="f.bars"><div class="speeds"><x-for each="f.bars" as="b"><button @click="b.go" aria-label="{{b.label}}"><span class="{{b.cls}}" style="height:{{b.h}}"></span></button></x-for></div></x-if></div></div></x-for>
       <x-if on="o.curtains"><div class="box">${head('Curtains', '{{o.curtains.word}}')}
         <div class="choices tall"><button class="{{o.curtains.c0}}" @click="o.curtains.open">${PANES[0]}Open</button><x-if on="o.curtains.hasSheer"><button class="{{o.curtains.c1}}" @click="o.curtains.half">${PANES[1]}Sheer</button></x-if><button class="{{o.curtains.c2}}" @click="o.curtains.close">${PANES[2]}Closed</button></div></div></x-if>
+      <x-if on="o.blinds"><div class="box">${head('{{o.blinds.name}}', '{{o.blinds.word}}')}
+        <div class="choices tall"><button class="{{o.blinds.c0}}" @click="o.blinds.open">${ROLLERS[0]}Open</button><x-if on="o.blinds.hasHalf"><button class="{{o.blinds.c1}}" @click="o.blinds.half">${ROLLERS[1]}Half</button></x-if><button class="{{o.blinds.c2}}" @click="o.blinds.close">${ROLLERS[2]}Closed</button></div></div></x-if>
       <x-for each="o.vacs" as="v"><div class="box">${head('{{v.name}}', '{{v.word}}')}
         <div class="fanrow"><button class="{{v.cls}}" @click="v.flip" aria-label="{{v.label}}"><svg class="icon solid" width="34" height="34" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="{{v.icon}}"/></svg></button>${round('v.dock', 'Send to the dock', ICON.dock)}</div></div></x-for>
       <x-for each="o.media" as="m"><div class="box">${head('{{m.name}}', '{{m.word}}')}

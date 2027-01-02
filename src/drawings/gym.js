@@ -5,6 +5,7 @@ export default {
     [[fan 130]]
     <rect x="18" y="62" width="104" height="66" rx="6" class="light"/>
     <rect x="23" y="67" width="94" height="56" rx="3" class="glass"/>
+    [[coverwindow 178 56 66 40 bare]]
     [[glow 146 88 36]]
     <rect x="143" y="96" width="6" height="14" rx="2" class="dark"/>
     <circle cx="146" cy="88" r="10" class="lamp"/>
