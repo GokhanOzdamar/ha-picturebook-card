@@ -6,7 +6,8 @@ export default {
     <rect x="12" y="66" width="58" height="40" rx="4" class="dark bare"/>
     [[coverwindow 18 58 42 66]]
     <rect x="74" y="66" width="40" height="22" rx="3" class="light"/>
-    <path d="M74 88h40l8 14H66z" class="light"/>
+    <path d="M74 88h40l8 14H66z" class="lamp"/>
+    [[tv 150 52 54 28]]
     [[glow 94 128 42]]
     <rect x="12" y="162" width="134" height="60" rx="4" class="dark"/>
     <rect x="8" y="154" width="142" height="9" rx="3" class="light"/>
@@ -22,5 +23,6 @@ export default {
     <rect x="154" y="128" width="46" height="3" class="tint"/>
     <rect x="161" y="100" width="4" height="20" rx="2" class="tint"/>
     <rect x="161" y="140" width="4" height="30" rx="2" class="tint"/>
+    [[speaker 120 124]]
   `,
 };

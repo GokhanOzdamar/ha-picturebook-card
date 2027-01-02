@@ -9,6 +9,7 @@ export default {
     <rect x="149" y="174" width="7" height="48" class="dark"/>
     [[screen 70 130 58 30]]
     <rect x="96" y="160" width="6" height="6" class="dark"/>
+    [[speaker 30 136]]
     [[glow 146 140 40]]
     <rect x="144.5" y="148" width="3" height="18" class="dark"/>
     <path d="M138 128h16l7 20h-30z" class="lamp"/>

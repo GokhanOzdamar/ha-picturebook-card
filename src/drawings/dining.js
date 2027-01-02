@@ -5,7 +5,8 @@ export default {
     [[window 18 56 86 88]]
     [[glow M140 102L90 222H238L188 102z]]
     <path d="M164 -120V86" class="line"/>
-    <path d="M153 86h22l13 16h-48z" class="main"/>
+    <path d="M153 86h22l13 16h-48z" class="lamp"/>
+    [[speaker 238 100 1]]
     <circle cx="164" cy="104" r="6" class="lamp"/>
     <rect x="92" y="170" width="144" height="9" rx="4" class="dark"/>
     <rect x="213" y="179" width="7" height="43" class="dark"/>

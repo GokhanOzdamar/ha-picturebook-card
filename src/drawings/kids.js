@@ -1,9 +1,10 @@
 export default {
-  width: 268,
+  width: 292,
   color: 'pink',
   art: `
     [[fan 128]]
     [[window 166 60 88 76]]
+    [[tv 48 51 74 35]]
     <rect x="27" y="97" width="36" height="17" rx="7" class="light"/>
     <rect x="56" y="101" width="90" height="20" rx="8" class="pop"/>
     <rect x="56" y="101" width="90" height="7" rx="3.5" class="light"/>
@@ -41,6 +42,7 @@ export default {
     <rect x="232" y="164" width="14" height="14" rx="2" class="light"/>
     <rect x="224" y="150" width="14" height="14" rx="2" class="pop"/>
     <path d="M224 150l7-10 7 10z" class="main"/>
+    [[speaker 263 148 1]]
     [[glow 192 160 40]]
     <rect x="184" y="174" width="16" height="4" rx="2" class="dark"/>
     <path d="M198 145a16 16 0 1 0 4 25 14 14 0 0 1-4-25z" class="lamp"/>

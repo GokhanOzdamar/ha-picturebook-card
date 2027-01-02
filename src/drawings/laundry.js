@@ -3,15 +3,18 @@ export default {
   color: 'aqua',
   art: `
     [[fan 116]]
-    [[glow 110 104 48]]
-    [[coverwindow 78 54 48 42]]
-    <rect x="18" y="96" width="182" height="7" rx="3" class="dark"/>
-    <rect x="32" y="72" width="15" height="24" rx="4" class="main"/>
-    <rect x="36" y="66" width="7" height="7" rx="2" class="dark"/>
-    <rect x="54" y="78" width="18" height="18" rx="3" class="pop"/>
-    <rect x="132" y="86" width="46" height="9" rx="3" class="pop"/>
-    <rect x="132" y="76" width="46" height="9" rx="3" class="main"/>
-    <rect x="136" y="66" width="38" height="9" rx="3" class="light"/>
+    [[glow 196 76 36]]
+    <path d="M196 -120V54" class="line"/>
+    <path d="M186 54h20l8 14h-36z" class="lamp"/>
+    [[coverwindow 34 52 146 74]]
+    [[front]]
+    <rect x="18" y="124" width="182" height="7" rx="3" class="dark"/>
+    <rect x="32" y="100" width="15" height="24" rx="4" class="main"/>
+    <rect x="36" y="94" width="7" height="7" rx="2" class="dark"/>
+    <rect x="54" y="106" width="18" height="18" rx="3" class="pop"/>
+    <rect x="132" y="114" width="46" height="9" rx="3" class="pop"/>
+    <rect x="132" y="104" width="46" height="9" rx="3" class="main"/>
+    <rect x="136" y="94" width="38" height="9" rx="3" class="light"/>
     <rect x="18" y="132" width="86" height="90" rx="8" class="light"/>
     <rect x="26" y="139" width="26" height="7" rx="2" class="tint"/>
     <circle cx="94" cy="142" r="4" class="pop"/>
@@ -24,5 +27,6 @@ export default {
     <circle cx="190" cy="142" r="4" class="dark"/>
     <circle cx="157" cy="184" r="30" class="dark"/>
     <circle cx="157" cy="184" r="23" class="tint"/>
+    [[speaker 206 130 1]]
   `,
 };

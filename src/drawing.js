@@ -12,9 +12,11 @@ const folds = (x, y, w, h, n, cls) => Array.from({ length: n }, (_, i) => box((x
 const drape = (x, y, h, way) => `M${x} ${y}h${16 * way}q${-2 * way} ${h / 2} ${-10 * way} ${h}h${-6 * way}z`;
 const cloth = ([x, y, w, h], breeze) => {
   const X = x + 4, Y = y + 4, W = w - 8, K = h - 8, R = X + W;
+  /* Closed curtains leave a narrow gap, so the view says whether it is day. */
+  const half = (left) => box(left, Y, W / 2 - 3, K, 0, 'cloth') + folds(left, Y, W / 2 - 3, K, 2, 'fold');
   return `${breeze ? '' : `<g class="at-open"><path d="${drape(X, Y, K, 1)}${drape(R, Y, K, -1)}" class="cloth"/></g>`}
     <g class="at-sheer">${box(X, Y, W, K, 0, 'net')}${folds(X, Y, W, K, 5, 'cloth')}</g>
-    <g class="at-closed">${box(X, Y, W, K, 0, 'cloth')}${folds(X, Y, W, K, 4, 'fold')}</g>`;
+    <g class="at-closed">${half(X)}${half(X + W / 2 + 3)}</g>`;
 };
 /* A window with a cover shows the day or the night outside. */
 const outside = (X, Y, W, K) => {
@@ -42,29 +44,16 @@ const DAY = ['#A9D0F0', '#FFF6D6', '#6E9BC8', '#4C7AA8'], EVENING = ['#F5BE8B', 
 
 const place = (W, [x, y, w, h]) => `left:${x / W * 100}%;top:${y / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%;`;
 const layer = (W, at, cls, inner, style = '') => `<span class="layer ${cls}" style="${place(W, at)}${style}"><svg viewBox="${at.join(' ')}">${inner}</svg></span>`;
-/* The light of an open window: a soft halo and a beam on the wall behind the furniture, and a pool on the floor. */
-const light = (W, [x, y, w, h]) => {
-  const top = y + h * 0.5, wide = w + 72, edge = 36 / wide * 100;
-  return {
-    wall: `<span class="spill halo" style="${place(W, [x - w * 0.35, y - h * 0.4, w * 1.7, h * 1.8])}"></span><span class="spill beam" style="${place(W, [x - 36, top, wide, FLOOR - top])}clip-path:polygon(${edge}% 0,${100 - edge}% 0,100% 100%,0 100%)"></span>`,
-    floor: `<span class="spill pool" style="${place(W, [x - 40, FLOOR - 6, w + 80, 30])}"></span>`,
-  };
-};
-
 /* On the wall and the computer the fan of a room hangs between the name and the temperature, so it never covers them. */
-export const FAN = `<span class="hang" aria-hidden="true"><span class="hung"><svg viewBox="0 0 84 18"><g class="fan"><path d="M42 -300V6" class="line"/>${box(33, 4, 18, 9, 4, 'dark')}<ellipse cx="42" cy="9" rx="42" ry="6" class="dark blur"/></g></svg><span class="layer blades"><svg viewBox="0 0 84 18"><path d="M34 9l-30-4v6zM50 9l30-4v6z" class="dark"/></svg></span></span></span>`;
+export const FAN = `<span class="hang" aria-hidden="true"><span class="hung"><svg viewBox="0 0 84 18"><g class="fan"><path d="M42 -300V6" class="line"/>${box(33, 4, 18, 9, 4, 'dev-fan')}<ellipse cx="42" cy="9" rx="42" ry="6" class="dev-fan blur"/></g></svg><span class="layer blades"><svg viewBox="0 0 84 18"><path d="M34 9l-30-4v6zM50 9l30-4v6z" class="dev-fan"/></svg></span></span></span>`;
 
-/* `has` says what the room has: { fan, tv, curtains, blinds, lights, noWindow }. Other parts stay out of the picture. */
+/* `has` says what the room has: { fan, tv, speakers, curtains, blinds, lights, noWindow }. Other parts stay out of the picture. */
 export function artHtml(picture, has) {
-  const d = drawingOf(picture), W = d.width, layers = [], behind = []; let glows = 0;
+  const d = drawingOf(picture), W = d.width, layers = []; let glows = 0;
   const covered = !!(has.curtains || has.blinds);
   /* `extra` marks the parts of a window that a drawing shows only for a cover. */
   const pane = (n, extra) => {
     const at = n.slice(0, 4), X = at[0] + 4, Y = at[1] + 4, W2 = (at[2] - 8) / 2, K = at[3] - 8, M = X + W2, mark = extra ? ' extra' : '';
-    if (covered) {
-      const l = light(W, at);
-      behind.push(extra ? l.wall.replace(/spill /g, 'spill extra ') : l.wall); layers.push(extra ? l.floor.replace('spill ', 'spill extra ') : l.floor);
-    }
     if (has.blinds) {
       layers.push(`<span class="layer blind${mark}" style="${place(W, [X - 0.5, Y - 0.5, W2 * 2 + 1, K + 1])}"><i></i><b></b></span>`);
       if (has.curtains) layers.push(layer(W, [X, Y, W2 * 2, K], 'drapes' + mark, cloth(at, has.fan)));
@@ -82,11 +71,13 @@ export function artHtml(picture, has) {
     fan: ([x]) => {
       if (!has.fan || has.noFan) return '';
       if (has.aside) x -= 22; /* room for the AC sign */
-      layers.push(layer(W, [x - BLADES, 24, BLADES * 2, 18], 'blades', `<path d="M${x - 8} 33l-30-4v6zM${x + 8} 33l30-4v6z" class="dark"/>`));
-      return `<g class="fan"><path d="M${x} -900V30" class="line"/>${box(x - 9, 28, 18, 9, 4, 'dark')}<ellipse cx="${x}" cy="33" rx="${BLADES}" ry="6" class="dark blur"/></g>`;
+      layers.push(layer(W, [x - BLADES, 24, BLADES * 2, 18], 'blades', `<path d="M${x - 8} 33l-30-4v6zM${x + 8} 33l30-4v6z" class="dev-fan"/>`));
+      return `<g class="fan"><path d="M${x} -900V30" class="line"/>${box(x - 9, 28, 18, 9, 4, 'dev-fan')}<ellipse cx="${x}" cy="33" rx="${BLADES}" ry="6" class="dev-fan blur"/></g>`;
     },
     /* The YAML can take away the plain window. A window with a cover stays, because it reports. */
     window: (n) => (has.noWindow && !covered ? '' : pane(n)),
+    /* A window sill. It is also the shelf of a speaker, and without either it is not drawn. */
+    sill: ([x, y, w]) => (covered || has.speakers ? box(x, y, w, 6, 2, 'dark sill') : ''),
     /* For a drawing that has no window of its own. */
     coverwindow: (n) => (covered ? pane(n, true) : ''),
     screen: (n) => {
@@ -95,9 +86,13 @@ export function artHtml(picture, has) {
         layers.push(layer(W, n, 'evening', view(n, EVENING, true)));
         const rx = w * 0.78, ry = h * 0.95, cx = x + w / 2, cy = y + h / 2; layers.push(layer(W, [cx - rx, cy - ry, rx * 2, ry * 2], 'flicker', `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/>`));
       }
-      return (has.tv ? `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.78}" ry="${h * 0.95}" class="shine"/>` : '') + box(x, y, w, h, r, 'dark') + (has.tv ? `<g class="show">${view(n, DAY)}</g>` : '');
+      if (!has.tv) return box(x, y, w, h, r, 'dark');
+      /* The dot shows that a dark screen is a TV in standby. */
+      return `<ellipse cx="${x + w / 2}" cy="${y + h / 2}" rx="${w * 0.78}" ry="${h * 0.95}" class="shine"/>${box(x, y, w, h, r, 'dev-tv')}<circle cx="${x + w / 2}" cy="${y + h - 5}" r="2" class="standby"/><g class="show">${view(n, DAY)}</g>`;
     },
     tv: (n) => (has.tv ? parts.screen(n) : ''),
+    /* A third number of 1 puts a shelf under the speaker. A drawing that repeats shows it once. */
+    speaker: ([x, y, shelf]) => (!has.speakers ? '' : `<g class="extra">${shelf ? box(x - 5, y + 30, 30, 5, 2, 'dark') : ''}${box(x, y, 20, 30, 5, 'dev-speaker')}<circle cx="${x + 10}" cy="${y + 8}" r="3" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="6" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="2.5" class="dome"/></g>`),
     glow: (n, raw) => {
       if (!has.lights) return '';
       const i = glows++, path = raw[0] === 'M', small = !path && n[2] < 20, shape = path ? `<path d="${raw}"/>` : `<circle cx="${n[0]}" cy="${n[1]}" r="${n[2]}"/>`;
@@ -107,8 +102,9 @@ export function artHtml(picture, has) {
   };
   /* Leaves move in the air of the fan. Their path starts at the stem, so they turn around that point. */
   const leaves = (path, x, y) => { if (!has.fan) return path; layers.push(layer(W, [x - 40, y - 66, 80, 66], 'leaves', path, `--d:${-(x % 7) / 2}s`)); return ''; };
-  const art = d.art.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim()));
+  /* What follows [[front]] stands before a window, so it is above the layers that move over the window. */
+  const [art, front] = d.art.split('[[front]]').map((part) => part.replace(/<path d="M(\d+) (\d+)[^"]*" class="plant"\/>/g, (path, x, y) => leaves(path, +x, +y)).replace(/\[\[(\w+) ([^\]]*)\]\]/g, (m, name, raw) => parts[name](raw.trim().split(/\s+/).map(Number), raw.trim())));
   const side = (html, tag, move) => (d.repeat ? [-1, 1].map((n) => `<${tag} ${move(n)}>${html}</${tag}>`).join('') : '');
   const moving = layers.join('');
-  return `<div class="art${covered ? ' covered' : ''}" style="--r:${W / H};--w:${W}" aria-hidden="true">${behind.join('')}<svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}</div>`;
+  return `<div class="art${covered ? ' covered' : ''}${has.lights ? ' lamps' : ''}" style="--r:${W / H};--w:${W}" aria-hidden="true"><svg class="still" viewBox="0 0 ${W} ${H}">${box(-3000, FLOOR, 6000 + W, 900, 0, 'floor')}${side(art, 'g', (n) => `transform="translate(${n * W} 0)"`)}${art}</svg>${side(moving, 'span', (n) => `class="copy" style="left:${n * 100}%"`)}${moving}${front ? `<svg class="still front" viewBox="0 0 ${W} ${H}">${front}</svg>` : ''}</div>`;
 }
