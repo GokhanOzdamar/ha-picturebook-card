@@ -6,6 +6,7 @@ import { mount } from './template';
 import { makePanel, panelPlan } from './panel';
 import { makeAgenda } from './agenda';
 import { skyIcon, conditionWord } from './sky';
+import { sunStep } from './time';
 import { STYLE, FONT, VERSION } from './assets';
 
 const AWAY = ['unavailable', 'unknown'];
@@ -313,8 +314,9 @@ class PictureBookCard extends HTMLElement {
   }
   view() {
     const now = new Date(), h = this._hass, moon = this.val('sun.sun') === 'below_horizon', sun = !!h.states['sun.sun'];
-    /* The wall follows the sun. The phone and the computer follow the light or dark theme of the device. */
-    const night = this.kind === 'wall' && sun && this.config.theme !== 'device' ? moon : this.theme.matches, lang = h.language || 'en', clock = (h.locale || {}).time_format;
+    /* The wall follows the sun, in the same steps as the room colors. The phone and the computer follow the light or dark theme of the device. */
+    const follows = this.kind === 'wall' && sun && this.config.theme !== 'device', step = sunStep(h.states['sun.sun'], this.theme.matches);
+    const night = follows ? step === 'night' : this.theme.matches, lang = h.language || 'en', clock = (h.locale || {}).time_format;
     const text = (o) => { try { return new Intl.DateTimeFormat(lang, o).formatToParts(now); } catch (e) { return new Intl.DateTimeFormat('en', o).formatToParts(now); } };
     const out = { night, sunUp: sun ? !moon : !night, moonUp: sun ? moon : night, leave: () => this.go(''), told: this.told, openWeather: () => this.launch(this.config.weatherTap, '@weather'), openDate: () => this.launch(this.config.dateTap, '@calendar'), openAgenda: () => this.launch(this.config.dateTap || 'full', '@calendar') };
     this.panel.el.className = `panel ${night ? 'night' : 'day'}`; this.panel.tick(sun ? moon : night);
@@ -347,7 +349,7 @@ class PictureBookCard extends HTMLElement {
     if (at >= 0) out.o = this.page(this.rooms[at], out['r' + at], at);
     out.full = at >= 0;
     const rich = this.config.weatherTap || this.config.dateTap || this.config.agenda.length;
-    out.cls = `home ${this.look} ${night ? 'night' : 'day'}${out.full ? ' away' : ''}${rich ? ' rich' : ''}${out.agenda ? ' has-agenda' : ''}`;
+    out.cls = `home ${this.look} ${night ? 'night' : 'day'} sun-${step}${follows ? ` sky-${step}` : ''}${out.full ? ' away' : ''}${rich ? ' rich' : ''}${out.agenda ? ' has-agenda' : ''}`;
     return out;
   }
 }
