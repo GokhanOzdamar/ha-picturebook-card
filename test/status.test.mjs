@@ -53,6 +53,16 @@ test('the light of a window follows the blind, the curtain and the real sun', { 
   /* An offline blind may be down, also when the curtain beside it is open. */
   await set(page, [['cover.bedroom_shade', 'unavailable']]); assert.equal((await pane(page, 'Bedroom'))[0], '0.00'); await page.close();
 });
+test('half way is sent only to a blind that can be set to a position and has a signal', { skip }, async () => {
+  const { page } = await open('wall', { width: 1280, height: 800 }), half = () => page.getByRole('button', { name: 'Half' }).locator('visible=true');
+  await page.evaluate(() => card.go('dining')); await page.waitForTimeout(100);
+  await half().click(); await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(() => home.calls.map((c) => [c.service, c.data.position, ...[].concat(c.target.entity_id)])), [['set_cover_position', 50, 'cover.dining_blind']]);
+  /* A blind that stops a step beside the middle has arrived. */
+  await set(page, [['cover.dining_blind', 'open', { current_position: 49 }]]); assert.equal(await page.evaluate(() => card.shadowRoot.querySelector('.page .box .word').textContent), '49% open');
+  await set(page, [['cover.dining_blind', 'unavailable']]); await half().click(); assert.equal(await page.evaluate(() => home.calls.length), 1);
+  await set(page, [['cover.dining_blind', 'open', { supported_features: 3 }]]); assert.equal(await half().count(), 0); await page.close();
+});
 test('the room page moves a blind and its curtain separately, and leaves an offline one alone', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 });
   await set(page, [['cover.bedroom_shade', 'open', { current_position: 50 }]]);

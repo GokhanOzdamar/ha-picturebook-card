@@ -43,9 +43,9 @@ const PANES = [
   glassIcon(`<rect x="8" y="10" width="64" height="76" class="q1" opacity=".55"/>${bars('q1')}`),
   glassIcon(`<rect x="8" y="10" width="64" height="76" class="q1"/>${bars('q2')}`),
 ];
-/* A roller blind, rolled up and all the way down. */
+/* A roller blind: rolled up, half way and all the way down. */
 const roller = (to) => glassIcon(`<rect x="8" y="10" width="64" height="${to}" class="q1"/><rect x="6" y="${to + 7}" width="68" height="5" rx="2" class="q2"/><rect x="6" y="8" width="68" height="9" rx="4" class="q2"/>`);
-const ROLLERS = [roller(12), roller(72)];
+const ROLLERS = [roller(12), roller(40), roller(72)];
 
 const page = (rooms) => `<section class="{{o.cls}}" style="{{o.pace}}">
   <div class="hero"><div class="bar"><button class="back" @click="leave" aria-label="Back to home">${icon(ICON.back, 28, 2.2)}</button><h2>{{o.name}}</h2><span class="temp">{{o.temp}}</span></div>
@@ -66,7 +66,7 @@ const page = (rooms) => `<section class="{{o.cls}}" style="{{o.pace}}">
       <x-if on="o.curtains"><div class="box">${head('Curtains', '{{o.curtains.word}}')}
         <div class="choices tall"><button class="{{o.curtains.c0}}" @click="o.curtains.open">${PANES[0]}Open</button><x-if on="o.curtains.hasSheer"><button class="{{o.curtains.c1}}" @click="o.curtains.half">${PANES[1]}Sheer</button></x-if><button class="{{o.curtains.c2}}" @click="o.curtains.close">${PANES[2]}Closed</button></div></div></x-if>
       <x-if on="o.blinds"><div class="box">${head('{{o.blinds.name}}', '{{o.blinds.word}}')}
-        <div class="choices tall"><button class="{{o.blinds.c0}}" @click="o.blinds.open">${ROLLERS[0]}Open</button><button class="{{o.blinds.c2}}" @click="o.blinds.close">${ROLLERS[1]}Closed</button></div></div></x-if>
+        <div class="choices tall"><button class="{{o.blinds.c0}}" @click="o.blinds.open">${ROLLERS[0]}Open</button><x-if on="o.blinds.hasHalf"><button class="{{o.blinds.c1}}" @click="o.blinds.half">${ROLLERS[1]}Half</button></x-if><button class="{{o.blinds.c2}}" @click="o.blinds.close">${ROLLERS[2]}Closed</button></div></div></x-if>
       <x-for each="o.vacs" as="v"><div class="box">${head('{{v.name}}', '{{v.word}}')}
         <div class="fanrow"><button class="{{v.cls}}" @click="v.flip" aria-label="{{v.label}}"><svg class="icon solid" width="34" height="34" viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d="{{v.icon}}"/></svg></button>${round('v.dock', 'Send to the dock', ICON.dock)}</div></div></x-for>
       <x-for each="o.media" as="m"><div class="box">${head('{{m.name}}', '{{m.word}}')}

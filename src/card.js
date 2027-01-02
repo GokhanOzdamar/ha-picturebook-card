@@ -188,7 +188,7 @@ class PictureBookCard extends HTMLElement {
   see(key, real) { const w = this.want[key]; if (w) { if (Date.now() < w.until && real !== w.v) return w.v; clearTimeout(w.t); delete this.want[key]; } return real; }
   isOn(id) { return this.see(id, this.val(id) === 'on'); }
   tvOn(id) { return this.see(id, !['off', 'standby', ...AWAY].includes(this.val(id))); }
-  position(id) { const p = this.att(id, 'current_position'); return this.see(id, p !== undefined && p !== null ? p : this.val(id) === 'closed' ? 0 : 100); }
+  position(id) { const p = this.att(id, 'current_position'), real = p !== undefined && p !== null ? p : this.val(id) === 'closed' ? 0 : 100, w = this.want[id]; return this.see(id, w && Math.abs(real - w.v) <= 2 ? w.v : real); }
   async call(domain, service, id, data = {}) {
     /* The last check before a command: an entity can go away while a command waits. */
     const ids = this.live([].concat(id)); if (!ids.length) return;
@@ -213,6 +213,9 @@ class PictureBookCard extends HTMLElement {
   }
   speed(f) { return this.see(f.id + '#', this.val(f.id) === 'on' ? Math.ceil((this.att(f.id, 'percentage') || 0) / 100 * f.speeds - 0.01) : 0); }
   move(ids, open) { ids.filter((id) => !this.away(id) && this.position(id) !== (open ? 100 : 0)).forEach((id) => { this.hope(id, open ? 100 : 0, 45000); this.call('cover', open ? 'open_cover' : 'close_cover', id); }); }
+  /* Only a cover that can be set to a position goes half way. */
+  canSet(id) { return !!((this.att(id, 'supported_features') || 0) & 4); }
+  halve(ids) { ids.filter((id) => !this.away(id) && this.canSet(id) && this.position(id) !== 50).forEach((id) => { this.hope(id, 50, 45000); this.call('cover', 'set_cover_position', id, { position: 50 }); }); }
   setMode(id, mode) { if (this.away(id)) return; this.hope(id, mode, 20000); this.call('climate', 'set_hvac_mode', id, { hvac_mode: mode }); }
   warm(id, by) {
     if (this.away(id)) return;
@@ -276,7 +279,7 @@ class PictureBookCard extends HTMLElement {
     const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r), all = c ? [...c.main, ...c.sheer] : [];
     const part = c && this.live(c.main).some((id) => { const p = this.position(id); return p > 5 && p < 95; }), none = c && c.main.every((id) => this.away(id));
     const boxes = r.acs.length + r.fans.length + (c ? 1 : 0) + (r.blinds.length ? 1 : 0) + r.vacuums.length + r.tvs.length + r.speakers.length;
-    const down = this.live(r.blinds), shut = down.length > 0 && down.every((id) => this.position(id) <= 0), up = down.length > 0 && down.every((id) => this.position(id) >= 100);
+    const down = this.live(r.blinds), every = (test) => down.length > 0 && down.every((id) => test(this.position(id))), shut = every((p) => p <= 0), up = every((p) => p >= 100), half = every((p) => p >= 48 && p <= 52);
     const volume = (m) => this.see(m.id + '#', Math.round((this.att(m.id, 'volume_level') || 0) * 100));
     return {
       ...v, cls: `page ${v.cls}${boxes > 4 || r.lights.length > 7 ? ' many' : ''}`, cols: boxes > 4 ? Math.ceil(boxes / 2) : Math.max(boxes, 2), ['is' + i]: true, hasLights: r.lights.length > 0, noLights: !r.lights.length, more: boxes > 0,
@@ -298,7 +301,7 @@ class PictureBookCard extends HTMLElement {
       }),
       curtains: c && { word: none ? 'No signal' : this.gliding(r) ? 'Moving' : part ? this.opening(r) : { open: 'Open', sheer: 'Sheer', closed: 'Closed' }[at], hasSheer: c.sheer.length > 0, c0: t(!none && at === 'open'), c1: t(!none && at === 'sheer'), c2: t(!none && at === 'closed'),
         open: () => this.move([...c.main, ...c.sheer], true), half: () => { this.move(c.main, true); this.move(c.sheer, false); }, close: () => this.move(c.main, false) },
-      blinds: r.blinds.length > 0 && { name: r.blinds.length > 1 ? 'Blinds' : 'Blind', word: !down.length ? 'No signal' : this.moving(r.blinds) ? 'Moving' : this.opening(r, r.blinds), c0: t(up), c2: t(shut), open: () => this.move(r.blinds, true), close: () => this.move(r.blinds, false) },
+      blinds: r.blinds.length > 0 && { name: r.blinds.length > 1 ? 'Blinds' : 'Blind', word: !down.length ? 'No signal' : this.moving(r.blinds) ? 'Moving' : this.opening(r, r.blinds), c0: t(up), c1: t(half), c2: t(shut), hasHalf: r.blinds.some((id) => this.canSet(id)), open: () => this.move(r.blinds, true), half: () => this.halve(r.blinds), close: () => this.move(r.blinds, false) },
       media: [...r.tvs, ...r.speakers].map((m) => {
         const on = m.tv ? this.tvOn(m.id) : this.see(m.id, this.val(m.id)) === 'playing', v2 = volume(m);
         return { name: m.name, on, word: word(m.id, m.tv ? (on ? 'On' : 'Off') : on ? 'Playing' : this.val(m.id) === 'off' ? 'Off' : 'Paused'), label: `${m.name}: ${m.tv ? (on ? 'turn off' : 'turn on') : on ? 'pause' : 'play'}`, icon: m.tv ? ICON.power : on ? ICON.pause : ICON.play, iconCls: 'icon' + (m.tv ? '' : ' solid'), cls: t(on, 'lit') + ' round big',
