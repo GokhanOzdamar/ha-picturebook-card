@@ -14,12 +14,16 @@ i{font-style:normal}
 .day{--sky:#D9E4E1;--ground:#E2D3B8;--hill:#E8DCC5;--paper:#FCF9F3;--text:#2A221B;--quiet:#5A4E41;--tile:#EDE4D6;--card:#F3ECE0;--inner:#E1D3BD;--sel:#6A5946;--selText:#FFF;--faint:rgba(42,34,27,.09);--q1:#FFFDF8;--q2:#A8967A;--qs:#A9CBD4}
 .night{--sky:#1B2233;--ground:#2B2E3C;--hill:#242838;--paper:#0F1117;--text:#F3EEE6;--quiet:#B4B7C2;--tile:#262A36;--card:#1A1D26;--inner:#343A4B;--sel:#D3D7E3;--selText:#12141B;--faint:rgba(243,238,230,.13);--q1:#D9DCE6;--q2:#868DA3;--qs:#31406A}
 /* Room colors follow the sun (.sun-*), not the theme. No light on at night: dark, but you can still read it. */
-.room:not(.on){--wall:#2C3140;--dark:#4A5165;--light:#575E74;--main:#5F667C;--pop:#50576C;--floor:#373D4D;--ink:#D0D3DD;--glass:#394770;--cloth:#6A7188;--fold:#4A5165;--leaf:#4A5165;--chip:rgba(255,255,255,.14);--chip-ink:#DADCE5;--hot:#FFA277;--cold:#A6DAF5;--knob:var(--room);--knob-ink:#22150C}
+.room:not(.on){--wall:#2C3140;--dark:#4A5165;--light:#575E74;--main:#5F667C;--pop:#50576C;--floor:#373D4D;--ink:#D0D3DD;--glass:#394770;--leaf:#4A5165;--chip:rgba(255,255,255,.14);--chip-ink:#DADCE5;--hot:#FFA277;--cold:#A6DAF5;--knob:var(--room);--knob-ink:#22150C}
 /* No light on, sun up: pale. The wall and floor colors come from colors.js. */
-.home:not(.sun-night) .room:not(.on){--ink:#3E342B;--glass:#C9DEE2;--cloth:#FFFDF7;--chip:rgba(255,253,247,.62);--chip-ink:#4A3E33;--hot:#8E2F10;--cold:#0F567B;--knob:var(--deep);--knob-ink:#FFFDF7}
+.home:not(.sun-night) .room:not(.on){--ink:#3E342B;--glass:#C9DEE2;--chip:rgba(255,253,247,.62);--chip-ink:#4A3E33;--hot:#8E2F10;--cold:#0F567B;--knob:var(--deep);--knob-ink:#FFFDF7}
 .home.sun-evening .room:not(.on){--ink:#1C1212;--chip-ink:#1C1212;--hot:#561704;--cold:#06304A}
-.room.on{--ink:#22150C;--glass:#C9DEE2;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
+.room.on{--ink:#22150C;--glass:#C9DEE2}
 .sun-night .room.on{--glass:#27314C}
+/* Each kind of device has one color: soft when it is off, strong when it is on, and an outline in every room.
+   Curtains and blinds are always soft. */
+.home{--edge:#3F3947;--lamp-off:#FFF6DC;--lamp-on:#FFC21A;--fan-off:#91BEBC;--fan-on:#0B6E69;--fan-ink:#FFF;--tv-off:#C2BCE1;--tv-on:#4B3AA8;--speaker-off:#E8B3CE;--speaker-on:#C2367F;--curtain:#F2CBC0;--curtain-fold:#E2A999}
+.home.sun-night{--edge:#AEB3C6;--lamp-off:#4A4B55;--lamp-on:#FFD023;--fan-off:#3F5F66;--fan-on:#5FD6CB;--fan-ink:#102524;--tv-off:#494773;--tv-on:#B3A6FF;--speaker-off:#5C4260;--speaker-on:#FF8CC6;--curtain:#6E525C;--curtain-fold:#553F4A}
 
 /* ---- one drawing ---- */
 .art{position:absolute;left:50%;bottom:0;width:min(100cqw,calc(100cqh*var(--r)));aspect-ratio:var(--r);transform:translateX(-50%)}
@@ -33,10 +37,18 @@ i{font-style:normal}
 .dark{fill:var(--dark)}.light{fill:var(--light)}.still .main{fill:var(--main)}.pop{fill:var(--pop)}.floor{fill:var(--floor)}.glass{fill:var(--glass)}.plant{fill:var(--leaf)}.lamp{fill:var(--light)}
 .tint{fill:var(--wall);opacity:.55}
 .line{stroke:var(--dark);stroke-width:2.5;fill:none}
-.cloth{fill:var(--cloth)}.net{fill:var(--cloth);opacity:.6}.fold{fill:var(--fold)}
-.on .lamp{fill:#FFF6D6}
-.glow{fill:#FFF3C4;opacity:0}
-.on .glow{opacity:calc(.42*var(--bright,1))}
+.cloth{fill:var(--curtain)}.net{fill:var(--curtain);opacity:.6}.fold{fill:var(--curtain-fold)}
+/* Lamps have their device color only in a room with lights. */
+.lamps .lamp{fill:var(--lamp-off)}.on .lamps .lamp{fill:var(--lamp-on)}
+.dev-tv{fill:var(--tv-off)}.tv-on .dev-tv{fill:var(--tv-on)}
+.dev-speaker{fill:var(--speaker-off)}.playing .dev-speaker{fill:var(--speaker-on)}
+.dev-fan{fill:var(--fan-off)}.fan-on .dev-fan{fill:var(--fan-on)}
+.lamps .lamp,.dev-tv,.dev-speaker,.dev-fan:not(.blur){stroke:var(--edge);stroke-width:1.6;stroke-linejoin:round}
+.fan .line{stroke:var(--edge);stroke-width:1.5}
+.cone,.standby{fill:#FFF}.dome{fill:#4A4652}
+.tv-on .standby{opacity:0}
+.glow{fill:#FFF0A0;opacity:0}
+.on .glow{opacity:calc(.55*var(--bright,1))}
 .at-open,.at-sheer,.at-closed{opacity:0}
 .c-open .at-open,.c-sheer .at-sheer,.c-closed .at-closed{opacity:1}
 .show,.shine{opacity:0}
@@ -53,8 +65,6 @@ i{font-style:normal}
 .tv-on .shine{opacity:.22}
 .blur{opacity:0}
 .fan-on .blur{opacity:.22}
-/* A fan that runs in a dark room keeps the room's color, so you can see it. */
-.fan-on:not(.on) .fan,.fan-on:not(.on) .blades{--dark:var(--knob)}
 .layer{position:absolute;display:block;pointer-events:none}
 .layer svg{display:block;width:100%;height:100%;overflow:visible}
 .copy{position:absolute;top:0;width:100%;height:100%}
@@ -62,10 +72,9 @@ i{font-style:normal}
 .evening{opacity:0}
 
 /* ---- windows with a cover ---- */
-/* The view and the light follow the real sun, not the theme. --glow is how much light comes in, from 0 to 1.
-   --blind is how far the roller blind is up. */
-.by-day{--out-sky:#BFE4F5;--out-sun:#FFD661;--out-far:#A4CB8F;--out-near:#7FAF76;--ray:255,221,140}
-.by-night{--out-sky:#5574BC;--out-sun:#FBF0C9;--out-far:#37508C;--out-near:#293C70;--ray:150,184,255}
+/* The view follows the real sun, not the theme. --blind is how far the roller blind is up. */
+.by-day{--out-sky:#BFE4F5;--out-sun:#FFD661;--out-far:#A4CB8F;--out-near:#7FAF76}
+.by-night{--out-sky:#5574BC;--out-sun:#FBF0C9;--out-far:#37508C;--out-near:#293C70}
 .out-sky{fill:var(--out-sky)}.out-sun{fill:var(--out-sun)}.out-far{fill:var(--out-far)}.out-near{fill:var(--out-near)}
 .out-stars{fill:none;stroke:var(--out-sun);stroke-width:2.6;stroke-linecap:round}
 .out-night,.by-night .out-day,.unsure .outside{display:none}
@@ -73,18 +82,14 @@ i{font-style:normal}
 .mullion{fill:none;stroke:var(--light);stroke-width:4}
 /* A window without a cover: a flat, quiet sky that knows only day and night. */
 .plain-sky{fill:#93A6B5}.by-night .plain-sky{fill:#3A4361}
-.spill{position:absolute;pointer-events:none;opacity:var(--glow,0)}
-.on .spill{opacity:calc(var(--glow,0)*.75)}
-.halo{background:radial-gradient(closest-side,rgba(var(--ray),.62),rgba(var(--ray),.26) 62%,rgba(var(--ray),0));transform:scaleY(calc(.4 + var(--glow,0)*.6));transform-origin:50% 100%}
-.beam{background:linear-gradient(rgba(var(--ray),.34),rgba(var(--ray),.1));transform:scaleX(calc(.6 + var(--glow,0)*.4))}
-.pool{background:radial-gradient(closest-side,rgba(var(--ray),.6),rgba(var(--ray),.22) 60%,rgba(var(--ray),0));transform:scaleX(calc(.5 + var(--glow,0)*.5))}
-.blind{overflow:hidden;border-radius:2px}
-.blind i{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 22%,rgba(0,0,0,.08) 22% 25%),var(--main);transform:translateY(calc(var(--blind,1)*-90%))}
+.blind{overflow:hidden;border-radius:2px;box-shadow:0 0 0 1.5px var(--edge)}
+/* A blind that is all the way down leaves a strip of the view. */
+.blind i{position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 22%,rgba(0,0,0,.08) 22% 25%),var(--curtain);transform:translateY(calc(-12% + var(--blind,1)*-78%))}
 /* The hem bar and the knob of the cord. */
-.blind i::before{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;min-height:2px;background:var(--dark)}
+.blind i::before{content:"";position:absolute;left:0;right:0;bottom:0;height:7%;min-height:2px;background:var(--curtain-fold)}
 .blind i::after{content:"";position:absolute;left:50%;bottom:7%;width:7%;aspect-ratio:1;border-radius:50%;background:var(--light);transform:translate(-50%,40%)}
 /* The roll at the top. */
-.blind b{position:absolute;left:0;right:0;top:0;height:9%;min-height:3px;border-radius:0 0 3px 3px;background:var(--dark)}
+.blind b{position:absolute;left:0;right:0;top:0;height:9%;min-height:3px;border-radius:0 0 3px 3px;background:var(--curtain-fold)}
 .copy .extra,.still g[transform] .extra,.covered .bare{display:none}
 
 /* ---- movement: only while the thing is on ---- */
@@ -100,7 +105,6 @@ i{font-style:normal}
 .drapes g{transition:opacity .5s}
 .gliding .slide{will-change:transform}
 .blind i{transition:transform 6s ease-in-out,background-color .5s}
-.spill{transition:opacity 6s ease-in-out,transform 6s ease-in-out}
 .rolling .blind i{will-change:transform}
 .heating .waves i{animation:up var(--work) linear infinite}
 .cooling .waves i{animation:down var(--work) linear infinite}
@@ -209,6 +213,8 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .room:not(.on) .sw.up>span{background:var(--knob);color:var(--knob-ink)}
 .room.on .sw.up>span{background:#FFDF80;color:#22150C}
 .sun-night .room.on .sw.up>span{background:#FFF6D6;color:#22150C}
+/* The fan button has the color of the fan. */
+.home .room .sw.fan-sw.up>span{background:var(--fan-on);color:var(--fan-ink)}
 .toast{position:fixed;z-index:5;left:50%;bottom:96px;translate:-50% 0;padding:18px 26px;border-radius:26px;background:var(--text);color:var(--paper);font-size:17px;font-weight:600;white-space:nowrap}
 
 /* ---- room page ---- */

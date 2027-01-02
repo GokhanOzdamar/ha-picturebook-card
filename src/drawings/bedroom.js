@@ -4,6 +4,8 @@ export default {
   art: `
     [[fan 146]]
     [[window 78 56 128 66]]
+    [[tv 214 68 58 38]]
+    [[speaker 18 88 1]]
     <rect x="56" y="128" width="150" height="94" rx="12" class="dark"/>
     <rect x="68" y="150" width="56" height="26" rx="9" class="light"/>
     <rect x="138" y="150" width="56" height="26" rx="9" class="light"/>

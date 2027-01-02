@@ -172,13 +172,30 @@ test('a room with no light on is pale by day and dark by night, and a lit one ha
   await sun(11, false); assert.equal(await css('Kitchen', '--wall'), walls[2]);
   await page.evaluate(() => { home.put('light.kitchen_pendant', 'on'); home.put('fan.living_room_ceiling_fan', 'on'); push(); }); await page.waitForTimeout(100);
   const day = await css('Kitchen', '--wall'); assert.ok(!walls.includes(day)); assert.equal(await css('Kitchen', '--glass'), '#C9DEE2');
-  const fan = () => page.evaluate(() => getComputedStyle(card.shadowRoot.querySelector('.room:not(.on) .sw.up>span')).color);
-  assert.equal(await fan(), 'rgb(255, 253, 247)');
-  /* A running fan in a pale room has the deep color, not the bright one of a lit wall. */
-  assert.ok(await page.evaluate(() => { const blades = card.shadowRoot.querySelector('.room.fan-on:not(.on) .blades'), css = getComputedStyle(blades); return css.getPropertyValue('--dark').trim() === css.getPropertyValue('--deep').trim(); }));
-  await sun(-20, false); assert.notEqual(await css('Kitchen', '--wall'), day); assert.equal(await css('Kitchen', '--glass'), '#27314C'); assert.equal(await fan(), 'rgb(34, 21, 12)');
+  const fan = () => page.evaluate(() => getComputedStyle(card.shadowRoot.querySelector('.room:not(.on) .fan-sw.up>span')).backgroundColor);
+  assert.equal(await fan(), 'rgb(11, 110, 105)');
+  await sun(-20, false); await page.waitForTimeout(300); assert.notEqual(await css('Kitchen', '--wall'), day); assert.equal(await css('Kitchen', '--glass'), '#27314C'); assert.equal(await fan(), 'rgb(95, 214, 203)');
   await page.evaluate(() => card.go('bedroom')); await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => getComputedStyle(card.shadowRoot.querySelector('.page')).getPropertyValue('--wall').trim()), '#2C3140');
+  await page.close();
+});
+test('each device has its color, soft when off and strong when on, also in a drawing that had no place for it', { skip }, async () => {
+  const { page } = await open(8, 'wall', '&layout=wall&lights=off&sun=noon');
+  await page.evaluate(() => {
+    for (const [id, attributes] of [['media_player.kitchen_tv', { device_class: 'tv' }], ['media_player.kitchen_speaker', { device_class: 'speaker' }]]) { home.put(id, 'off', attributes); home.register(id, { area_id: 'kitchen' }, id); }
+    card.setConfig({ type: 'custom:picturebook-card', ...home.config, layout: 'wall' }); push();
+  });
+  await page.waitForTimeout(200);
+  const fills = () => page.evaluate(() => {
+    const room = [...card.shadowRoot.querySelectorAll('.room')].find((r) => r.querySelector('.name').textContent === 'Kitchen');
+    return ['.lamp', '.dev-tv', '.dev-speaker'].map((s) => room.querySelector('.still ' + s) && getComputedStyle(room.querySelector('.still ' + s)).fill);
+  });
+  assert.deepEqual(await fills(), ['rgb(255, 246, 220)', 'rgb(194, 188, 225)', 'rgb(232, 179, 206)']);
+  await page.evaluate(() => { home.put('light.kitchen_pendant', 'on'); home.put('media_player.kitchen_tv', 'on'); home.put('media_player.kitchen_speaker', 'playing'); push(); });
+  await page.waitForTimeout(700);
+  assert.deepEqual(await fills(), ['rgb(255, 194, 26)', 'rgb(75, 58, 168)', 'rgb(194, 54, 127)']);
+  /* A room without a TV, a speaker or a light gets none, and its lamp keeps the color of the room. */
+  assert.equal(await page.evaluate(() => { const room = [...card.shadowRoot.querySelectorAll('.room')].find((r) => r.querySelector('.name').textContent === 'Dining Room'); return room.querySelectorAll('.dev-tv,.dev-speaker').length; }), 0);
   await page.close();
 });
 test('room colors follow the sun also where the page follows the dark theme', { skip }, async () => {

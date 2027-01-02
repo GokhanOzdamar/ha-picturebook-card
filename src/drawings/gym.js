@@ -9,6 +9,7 @@ export default {
     [[glow 146 88 36]]
     <rect x="143" y="96" width="6" height="14" rx="2" class="dark"/>
     <circle cx="146" cy="88" r="10" class="lamp"/>
+    [[speaker 137 126 1]]
     <rect x="18" y="162" width="104" height="6" rx="3" class="dark"/>
     <rect x="18" y="198" width="104" height="6" rx="3" class="dark"/>
     <rect x="22" y="156" width="6" height="66" rx="3" class="dark"/>

@@ -28,5 +28,6 @@ export default {
     <rect x="28" y="198" width="32" height="30" rx="4" class="main"/>
     <path d="M98 204q-16-10-12-28 12 6 14 18 4-18 14-22 4 18-8 32z" class="plant"/>
     <rect x="86" y="202" width="26" height="26" rx="4" class="pop"/>
+    [[speaker 62 192]]
   `,
 };

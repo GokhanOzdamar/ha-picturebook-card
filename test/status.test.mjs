@@ -34,37 +34,31 @@ for (const [layout, viewport] of [['wall', { width: 1280, height: 800 }], ['comp
     assert.deepEqual(await page.evaluate(() => home.calls), []); assert.deepEqual(errors, []); await page.close();
   });
 }
-/* How much light comes in, how far the blind is up, and the classes of one room. */
-const pane = (page, name) => page.evaluate((name) => { const r = [...card.shadowRoot.querySelectorAll('.room')].find((x) => x.querySelector('.name').textContent === name); return [r.style.getPropertyValue('--glow'), r.style.getPropertyValue('--blind'), r.className]; }, name);
+/* How far the blind is up, and the classes of one room. */
+const pane = (page, name) => page.evaluate((name) => { const r = [...card.shadowRoot.querySelectorAll('.room')].find((x) => x.querySelector('.name').textContent === name); return [r.style.getPropertyValue('--blind'), r.className]; }, name);
 const set = async (page, states) => { await page.evaluate((states) => { states.forEach(([id, ...s]) => home.put(id, ...s)); push(); }, states); await page.waitForTimeout(100); };
 
-test('the light of a window follows the blind, the curtain and the real sun', { skip }, async () => {
+test('a window follows the blind and the real sun', { skip }, async () => {
   const { page } = await open('computer', { width: 800, height: 1280 }), blind = (p) => ['cover.dining_blind', p ? 'open' : 'closed', { current_position: p }];
-  await set(page, [blind(100)]); assert.deepEqual((await pane(page, 'Dining Room')).slice(0, 2), ['1.00', '1.00']); assert.match((await pane(page, 'Dining Room'))[2], /by-day/);
-  await set(page, [blind(40)]); assert.deepEqual((await pane(page, 'Dining Room')).slice(0, 2), ['0.40', '0.40']);
+  await set(page, [blind(100)]); assert.equal((await pane(page, 'Dining Room'))[0], '1.00'); assert.match((await pane(page, 'Dining Room'))[1], /by-day/);
+  await set(page, [blind(40)]); assert.equal((await pane(page, 'Dining Room'))[0], '0.40');
   await set(page, [blind(0), ['sun.sun', 'below_horizon']]);
-  const [glow, up, cls] = await pane(page, 'Dining Room'); assert.deepEqual([glow, up], ['0.00', '0.00']); assert.match(cls, /by-night/);
-  /* The bedroom has both: a closed curtain lets no light in, whatever the shade does. */
-  assert.equal((await pane(page, 'Bedroom'))[0], '0.00');
-  await set(page, [['cover.bedroom_curtain', 'open', { current_position: 100 }]]); assert.equal((await pane(page, 'Bedroom'))[0], '1.00');
-  await set(page, [['cover.dining_blind', 'unavailable']]); assert.match((await pane(page, 'Dining Room'))[2], /unsure/); assert.equal((await pane(page, 'Dining Room'))[0], '0.00');
-  /* A room without a cover gets no light. */
-  assert.equal((await pane(page, 'Laundry'))[0], '');
-  /* An offline blind may be down, also when the curtain beside it is open. */
-  await set(page, [['cover.bedroom_shade', 'unavailable']]); assert.equal((await pane(page, 'Bedroom'))[0], '0.00'); await page.close();
+  const [up, cls] = await pane(page, 'Dining Room'); assert.equal(up, '0.00'); assert.match(cls, /by-night/);
+  await set(page, [['cover.dining_blind', 'unavailable']]); assert.match((await pane(page, 'Dining Room'))[1], /unsure/);
+  await page.close();
 });
 test('a window without a cover is a plain window, which the YAML can take away', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 });
-  const windows = () => page.evaluate(() => Object.fromEntries([...card.shadowRoot.querySelectorAll('.room')].map((r) => [r.querySelector('.name').textContent, ['.plain-sky', '.mullion', '.outside', '.spill', '.blind'].map((s) => +!!r.querySelector(s)).join('')])));
+  const windows = () => page.evaluate(() => Object.fromEntries([...card.shadowRoot.querySelectorAll('.room')].map((r) => [r.querySelector('.name').textContent,   ['.plain-sky', '.mullion', '.outside', '.blind'].map((s) => +!!r.querySelector(s)).join('')])));
   const bare = async (rooms) => { await page.evaluate((rooms) => { delete home.entities['cover.living_room_curtain']; delete home.entities['cover.living_room_sheer']; home.states = home.states; card.setConfig({ type: 'custom:picturebook-card', ...home.config, rooms: { ...home.config.rooms, ...rooms }, layout: 'wall' }); push(); }, rooms); await page.waitForTimeout(150); return windows(); };
   let all = await bare({});
-  /* Plain sky and crossbars on one, view, light and roller on the other. */
-  assert.equal(all['Living Room'], '11000'); assert.equal(all['Dining Room'], '00111');
+    /* Plain sky and crossbars on one, view and roller on the other. */
+    assert.equal(all['Living Room'], '1100'); assert.equal(all['Dining Room'], '0011');
   assert.match(await page.evaluate(() => [...card.shadowRoot.querySelectorAll('.room')].find((r) => r.querySelector('.name').textContent === 'Living Room').className), /by-day/);
   await set(page, [['sun.sun', 'below_horizon']]);
   assert.match(await page.evaluate(() => [...card.shadowRoot.querySelectorAll('.room')].find((r) => r.querySelector('.name').textContent === 'Living Room').className), /by-night/);
   all = await bare({ living_room: { picture: 'living', window: false }, dining: { window: false } });
-  assert.equal(all['Living Room'], '00000'); assert.equal(all['Dining Room'], '00111'); await page.close();
+  assert.equal(all['Living Room'], '0000'); assert.equal(all['Dining Room'], '0011'); await page.close();
 });
 test('only a window with a curtain cover has curtains', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 });

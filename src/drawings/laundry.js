@@ -3,7 +3,9 @@ export default {
   color: 'aqua',
   art: `
     [[fan 116]]
-    [[glow 110 104 48]]
+    [[glow 196 76 36]]
+    <path d="M196 -120V54" class="line"/>
+    <path d="M186 54h20l8 14h-36z" class="lamp"/>
     [[coverwindow 78 54 48 42]]
     <rect x="18" y="96" width="182" height="7" rx="3" class="dark"/>
     <rect x="32" y="72" width="15" height="24" rx="4" class="main"/>
@@ -24,5 +26,6 @@ export default {
     <circle cx="190" cy="142" r="4" class="dark"/>
     <circle cx="157" cy="184" r="30" class="dark"/>
     <circle cx="157" cy="184" r="23" class="tint"/>
+    [[speaker 206 192]]
   `,
 };

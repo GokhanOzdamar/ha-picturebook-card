@@ -120,7 +120,7 @@ class PictureBookCard extends HTMLElement {
   build() {
     const phone = this.kind === 'phone';
     const rooms = this.rooms.map((r) => {
-      const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, blinds: r.blinds.length, lights: r.lights.length, noWindow: r.noWindow }, art = artHtml(r.picture, has);
+      const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, speakers: r.speakers.length, curtains: r.curtains, blinds: r.blinds.length, lights: r.lights.length, noWindow: r.noWindow }, art = artHtml(r.picture, has);
       return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
     const shape = phone + JSON.stringify(this.config.agenda) + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.blinds.length, r.vacuums.length, r.name]).join();
@@ -236,13 +236,12 @@ class PictureBookCard extends HTMLElement {
   curtain(r) { const c = r.curtains; if (!c) return 'open'; const low = (ids) => { const on = this.live(ids); return on.length > 0 && on.reduce((a, id) => a + this.position(id), 0) / on.length < 50; }; return low(c.main) ? 'closed' : low(c.sheer) ? 'sheer' : 'open'; }
   moving(ids) { return ids.some((id) => this.want[id] || ['opening', 'closing'].includes(this.val(id))); }
   gliding(r) { const c = r.curtains; return !!c && this.moving([...c.main, ...c.sheer]); }
-  /* How the window looks: how far the blind is up, how much light comes in, and what moves. */
+  /* How the window looks: how far the blind is up, and what moves. */
   window(r) {
     const c = r.curtains, all = [...(c ? [...c.main, ...c.sheer] : []), ...r.blinds], sky = ` by-${this.dark ? 'night' : 'day'}`; if (!all.length) return { cls: sky, vars: '' };
-    /* An offline blind may be down, so a window with only offline blinds lets no light in, whatever its curtain does. */
+    /* An offline blind may be down, so a window with only offline blinds shows no view. */
     const live = this.live(r.blinds), up = live.length ? live.reduce((a, id) => a + this.position(id), 0) / live.length / 100 : 1, known = r.blinds.length ? live.length > 0 : this.live(all).length > 0;
-    const glow = known ? up * { open: 1, sheer: 0.55, closed: 0 }[this.curtain(r)] : 0;
-    return { cls: `${sky}${known ? '' : ' unsure'}${this.moving(r.blinds) ? ' rolling' : ''}`, vars: `;--blind:${up.toFixed(2)};--glow:${glow.toFixed(2)}` };
+    return { cls: `${sky}${known ? '' : ' unsure'}${this.moving(r.blinds) ? ' rolling' : ''}`, vars: `;--blind:${up.toFixed(2)}` };
   }
   /* How fast and how strong things move: fan speed, light brightness, AC work and speaker volume. */
   pace(r, lit, fans) {
@@ -269,12 +268,13 @@ class PictureBookCard extends HTMLElement {
   room(r, i) {
     const lit = r.lights.filter((l) => this.isOn(l.id)), on = lit.length > 0, fans = r.fans.filter((f) => this.isOn(f.id)), ac = r.acs.map((a) => this.climate(a.id)).find((a) => a.heat || a.cool) || {};
     const warm = r.temperature ? parseFloat(this.val(r.temperature)) : r.acs.length ? parseFloat(this.att(r.acs[0].id, 'current_temperature')) : NaN, tvs = r.tvs.filter((x) => this.tvOn(x.id)), pane = this.window(r);
+    const music = r.speakers.some((s) => this.see(s.id, this.val(s.id)) === 'playing');
     return {
-      name: r.name, label: 'Open ' + r.name, on, lit, heat: !!ac.heat, cool: !!ac.cool, temp: Number.isFinite(warm) ? Math.round(warm) + '°' : '', music: r.speakers.some((s) => this.see(s.id, this.val(s.id)) === 'playing'),
-      cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${tvs.length ? ' tv-on' : ''}${tvs.length && tvs.every((x) => ['paused', 'idle'].includes(this.val(x.id))) ? ' tv-still' : ''}${this.gliding(r) ? ' gliding' : ''}${ac.moving || ''}${pane.cls}`,
+      name: r.name, label: 'Open ' + r.name, on, lit, heat: !!ac.heat, cool: !!ac.cool, temp: Number.isFinite(warm) ? Math.round(warm) + '°' : '', music,
+      cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${tvs.length ? ' tv-on' : ''}${tvs.length && tvs.every((x) => ['paused', 'idle'].includes(this.val(x.id))) ? ' tv-still' : ''}${music ? ' playing' : ''}${this.gliding(r) ? ' gliding' : ''}${ac.moving || ''}${pane.cls}`,
       pace: this.pace(r, lit, fans) + pane.vars, pills: this.pills(r), enter: () => this.go(r.key),
       bulbCls: on ? 'sw up' : 'sw', bulbLabel: r.name + ' lights', bulb: () => (on ? this.setLights(lit.map((l) => l.id), false) : this.setLights(r.entry, true)),
-      fanOn: fans.length > 0, fanCls: fans.length ? 'sw up' : 'sw', fanLabel: r.name + ' fan', fanFlip: () => (fans.length ? fans.forEach((f) => this.setFan(f, 0)) : r.fans.forEach((f) => this.setFan(f, true))),
+      fanOn: fans.length > 0, fanCls: fans.length ? 'sw fan-sw up' : 'sw fan-sw', fanLabel: r.name + ' fan', fanFlip: () => (fans.length ? fans.forEach((f) => this.setFan(f, 0)) : r.fans.forEach((f) => this.setFan(f, true))),
     };
   }
   page(r, v, i) {

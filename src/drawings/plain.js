@@ -4,6 +4,7 @@ export default {
   art: `
     [[fan 122]]
     [[window 60 56 100 66]]
+    [[speaker 190 60 1]]
     [[glow 32 122 44]]
     <rect x="30.5" y="126" width="3" height="92" rx="0" class="dark"/>
     <rect x="20" y="217" width="24" height="5" rx="2" class="dark"/>

@@ -22,23 +22,17 @@ const scale = (a, k) => hex(rgb(a).map((v) => v * k));
 const vars = (list) => ['wall', 'dark', 'light', 'main', 'pop', 'floor'].map((name, i) => `--${name}:${list[i]}`).join(';');
 const mix = (a, b, t) => hex(rgb(a).map((v, i) => v + t * (rgb(b)[i] - v)));
 
-/* The same hue with more color and a little more light. */
-const vivid = (c) => {
-  const [r, g, b] = rgb(c).map((v) => v / 255), max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min, l = (max + min) / 2;
-  if (!d) return c;
-  const h = max === r ? (g - b) / d + 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-  const s = Math.min(1, (d / (1 - Math.abs(2 * l - 1))) * 1.45), light = Math.min(0.94, l * 1.05), a = s * Math.min(light, 1 - light);
-  return hex([0, 8, 4].map((n) => { const k = (n + h * 2) % 12; return 255 * (light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); }));
-};
+/* No light on, sun up: each step of the day moves the shades of the room color toward a tint. */
+const PALE = { dawn: ['#F6D9D3', 0.62], morning: ['#FFF6EE', 0.56], noon: ['#FFFFFF', 0.52], evening: ['#A98A93', 0.5] };
 
-/* No light on, sun up: each step of the day moves the room color toward a tint. The wall moves most, the details less, so that the drawing reads. */
-const PALE = { dawn: ['#F6D9D3', 0.68], morning: ['#FFF6EE', 0.58], noon: ['#FFFFFF', 0.48], evening: ['#A98A93', 0.55] };
-const STEP = [1, 0.8, 0.9, 0.75, 0.75, 0.9];
-
-/* Light on: brighter, and a little darker at night. No light on at night: the dark colors in style.css. */
-export const colorCss = () => Object.entries(COLORS).map(([name, base]) => {
-  const on = base.map((c, i) => (i === 1 ? c : vivid(c)));
-  const night = on.map((c, i) => scale(c, [0.872, 1, 0.942, 0.872, 0.872, 0.872][i]));
-  const pale = Object.entries(PALE).map(([step, [tint, t]]) => `.sun-${step} .k-${name}:not(.on){${vars(base.map((c, i) => mix(c, tint, t * STEP[i])))};--fold:${mix(base[5], tint, t * 0.9)};--leaf:${mix('#3F7A55', tint, t * 0.7)}}`);
-  return [`.k-${name}{--room:${on[0]};--deep:${base[1]}}`, `.k-${name}.on{${vars(on)}}`, `.sun-night .k-${name}{--room:${night[0]}}`, `.sun-night .k-${name}.on{${vars(night)}}`, ...pale].join('\n');
+/* Walls and furniture are shades of one color, so that only the devices have colors of their own.
+   Light on: the room color, a little darker at night. No light on at night: the dark colors in style.css. */
+export const colorCss = () => Object.entries(COLORS).map(([name, [wall, dark, light, , , floor]]) => {
+  const main = mix(wall, dark, 0.5), pop = mix(wall, dark, 0.24);
+  const lit = [wall, dark, light, main, pop, floor], night = lit.map((c, i) => scale(c, [0.86, 1, 0.93, 0.86, 0.86, 0.86][i]));
+  const pale = Object.entries(PALE).map(([step, [tint, t]]) => {
+    const shades = [mix(wall, tint, t), mix(dark, tint, t - 0.1), mix(wall, tint, Math.min(0.9, t + 0.32)), mix(mix(wall, dark, 0.34), tint, t - 0.24), mix(mix(wall, dark, 0.16), tint, t - 0.3), mix(floor, tint, t - 0.08)];
+    return `.sun-${step} .k-${name}:not(.on){${vars(shades)};--leaf:${shades[1]}}`;
+  });
+  return [`.k-${name}{--room:${wall};--deep:${dark}}`, `.k-${name}.on{${vars(lit)};--leaf:${dark}}`, `.sun-night .k-${name}{--room:${scale(wall, 0.872)}}`, `.sun-night .k-${name}.on{${vars(night)}}`, ...pale].join('\n');
 }).join('\n');
