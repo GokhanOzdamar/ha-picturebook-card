@@ -67,7 +67,9 @@ i{font-style:normal}
 .out-stars{fill:none;stroke:var(--out-sun);stroke-width:2.6;stroke-linecap:round}
 .out-night,.by-night .out-day,.unsure .outside{display:none}
 .by-night .out-night{display:inline}
-.mullion{fill:none;stroke:var(--light);stroke-width:2.5}
+.mullion{fill:none;stroke:var(--light);stroke-width:4}
+/* A window without a cover: a flat, quiet sky that knows only day and night. */
+.plain-sky{fill:#93A6B5}.by-night .plain-sky{fill:#3A4361}
 .spill{position:absolute;pointer-events:none;opacity:var(--glow,0)}
 .on .spill{opacity:calc(var(--glow,0)*.75)}
 .halo{background:radial-gradient(closest-side,rgba(var(--ray),.62),rgba(var(--ray),.26) 62%,rgba(var(--ray),0));transform:scaleY(calc(.4 + var(--glow,0)*.6));transform-origin:50% 100%}

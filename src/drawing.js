@@ -16,7 +16,7 @@ const cloth = ([x, y, w, h], breeze) => {
     <g class="at-sheer">${box(X, Y, W, K, 0, 'net')}${folds(X, Y, W, K, 5, 'cloth')}</g>
     <g class="at-closed">${box(X, Y, W, K, 0, 'cloth')}${folds(X, Y, W, K, 4, 'fold')}</g>`;
 };
-/* A window with a cover shows the day or the night outside. A window without one is plain glass. */
+/* A window with a cover shows the day or the night outside. */
 const outside = (X, Y, W, K) => {
   const r = Math.min(W, K) * 0.15, cx = X + W * 0.72, cy = Y + K * 0.3;
   const hill = (top, cls) => `<path d="M${X} ${Y + K * top}q${W / 4} ${-K * 0.2} ${W / 2} 0t${W / 2} ${-K * 0.04}V${Y + K}H${X}z" class="${cls}"/>`;
@@ -25,8 +25,10 @@ const outside = (X, Y, W, K) => {
 };
 const glass = (n, { curtains, blinds }, breeze) => {
   const [x, y, w, h] = n, X = x + 4, Y = y + 4, W = w - 8, K = h - 8, covered = curtains || blinds;
-  const bars = `<path d="M${X + W / 2} ${Y}v${K}M${X} ${Y + K * 0.5}h${W}" class="mullion"/>`;
-  return box(x, y, w, h, 6, 'light') + box(X, Y, W, K, 3, 'glass') + (covered ? outside(X, Y, W, K) + bars : '')
+  /* A window with a cover shows the view through clear glass. Crossbars mean that a window reports nothing. */
+  const pane = covered ? box(X, Y, W, K, 3, 'glass') + outside(X, Y, W, K)
+    : box(X, Y, W, K, 3, 'plain-sky') + `<path d="M${X + W / 2} ${Y}v${K}M${X} ${Y + K / 2}h${W}" class="mullion"/>`;
+  return box(x, y, w, h, 6, 'light') + pane
     /* With a blind the curtains are their own layer above it. */
     + (curtains && !blinds ? cloth(n, breeze) : '');
 };
@@ -52,7 +54,7 @@ const light = (W, [x, y, w, h]) => {
 /* On the wall and the computer the fan of a room hangs between the name and the temperature, so it never covers them. */
 export const FAN = `<span class="hang" aria-hidden="true"><span class="hung"><svg viewBox="0 0 84 18"><g class="fan"><path d="M42 -300V6" class="line"/>${box(33, 4, 18, 9, 4, 'dark')}<ellipse cx="42" cy="9" rx="42" ry="6" class="dark blur"/></g></svg><span class="layer blades"><svg viewBox="0 0 84 18"><path d="M34 9l-30-4v6zM50 9l30-4v6z" class="dark"/></svg></span></span></span>`;
 
-/* `has` says what the room has: { fan, tv, curtains, blinds, lights }. Other parts stay out of the picture. */
+/* `has` says what the room has: { fan, tv, curtains, blinds, lights, noWindow }. Other parts stay out of the picture. */
 export function artHtml(picture, has) {
   const d = drawingOf(picture), W = d.width, layers = [], behind = []; let glows = 0;
   const covered = !!(has.curtains || has.blinds);
@@ -83,7 +85,8 @@ export function artHtml(picture, has) {
       layers.push(layer(W, [x - BLADES, 24, BLADES * 2, 18], 'blades', `<path d="M${x - 8} 33l-30-4v6zM${x + 8} 33l30-4v6z" class="dark"/>`));
       return `<g class="fan"><path d="M${x} -900V30" class="line"/>${box(x - 9, 28, 18, 9, 4, 'dark')}<ellipse cx="${x}" cy="33" rx="${BLADES}" ry="6" class="dark blur"/></g>`;
     },
-    window: (n) => pane(n),
+    /* The YAML can take away the plain window. A window with a cover stays, because it reports. */
+    window: (n) => (has.noWindow && !covered ? '' : pane(n)),
     /* For a drawing that has no window of its own. */
     coverwindow: (n) => (covered ? pane(n, true) : ''),
     screen: (n) => {

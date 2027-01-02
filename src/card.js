@@ -119,7 +119,7 @@ class PictureBookCard extends HTMLElement {
   build() {
     const phone = this.kind === 'phone';
     const rooms = this.rooms.map((r) => {
-      const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, blinds: r.blinds.length, lights: r.lights.length }, art = artHtml(r.picture, has);
+      const { width } = drawingOf(r.picture), has = { fan: r.fans.length, aside: phone && r.acs.length, tv: r.tvs.length, curtains: r.curtains, blinds: r.blinds.length, lights: r.lights.length, noWindow: r.noWindow }, art = artHtml(r.picture, has);
       return { ...r, width, weight: Math.round(width * r.grow), art, tileArt: phone ? art : artHtml(r.picture, { ...has, noFan: 1 }) };
     });
     const shape = phone + JSON.stringify(this.config.agenda) + rooms.map((r) => [r.key, r.weight, r.art.length, !!r.fans.length, !!r.lights.length, !!r.acs.length, !!r.speakers.length, !!r.temperature, !!r.curtains, r.blinds.length, r.vacuums.length, r.name]).join();
@@ -237,11 +237,11 @@ class PictureBookCard extends HTMLElement {
   gliding(r) { const c = r.curtains; return !!c && this.moving([...c.main, ...c.sheer]); }
   /* How the window looks: how far the blind is up, how much light comes in, and what moves. */
   window(r) {
-    const c = r.curtains, all = [...(c ? [...c.main, ...c.sheer] : []), ...r.blinds]; if (!all.length) return { cls: '', vars: '' };
+    const c = r.curtains, all = [...(c ? [...c.main, ...c.sheer] : []), ...r.blinds], sky = ` by-${this.dark ? 'night' : 'day'}`; if (!all.length) return { cls: sky, vars: '' };
     /* An offline blind may be down, so a window with only offline blinds lets no light in, whatever its curtain does. */
     const live = this.live(r.blinds), up = live.length ? live.reduce((a, id) => a + this.position(id), 0) / live.length / 100 : 1, known = r.blinds.length ? live.length > 0 : this.live(all).length > 0;
     const glow = known ? up * { open: 1, sheer: 0.55, closed: 0 }[this.curtain(r)] : 0;
-    return { cls: ` by-${this.dark ? 'night' : 'day'}${known ? '' : ' unsure'}${this.moving(r.blinds) ? ' rolling' : ''}`, vars: `;--blind:${up.toFixed(2)};--glow:${glow.toFixed(2)}` };
+    return { cls: `${sky}${known ? '' : ' unsure'}${this.moving(r.blinds) ? ' rolling' : ''}`, vars: `;--blind:${up.toFixed(2)};--glow:${glow.toFixed(2)}` };
   }
   /* How fast and how strong things move: fan speed, light brightness, AC work and speaker volume. */
   pace(r, lit, fans) {

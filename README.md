@@ -59,6 +59,7 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | `area` | The area, if it is not the room name |
 | `entry` | The light, or a list of lights, that the bulb button turns on |
 | `hide` | A list of entities to leave out |
+| `window` | `false` takes the window out of the drawing, for a room that has none. A room with a curtain or blind always shows its window |
 
 | Option for the card | Use |
 | --- | --- |
