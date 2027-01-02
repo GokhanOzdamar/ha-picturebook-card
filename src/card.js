@@ -215,7 +215,8 @@ class PictureBookCard extends HTMLElement {
   move(ids, open) { ids.filter((id) => !this.away(id) && this.position(id) !== (open ? 100 : 0)).forEach((id) => { this.hope(id, open ? 100 : 0, 45000); this.call('cover', open ? 'open_cover' : 'close_cover', id); }); }
   /* Only a cover that can be set to a position goes half way. */
   canSet(id) { return !!((this.att(id, 'supported_features') || 0) & 4); }
-  halve(ids) { ids.filter((id) => !this.away(id) && this.canSet(id) && this.position(id) !== 50).forEach((id) => { this.hope(id, 50, 45000); this.call('cover', 'set_cover_position', id, { position: 50 }); }); }
+  /* A blind that only passes the middle is still told to stop there. */
+  halve(ids) { ids.filter((id) => !this.away(id) && this.canSet(id) && (this.position(id) !== 50 || ['opening', 'closing'].includes(this.val(id)))).forEach((id) => { this.hope(id, 50, 45000); this.call('cover', 'set_cover_position', id, { position: 50 }); }); }
   setMode(id, mode) { if (this.away(id)) return; this.hope(id, mode, 20000); this.call('climate', 'set_hvac_mode', id, { hvac_mode: mode }); }
   warm(id, by) {
     if (this.away(id)) return;
@@ -279,7 +280,7 @@ class PictureBookCard extends HTMLElement {
     const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r), all = c ? [...c.main, ...c.sheer] : [];
     const part = c && this.live(c.main).some((id) => { const p = this.position(id); return p > 5 && p < 95; }), none = c && c.main.every((id) => this.away(id));
     const boxes = r.acs.length + r.fans.length + (c ? 1 : 0) + (r.blinds.length ? 1 : 0) + r.vacuums.length + r.tvs.length + r.speakers.length;
-    const down = this.live(r.blinds), every = (test) => down.length > 0 && down.every((id) => test(this.position(id))), shut = every((p) => p <= 0), up = every((p) => p >= 100), half = every((p) => p >= 48 && p <= 52);
+    const down = this.live(r.blinds), every = (test, ids = down) => ids.length > 0 && ids.every((id) => test(this.position(id))), shut = every((p) => p <= 0), up = every((p) => p >= 100), half = every((p) => p >= 48 && p <= 52, down.filter((id) => this.canSet(id)));
     const volume = (m) => this.see(m.id + '#', Math.round((this.att(m.id, 'volume_level') || 0) * 100));
     return {
       ...v, cls: `page ${v.cls}${boxes > 4 || r.lights.length > 7 ? ' many' : ''}`, cols: boxes > 4 ? Math.ceil(boxes / 2) : Math.max(boxes, 2), ['is' + i]: true, hasLights: r.lights.length > 0, noLights: !r.lights.length, more: boxes > 0,
