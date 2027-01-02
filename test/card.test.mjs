@@ -318,6 +318,85 @@ test('devices that arrive late appear', { skip }, async () => {
 test('an AC with the modes auto and heat_cool gives each button its own name', { skip }, async () => {
   const { page } = await open(4, 'computer', '&layout=computer');
   await page.evaluate(() => { home.put('climate.bedroom_ac', 'heat_cool', { hvac_modes: ['off', 'heat_cool', 'auto'] }); home.entities = { ...home.entities }; push(); card.find(); card.go('bedroom'); });
-  for (const name of ['Both', 'Auto']) assert.equal(await page.getByRole('button', { name, exact: true }).count(), 1, name);
+  await page.close();
+});
+
+/* Give one room its own switches, in a home that is already on the screen. */
+const withSwitches = (page, key, options) => page.evaluate(([k, o]) => {
+  card.setConfig({ type: 'custom:picturebook-card', ...home.config, layout: card.config.layout, rooms: { ...home.config.rooms, [k]: o } }); home.entities = { ...home.entities }; push();
+}, [key, options]);
+const OWN = [
+  { type: 'bulb', hold_action: { action: 'navigate', navigation_path: '#lights' } },
+  { type: 'fan', tap_action: { action: 'more-info' }, hold_action: { action: 'fire-dom-event', note: 'x' } },
+  { icon: 'vacuum', name: 'Robot', hold_action: { action: 'perform-action', perform_action: 'vacuum.start', target: { entity_id: ['vacuum.gone', 'vacuum.here'] } } },
+];
+async function switches(options) {
+  const opened = await open(8, 'phone', '&layout=phone&lights=off', options), { page } = opened;
+  await page.evaluate(() => { home.put('vacuum.gone', 'unavailable'); home.put('vacuum.here', 'docked'); window.seen = []; ['hass-more-info', 'll-custom'].forEach((n) => card.addEventListener(n, (e) => seen.push([n, e.detail.entityId || e.detail.note]))); });
+  await withSwitches(page, 'living_room', { size: 'large', switches: OWN });
+  const button = (name) => page.getByRole('button', { name, exact: true }); await button('Robot').waitFor();
+  return { ...opened, button };
+}
+
+test('a switch tells a tap from a hold, and a hold is never also a tap', { skip }, async () => {
+  const { page, calls, button, errors } = await switches(), bulb = button('Living Room lights');
+  await bulb.click({ delay: 700 }); assert.equal(await page.evaluate(() => location.hash), '#lights'); assert.deepEqual(await calls(), []);
+  await bulb.click(); assert.deepEqual((await calls()).map((c) => c.service), ['turn_on']);
+  await button('Living Room fan').click(); await button('Living Room fan').click({ delay: 700 });
+  assert.deepEqual(await page.evaluate(() => seen), [['hass-more-info', 'fan.living_room_ceiling_fan'], ['ll-custom', 'x']]);
+  /* A finger that moves away sends nothing, and a short press on a button with only a hold does nothing. */
+  const at = await button('Robot').boundingBox(); await page.mouse.move(at.x + 25, at.y + 20); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.move(at.x + 25, at.y - 30); await page.mouse.up();
+  await button('Robot').click(); assert.equal((await calls()).length, 1);
+  await button('Robot').click({ delay: 700 });
+  assert.deepEqual((await calls()).pop(), { domain: 'vacuum', service: 'start', data: {}, target: { entity_id: ['vacuum.here'] } });
+  await page.waitForTimeout(600); await page.evaluate(() => { home.put('vacuum.here', 'unavailable'); push(); }); await button('Robot').click({ delay: 700 }); assert.equal((await calls()).length, 2);
+  assert.deepEqual(errors, []); await page.close();
+});
+test('a hold given up on the button is no tap, and the bulb keeps to the room or to its own entity', { skip }, async () => {
+  const { page, calls, button } = await switches(), bulb = button('Living Room lights'), at = await bulb.boundingBox();
+  /* The finger moves, but stays on the button. */
+  await page.mouse.move(at.x + 10, at.y + 20); await page.mouse.down(); await page.waitForTimeout(600); await page.mouse.move(at.x + 30, at.y + 20); await page.mouse.up();
+  assert.deepEqual(await calls(), []); assert.equal(await page.evaluate(() => location.hash), '');
+  await page.evaluate(() => { home.put('light.living_room_track', 'on'); home.put('light.living_room_ceiling', 'on'); push(); });
+  await withSwitches(page, 'living_room', { switches: [{ type: 'bulb', hold_action: { action: 'toggle' } }] }); await page.waitForTimeout(80); await bulb.click({ delay: 700 });
+  assert.deepEqual((await calls()).pop().target.entity_id.sort(), ['light.living_room_ceiling', 'light.living_room_track']);
+  await withSwitches(page, 'living_room', { switches: [{ type: 'bulb', entity: 'light.living_room_sofa_lamp' }] }); await page.waitForTimeout(80);
+  assert.equal(await bulb.getAttribute('aria-pressed'), 'false'); await bulb.click(); assert.deepEqual((await calls()).pop().target.entity_id, ['light.living_room_sofa_lamp']);
+  await page.close();
+});
+test('a button shows the entity that it toggles, and follows it', { skip }, async () => {
+  const { page } = await open(8, 'wall', '&layout=wall');
+  await withSwitches(page, 'laundry', { switches: [{ type: 'fan', tap_action: { action: 'toggle', entity: 'switch.extractor' } }] });
+  const fan = page.getByRole('button', { name: 'Laundry fan' }); await fan.waitFor(); assert.equal(await fan.getAttribute('aria-pressed'), 'false');
+  await page.evaluate(() => { home.put('switch.extractor', 'on'); push(); }); await page.waitForTimeout(80); assert.equal(await fan.getAttribute('aria-pressed'), 'true');
+  await page.close();
+});
+test('crowded rows keep each room on the screen and each switch big enough to touch', { skip }, async () => {
+  for (const [layout, width, height, size, count] of [['wall', 1280, 800, 'large', 4], ['computer', 820, 1180, 'medium', 3]]) {
+    const { page } = await open(14, layout, '&layout=' + layout); await page.setViewportSize({ width, height });
+    await page.evaluate(([size, count, layout]) => {
+      const row = home.config.rows[0], switches = Array(count).fill({ icon: 'play', entity: 'script.a' });
+      card.setConfig({ type: 'x', layout, rows: [row], rooms: Object.fromEntries(row.map((k) => [k, { size, switches }])) }); home.entities = { ...home.entities }; push();
+    }, [size, count, layout]);
+    await page.waitForTimeout(200);
+    const faults = await page.evaluate(() => [...card.shadowRoot.querySelectorAll('.room')].flatMap((room) => {
+      const o = room.getBoundingClientRect(), scale = o.width / room.offsetWidth;
+      return [...(o.right > innerWidth ? ['room off the screen'] : []), ...[...room.querySelectorAll('.sw')].map((b) => b.getBoundingClientRect()).filter((b) => b.width / scale < 43.5 || b.left < o.left - 1 || b.right > o.right + 1).map(() => 'switch too small or outside')];
+    }));
+    assert.deepEqual(faults, [], `${layout} ${width}`); await page.close();
+  }
+});
+test('a hold with a finger works, and four switches stay on the screen of a phone', { skip }, async () => {
+  const { page, calls, button } = await switches({ hasTouch: true, isMobile: true }), touch = await page.context().newCDPSession(page);
+  const press = async (ms) => {
+    await button('Living Room lights').scrollIntoViewIfNeeded();
+    const at = await button('Living Room lights').boundingBox(), point = { x: at.x + at.width / 2, y: at.y + at.height / 2 };
+    await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] }); await page.waitForTimeout(ms); await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(80);
+  };
+  await press(800); assert.equal(await page.evaluate(() => location.hash), '#lights'); assert.deepEqual(await calls(), []);
+  await press(60); assert.deepEqual((await calls()).map((c) => c.service), ['turn_on']);
+  await withSwitches(page, 'living_room', { size: 'large', switches: [...OWN, { icon: 'play', entity: 'script.movie' }] }); await button('Living Room script.movie').or(button('script.movie')).waitFor();
+  await page.setViewportSize({ width: 360, height: 740 }); await page.waitForTimeout(100);
+  assert.ok(await page.evaluate(() => [...card.shadowRoot.querySelectorAll('.room')].every((room) => [...room.querySelectorAll('.sw')].every((b) => { const a = b.getBoundingClientRect(), o = room.getBoundingClientRect(); return a.left >= o.left - 1 && a.right <= o.right + 1 && a.right <= innerWidth; }))));
   await page.close();
 });

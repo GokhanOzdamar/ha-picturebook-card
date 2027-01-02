@@ -212,6 +212,16 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .room.on .sw>span{background:rgba(255,255,255,.28);color:#22150C}
 .room.on .sw.up>span{background:#FFDF80;color:#22150C}
 .sun-night .room.on .sw.up>span{background:#FFF6D6;color:#22150C}
+.sw{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.room:not(.on) .sw.up>span{background:#FFDF80;color:#22150C}
+.sw.gone>span{opacity:.45}
+.sw[data-held]>span,.sw[data-held]:active>span{transform:scale(1.12);box-shadow:0 0 0 2px currentColor}
+.sw ha-icon{--mdc-icon-size:26px}
+/* Keeps a room wide enough to touch more than two switches. In a crowded row it takes no more than its share, and the switches get narrower. */
+.span-switches{display:block;height:0;width:calc(var(--count)*44px + 2px);max-width:calc((100cqw - var(--gap)*(var(--n) - 1))/var(--n))}
+.switches{max-width:calc(100% - 4px)}
+.sw{flex:0 1 auto;min-width:0}
+.sw svg{max-width:100%}
 /* The fan button has the color of the fan. */
 .home .room .sw.fan-sw.up>span{background:var(--fan-on);color:var(--fan-ink)}
 .toast{position:fixed;z-index:5;left:50%;bottom:96px;translate:-50% 0;padding:18px 26px;border-radius:26px;background:var(--text);color:var(--paper);font-size:17px;font-weight:600;white-space:nowrap}

@@ -75,7 +75,7 @@ class PictureBookCard extends HTMLElement {
   disconnectedCallback() {
     this.agenda.stop();
     window.removeEventListener('resize', this.fit); window.removeEventListener('keydown', this.onKey); window.removeEventListener('popstate', this.onBack); this.theme.removeEventListener('change', this.draw);
-    this.eye.disconnect(); clearInterval(this.tick); [this.idle, this.timer].forEach(clearTimeout); this.open = ''; this.told = ''; this.pages();
+    this.letGo(); this.eye.disconnect(); clearInterval(this.tick); [this.idle, this.timer].forEach(clearTimeout); this.open = ''; this.told = ''; this.pages();
     /* A temperature that was not sent yet is not shown later. */
     Object.entries(this.acTimers).forEach(([id, timer]) => { clearTimeout(timer); delete this.want[id + '#']; }); this.acTimers = {};
   }
@@ -105,7 +105,8 @@ class PictureBookCard extends HTMLElement {
     const at = (key) => rooms.findIndex((r) => r.key === key);
     if (this.kind !== 'phone') return this.config.rows.map((row) => row.map(at));
     /* Of all ways to break the list into rows, take the one where the rows are most equally full. The order stays. */
-    const full = 480, need = (r) => r.name.length * 9.5 + 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0), best = [{ cost: 0, rows: [] }];
+    const words = (r) => r.name.length * 9.5 + 30 + (r.temperature || r.acs.length ? 36 : 0) + (r.acs.length ? 37 : 0) + (r.speakers.length ? 25 : 0);
+    const full = 480, need = (r) => Math.max(words(r), r.switches.length > 2 ? r.switches.length * 50 + 2 : 0), best = [{ cost: 0, rows: [] }];
     rooms.forEach((_, end) => {
       let sum = 0, wide = 0;
       for (let from = end; from >= 0; from -= 1) {
@@ -273,9 +274,77 @@ class PictureBookCard extends HTMLElement {
       name: r.name, label: 'Open ' + r.name, on, lit, heat: !!ac.heat, cool: !!ac.cool, temp: Number.isFinite(warm) ? Math.round(warm) + '°' : '', music,
       cls: `room k-${this.colors[i]} c-${this.curtain(r)}${on ? ' on' : ''}${fans.length ? ' fan-on' : ''}${tvs.length ? ' tv-on' : ''}${tvs.length && tvs.every((x) => ['paused', 'idle'].includes(this.val(x.id))) ? ' tv-still' : ''}${music ? ' playing' : ''}${this.gliding(r) ? ' gliding' : ''}${ac.moving || ''}${pane.cls}`,
       pace: this.pace(r, lit, fans) + pane.vars, pills: this.pills(r), enter: () => this.go(r.key),
-      bulbCls: on ? 'sw up' : 'sw', bulbLabel: r.name + ' lights', bulb: () => (on ? this.setLights(lit.map((l) => l.id), false) : this.setLights(r.entry, true)),
-      fanOn: fans.length > 0, fanCls: fans.length ? 'sw fan-sw up' : 'sw fan-sw', fanLabel: r.name + ' fan', fanFlip: () => (fans.length ? fans.forEach((f) => this.setFan(f, 0)) : r.fans.forEach((f) => this.setFan(f, true))),
+      bulb: () => this.flipLights(r, lit), sw: r.switches.map((s) => this.button(r, s, lit, fans)),
     };
+  }
+  flipLights(r, lit) { if (lit.length) this.setLights(lit.map((l) => l.id), false); else this.setLights(r.entry, true); }
+  flipFans(r, fans) { if (fans.length) fans.forEach((f) => this.setFan(f, 0)); else r.fans.forEach((f) => this.setFan(f, true)); }
+
+  /* ---- the switches of a room, with what a tap and a hold do ---- */
+  button(r, s, lit, fans) {
+    let { tap, entity } = s, up, label = s.name, own;
+    if (s.type === 'bulb') { up = lit.length > 0; label = label || r.name + ' lights'; own = () => this.flipLights(r, lit); }
+    else if (s.type === 'fan') { up = fans.length > 0; label = label || r.name + ' fan'; own = () => this.flipFans(r, fans); }
+    else {
+      label = label || (entity && this.att(entity, 'friendly_name')) || entity || `${r.name} ${s.icon.replace('mdi:', '')}`;
+      if (!tap && entity) tap = { action: 'more-info' };
+    }
+    /* A button shows its own entity, or the one that it toggles. On the bulb and the fan only a tap changes what they show. */
+    const toggled = (a) => a && a.action === 'toggle' && a.entity, shown = entity || toggled(tap) || (!own && toggled(s.hold));
+    if (shown) up = this.active(shown);
+    if (entity) { if (own) own = () => this.toggle(s.entity); }
+    else if (s.type === 'bulb') entity = (lit[0] || {}).id || r.entry[0];
+    else if (s.type === 'fan') entity = (fans[0] || r.fans[0] || {}).id;
+    /* On the bulb and the fan, "toggle" does what the button always does, to all of the room. */
+    const run = (a) => (a.action === 'none' ? null : own && a.action === 'toggle' && !a.entity ? own : () => this.act(a, entity));
+    const click = tap ? run(tap) : own, hold = s.hold ? run(s.hold) : null;
+    const icon = s.icon || s.type, mdi = icon.startsWith('mdi:');
+    return {
+      label, path: mdi ? '' : ICON[icon], mdi: mdi ? icon : '', pressed: (tap ? tap.action === 'toggle' : own) ? up : undefined,
+      cls: `sw${s.type === 'fan' ? ' fan-sw' : ''}${up ? ' up' : ''}${shown && this.val(shown) === 'unavailable' ? ' gone' : ''}`,
+      /* A keyboard cannot hold, so on a button without a tap it does what a hold does. */
+      click: (e) => { if (e.detail && this.held === e.currentTarget) return; const go = click || (!e.detail && hold); if (go) go(); },
+      down: (e) => this.press(e, hold), move: (e) => this.slide(e), up: (e) => this.release(e), cancel: (e) => this.drop(e), menu: (e) => { if (hold) e.preventDefault(); },
+    };
+  }
+  active(id) {
+    if (/^(light|fan)\./.test(id)) return this.isOn(id);
+    return ['on', 'open', 'opening', 'cleaning', 'returning', 'playing', 'unlocked', 'heat', 'cool', 'heat_cool', 'auto', 'dry', 'fan_only'].includes(this.val(id));
+  }
+  press(e, hold) {
+    /* A second finger does not disturb the first. */
+    if (!e.isPrimary) return;
+    this.letGo(); this.held = null; if (!hold || e.button) return;
+    const el = e.currentTarget, p = { el, hold, id: e.pointerId, x: e.clientX, y: e.clientY };
+    p.timer = setTimeout(() => { p.long = true; el.setAttribute('data-held', ''); }, 500); this.pressing = p;
+  }
+  /* A finger that moves away wants to scroll, or has changed its mind. Then it is no tap either. */
+  slide(e) { const p = this.pressing; if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) > 10) this.drop(e); }
+  drop(e) { const p = this.pressing; if (p && e.pointerId === p.id) { this.letGo(); this.held = p.el; } }
+  letGo() { const p = this.pressing; if (!p) return; this.pressing = null; clearTimeout(p.timer); p.el.removeAttribute('data-held'); }
+  /* The hold runs when the finger lifts, and the click that may follow is not also a tap. */
+  release(e) { const p = this.pressing; if (!p || e.pointerId !== p.id) return; this.letGo(); if (p.long) { this.held = p.el; p.hold(); } }
+  act(a, entity) {
+    const id = a.entity || entity, fire = (name, detail) => this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }));
+    if (a.action === 'more-info') { if (id) fire('hass-more-info', { entityId: id }); }
+    else if (a.action === 'navigate') this.launch(a.navigation_path);
+    else if (a.action === 'toggle') this.toggle(id);
+    else if (a.action === 'perform-action') this.perform(a);
+    else if (a.action === 'fire-dom-event') fire('ll-custom', a);
+  }
+  toggle(id) {
+    if (this.away(id)) return;
+    if (id.startsWith('light.')) this.setLights([id], !this.isOn(id));
+    else if (id.startsWith('fan.')) this.setFan({ id }, this.isOn(id) ? 0 : true);
+    else this.call('homeassistant', 'toggle', id);
+  }
+  /* An action from the YAML. A button or a scene that was never used is "unknown", and must still work. */
+  async perform(a) {
+    const [domain, service] = a.perform_action.split('.'), asked = [].concat((a.target || {}).entity_id || []), ids = asked.filter((id) => this.val(id) !== 'unavailable');
+    if (asked.length && !ids.length) return;
+    try { await this._hass.callService(domain, service, a.data || {}, asked.length ? { entity_id: ids } : undefined); } catch (e) {
+      console.error('picturebook-card', a.perform_action, ids, e); this.tell('That did not work. Please try again.');
+    }
   }
   page(r, v, i) {
     const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r);

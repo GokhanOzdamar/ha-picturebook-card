@@ -18,6 +18,51 @@ const THEMES = ['auto', 'device'];
 /* A place inside this Home Assistant: "#name" for a pop-up, or "/dashboard/view". */
 const isPath = (x) => typeof x === 'string' && /^(#|\/(?!\/))\S+$/.test(x);
 
+/* How many switches fit a room of each size. */
+const LIMIT = { small: 2, medium: 3, large: 4 };
+export const SWITCH_ICONS = ['bulb', 'fan', 'vacuum', 'power', 'play', 'pause', 'note', 'heat', 'cool', 'auto', 'dry', 'dock', 'lamp', 'spot', 'strip', 'wall', 'ceiling', 'track'];
+/* What an action of each kind can have. An option that the card does not know, such as "confirmation", must not be passed over in silence. */
+const ACTIONS = { none: [], toggle: ['entity'], 'more-info': ['entity'], navigate: ['navigation_path'], 'perform-action': ['perform_action', 'target', 'data'], 'fire-dom-event': null };
+
+const plain = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+const unknown = (x, known) => Object.keys(x).find((k) => !known.includes(k));
+const isEntity = (x) => typeof x === 'string' && /^[a-z0-9_]+\.[a-z0-9_]+$/.test(x);
+
+function readAction(a, where) {
+  if (a === undefined) return undefined;
+  if (!plain(a) || !Object.hasOwn(ACTIONS, a.action)) throw new Error(`${where} needs "action", one of: ${Object.keys(ACTIONS).join(', ')}.`);
+  /* "fire-dom-event" takes any option, but nothing here asks before it runs. */
+  const odd = ACTIONS[a.action] ? unknown(a, ['action', ...ACTIONS[a.action]]) : 'confirmation' in a && 'confirmation';
+  if (odd) throw new Error(`${where}: "${odd}" is not supported with "${a.action}".`);
+  if (a.entity !== undefined && !isEntity(a.entity)) throw new Error(`${where}: "entity" must be an entity, for example "light.desk".`);
+  if (a.action === 'navigate' && !isPath(a.navigation_path)) throw new Error(`${where}: "navigation_path" must be "#popup" or "/dashboard/view".`);
+  if (a.action === 'perform-action') {
+    if (!isEntity(a.perform_action)) throw new Error(`${where}: "perform_action" must be a Home Assistant action, for example "vacuum.start".`);
+    /* Only entities as a target, so that the card can leave out the unavailable ones. */
+    if (a.target !== undefined && (!plain(a.target) || unknown(a.target, ['entity_id']) || !list(a.target.entity_id).length || !list(a.target.entity_id).every(isEntity))) throw new Error(`${where}: "target" takes "entity_id" only.`);
+    if (a.data !== undefined && (!plain(a.data) || ['entity_id', 'device_id', 'area_id', 'floor_id', 'label_id'].some((k) => k in a.data))) throw new Error(`${where}: "data" must be a list of options, with the entities under "target".`);
+  }
+  return a;
+}
+
+/* A switch is "bulb", "fan", one of those with other actions, or your own button. */
+function readSwitch(x, room) {
+  const s = typeof x === 'string' ? { type: x } : x, where = `A switch of room "${room}"`;
+  if (!plain(s)) throw new Error(`${where} must be "bulb", "fan" or a list of options.`);
+  const odd = unknown(s, ['type', 'icon', 'name', 'entity', 'tap_action', 'hold_action']);
+  if (odd) throw new Error(`${where}: "${odd}" is not known.`);
+  if (s.type !== undefined && !['bulb', 'fan'].includes(s.type)) throw new Error(`${where}: type "${s.type}" is not known. Use "bulb" or "fan", or leave "type" out.`);
+  if (s.icon !== undefined && !SWITCH_ICONS.includes(s.icon) && !/^mdi:[a-z0-9-]+$/.test(s.icon)) throw new Error(`${where}: icon "${s.icon}" is not known. Use "mdi:name", or one of: ${SWITCH_ICONS.join(', ')}.`);
+  if (s.entity !== undefined && !isEntity(s.entity)) throw new Error(`${where}: "entity" must be an entity, for example "light.desk".`);
+  const tap = readAction(s.tap_action, `"tap_action" of a switch of room "${room}"`), hold = readAction(s.hold_action, `"hold_action" of a switch of room "${room}"`);
+  if (!s.type) {
+    if (!s.icon) throw new Error(`${where} needs "icon", or "type".`);
+    if (!s.entity && !tap && !hold) throw new Error(`${where} does nothing. Give it "entity", "tap_action" or "hold_action".`);
+    if ([tap, hold].some((a) => a && ['toggle', 'more-info'].includes(a.action) && !a.entity && !s.entity)) throw new Error(`${where} needs "entity" for "toggle" and "more-info".`);
+  }
+  return { type: s.type, icon: s.icon, name: s.name === undefined ? '' : String(s.name), entity: s.entity, tap, hold };
+}
+
 const list = (x) => (x === undefined || x === null ? [] : Array.isArray(x) ? x : [x]);
 const slug = (x) => String(x).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_|_$/g, '');
 const title = (key) => key.replace(/[_-]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
@@ -57,7 +102,10 @@ export function readConfig(config, colors) {
     if (o.color && !colors.includes(o.color)) throw new Error(`Color "${o.color}" for room "${key}" is not known. Use one of: ${colors.join(', ')}.`);
     if (o.size && !SIZES[o.size]) throw new Error(`Size "${o.size}" for room "${key}" is not known. Use one of: ${Object.keys(SIZES).join(', ')}.`);
     if (o.window !== undefined && typeof o.window !== 'boolean') throw new Error(`"window" for room "${key}" must be true or false.`);
-    return { key, picture, color: o.color, grow: SIZES[o.size || 'medium'], area: o.area, name: o.name, noWindow: o.window === false, entry: list(o.entry), hide: list(o.hide) };
+    if (o.switches !== undefined && !Array.isArray(o.switches)) throw new Error(`"switches" for room "${key}" must be a list, for example "[bulb, fan]".`);
+    const switches = (o.switches || ['fan', 'bulb']).map((x) => readSwitch(x, key)), most = LIMIT[o.size || 'medium'];
+    if (switches.length > most) throw new Error(`Room "${key}" has ${switches.length} switches. A ${o.size || 'medium'} room takes ${most} at most.`);
+    return { key, picture, color: o.color, grow: SIZES[o.size || 'medium'], area: o.area, name: o.name, noWindow: o.window === false, entry: list(o.entry), hide: list(o.hide), switches };
   });
   return { rooms, rows, layout: c.layout || 'auto', theme: c.theme || 'auto', weather: c.weather, weatherTap: c.weather_tap, dateTap: c.date_tap, calendars, agenda, calendarCard: card };
 }
@@ -127,8 +175,10 @@ export function findRooms(hass, config) {
     const media = of('media_player').map((id) => ({ ...named(id, 'Speaker'), volume: can(state(id), 4), tv: attr(id).device_class === 'tv' || (!attr(id).device_class && /(^|\W)(tv|television)(\W|$)/i.test(nameOf(hass, id, area, ''))) }));
     const vacuums = of('vacuum').map((id) => named(id, 'Vacuum'));
     const warm = (area && area.temperature_entity_id) || of('sensor').find((id) => attr(id).device_class === 'temperature');
+    /* The bulb and the fan show only when the room, or the YAML, has something for them. */
+    const switches = room.switches.filter((s) => !s.type || s.entity || (s.tap && s.tap.entity) || (s.type === 'bulb' ? lights : fans).length);
     return {
-      key: room.key, picture: room.picture, grow: room.grow, noWindow: room.noWindow, area: area ? area.area_id : null, name: room.name || (area && area.name) || title(room.key),
+      switches, key: room.key, picture: room.picture, grow: room.grow, noWindow: room.noWindow, area: area ? area.area_id : null, name: room.name || (area && area.name) || title(room.key),
       lights, entry, fans, acs, curtains, blinds, vacuums, tvs: media.filter((m) => m.tv), speakers: media.filter((m) => !m.tv), temperature: warm && state(warm) ? warm : null,
     };
   });
@@ -136,6 +186,6 @@ export function findRooms(hass, config) {
 
 /* Every entity that can change the picture. */
 export const watched = (rooms) => [...new Set(rooms.flatMap((r) => [
-  ...[r.lights, r.fans, r.acs, r.tvs, r.speakers, r.vacuums].flat().map((x) => x.id), ...r.entry,
+  ...[r.lights, r.fans, r.acs, r.tvs, r.speakers, r.vacuums].flat().map((x) => x.id), ...r.entry, ...r.switches.flatMap((s) => [s.entity, s.tap && s.tap.entity, s.hold && s.hold.entity]).filter(Boolean),
   ...(r.curtains ? [...r.curtains.main, ...r.curtains.sheer] : []), ...r.blinds, ...(r.temperature ? [r.temperature] : []),
 ]))];
