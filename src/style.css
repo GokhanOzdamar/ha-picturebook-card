@@ -13,10 +13,13 @@ i{font-style:normal}
 /* ---- colors ---- */
 .day{--sky:#D9E4E1;--ground:#E2D3B8;--hill:#E8DCC5;--paper:#FCF9F3;--text:#2A221B;--quiet:#5A4E41;--tile:#EDE4D6;--card:#F3ECE0;--inner:#E1D3BD;--sel:#6A5946;--selText:#FFF;--faint:rgba(42,34,27,.09);--q1:#FFFDF8;--q2:#A8967A;--qs:#A9CBD4}
 .night{--sky:#1B2233;--ground:#2B2E3C;--hill:#242838;--paper:#0F1117;--text:#F3EEE6;--quiet:#B4B7C2;--tile:#262A36;--card:#1A1D26;--inner:#343A4B;--sel:#D3D7E3;--selText:#12141B;--faint:rgba(243,238,230,.13);--q1:#D9DCE6;--q2:#868DA3;--qs:#31406A}
-/* No light on: dark, day and night, but you can still read it. */
-.room:not(.on){--wall:#2C3140;--dark:#4A5165;--light:#575E74;--main:#5F667C;--pop:#50576C;--floor:#373D4D;--ink:#D0D3DD;--glass:#394770;--cloth:#6A7188;--fold:#4A5165;--leaf:#4A5165}
-.day .room.on{--ink:#22150C;--glass:#C9DEE2;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
-.night .room.on{--ink:#22150C;--glass:#27314C;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
+/* Room colors follow the sun (.sun-*), not the theme. No light on at night: dark, but you can still read it. */
+.room:not(.on){--wall:#2C3140;--dark:#4A5165;--light:#575E74;--main:#5F667C;--pop:#50576C;--floor:#373D4D;--ink:#D0D3DD;--glass:#394770;--cloth:#6A7188;--fold:#4A5165;--leaf:#4A5165;--chip:rgba(255,255,255,.14);--chip-ink:#DADCE5;--hot:#FFA277;--cold:#A6DAF5;--knob:var(--room);--knob-ink:#22150C}
+/* No light on, sun up: pale. The wall and floor colors come from colors.js. */
+.home:not(.sun-night) .room:not(.on){--ink:#3E342B;--glass:#C9DEE2;--cloth:#FFFDF7;--chip:rgba(255,253,247,.62);--chip-ink:#4A3E33;--hot:#8E2F10;--cold:#0F567B;--knob:var(--deep);--knob-ink:#FFFDF7}
+.home.sun-evening .room:not(.on){--ink:#1C1212;--chip-ink:#1C1212;--hot:#561704;--cold:#06304A}
+.room.on{--ink:#22150C;--glass:#C9DEE2;--cloth:var(--light);--fold:var(--floor);--leaf:#3F7A55}
+.sun-night .room.on{--glass:#27314C}
 
 /* ---- one drawing ---- */
 .art{position:absolute;left:50%;bottom:0;width:min(100cqw,calc(100cqh*var(--r)));aspect-ratio:var(--r);transform:translateX(-50%)}
@@ -51,7 +54,7 @@ i{font-style:normal}
 .blur{opacity:0}
 .fan-on .blur{opacity:.22}
 /* A fan that runs in a dark room keeps the room's color, so you can see it. */
-.fan-on:not(.on) .fan,.fan-on:not(.on) .blades{--dark:var(--room)}
+.fan-on:not(.on) .fan,.fan-on:not(.on) .blades{--dark:var(--knob)}
 .layer{position:absolute;display:block;pointer-events:none}
 .layer svg{display:block;width:100%;height:100%;overflow:visible}
 .copy{position:absolute;top:0;width:100%;height:100%}
@@ -178,7 +181,7 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .chip.hot{background:#A64522}.chip.cold{background:#2A5F7C}
 .waves i{position:absolute;left:0;top:32px;width:30px;opacity:0;color:#8E2F10}
 .cold .waves i{color:#0F567B}
-.room:not(.on) .hot .waves i{color:#FFA277}.room:not(.on) .cold .waves i{color:#A6DAF5}
+.room:not(.on) .hot .waves i{color:var(--hot)}.room:not(.on) .cold .waves i{color:var(--cold)}
 .waves svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 .notes{position:relative;flex:none;display:flex}
 .notes .icon+.icon{position:absolute;opacity:0;right:12px;top:4px}
@@ -188,7 +191,7 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 /* A narrow room has no space for a robot's word; the lit, turning icon still says that it works. */
 @container (max-width:150px){.pill.busy span,.pill.bad span{display:none}.status .pill{padding:0 5px;border-radius:11px}}
 .pill{display:flex;flex:none;align-items:center;gap:5px;height:36px;padding:0 8px;border-radius:13px;font-size:14px;font-weight:600;white-space:nowrap;background:rgba(255,253,247,.62);color:#4A3E33}
-.room:not(.on) .pill{background:rgba(255,255,255,.14);color:#DADCE5}
+.room:not(.on) .pill{background:var(--chip);color:var(--chip-ink)}
 .room.on .pill{background:rgba(255,255,255,.28);color:#22150C}
 .room .pill.busy{background:#FFDF80;color:#22150C}
 .room .pill.bad{background:#A64522;color:#FFF}
@@ -196,11 +199,11 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 @media (prefers-reduced-motion:no-preference){.pill.busy svg{animation:roll 3s linear infinite}}
 @keyframes roll{to{transform:rotate(360deg)}}
 .sw{width:58px;height:52px;padding:5px 4px}
-.sw>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:13px;background:rgba(255,255,255,.14);color:#DADCE5}
+.sw>span{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:13px;background:var(--chip);color:var(--chip-ink)}
 .room.on .sw>span{background:rgba(255,255,255,.28);color:#22150C}
-.room:not(.on) .sw.up>span{background:var(--room);color:#22150C}
-.day .room.on .sw.up>span{background:#FFDF80;color:#22150C}
-.night .room.on .sw.up>span{background:#FFF6D6;color:#22150C}
+.room:not(.on) .sw.up>span{background:var(--knob);color:var(--knob-ink)}
+.room.on .sw.up>span{background:#FFDF80;color:#22150C}
+.sun-night .room.on .sw.up>span{background:#FFF6D6;color:#22150C}
 .toast{position:fixed;z-index:5;left:50%;bottom:96px;translate:-50% 0;padding:18px 26px;border-radius:26px;background:var(--text);color:var(--paper);font-size:17px;font-weight:600;white-space:nowrap}
 
 /* ---- room page ---- */
@@ -211,7 +214,7 @@ header .agenda .warn{color:#9A3D1C;font-size:13px;line-height:17px;white-space:n
 .bar .temp{margin-left:auto;font-size:20px}
 .back{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:var(--faint)}
 .hero .back{background:rgba(255,255,255,.3)}
-.page:not(.on) .hero .back{background:rgba(255,255,255,.14)}
+.page:not(.on) .hero .back{background:var(--chip)}
 .low{display:none}
 .scene{position:relative;height:150px;overflow:hidden;container-type:size}
 .scene .art{width:min(100cqw,calc(116cqh*var(--r)));transform:translate(-50%,13.77%)}
@@ -442,6 +445,8 @@ header .agenda .when b,header .agenda .when span{overflow:hidden;text-overflow:e
 .wall .all b{font-size:22px}
 .wall .all span{margin:0;font-size:16px;line-height:19px;text-align:center}
 .wall .turn-off{background:rgba(255,255,255,.3)}
+/* A pale wall needs an edge around the pale yellow button. */
+.home.wall:not(.sun-night) .page:not(.on) .turn-on{box-shadow:0 0 0 4px #FFFDF7}
 .wall .body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:20px 24px 44px;gap:16px}
 .wall .lights{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;flex:1 0 auto}
 .wall .lights .t{min-height:110px;border-radius:24px;font-size:17px;line-height:20px;gap:9px}

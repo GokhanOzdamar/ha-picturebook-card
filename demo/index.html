@@ -2,7 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Picturebook Card: test homes</title>
 <style>body{margin:0}</style></head><body>
 <!-- Options: ?home=4 | 5 | 8 | 14, &layout=wall | phone | computer, &night=1 (for the wall), &room=kitchen, &lights=off,
-     &extras=1 (forecast and calendar pages, and the next events), &weather=rainy, &cover=50 (every curtain and blind) -->
+     &extras=1 (forecast and calendar pages, and the next events), &weather=rainy, &cover=50 (every curtain and blind),
+     &sun=dawn | morning | noon | evening | night -->
 <script src="../dist/ha-picturebook-card.js"></script>
 <script type="module">
 import { fakeHome, CALENDARS } from './fake-ha.js';
@@ -13,6 +14,7 @@ if (q.get('cover')) Object.keys(home.states).forEach((id) => { if (id.startsWith
 const extras = q.get('extras') === '1' ? { weather_tap: 'full', date_tap: 'full', calendars: CALENDARS } : {};
 if (extras.calendars) CALENDARS.forEach((c) => home.put(c.entity, 'off', { friendly_name: c.entity.split('.')[1].replace(/^./, (x) => x.toUpperCase()) }));
 const card = document.createElement('picturebook-card');
+if (q.get('sun')) { const [elevation, rising] = { dawn: [2, true], morning: [15, true], noon: [40, true], evening: [2, false], night: [-20, false] }[q.get('sun')]; home.put('sun.sun', elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, rising }); }
 card.setConfig({ type: 'custom:picturebook-card', ...home.config, ...extras, ...(q.get('layout') ? { layout: q.get('layout') } : {}) });
 const push = () => { card.hass = home.hass(); }; home.onChange(push); push(); document.body.append(card);
 if (q.get('room')) setTimeout(() => card.go(q.get('room')), 100);

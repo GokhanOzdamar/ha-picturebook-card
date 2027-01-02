@@ -6,6 +6,7 @@ import { mount } from './template';
 import { makePanel, panelPlan } from './panel';
 import { makeAgenda } from './agenda';
 import { skyIcon, conditionWord } from './sky';
+import { sunStep } from './time';
 import { STYLE, FONT, VERSION } from './assets';
 
 const AWAY = ['unavailable', 'unknown'];
@@ -347,7 +348,7 @@ class PictureBookCard extends HTMLElement {
     if (at >= 0) out.o = this.page(this.rooms[at], out['r' + at], at);
     out.full = at >= 0;
     const rich = this.config.weatherTap || this.config.dateTap || this.config.agenda.length;
-    out.cls = `home ${this.look} ${night ? 'night' : 'day'}${out.full ? ' away' : ''}${rich ? ' rich' : ''}${out.agenda ? ' has-agenda' : ''}`;
+    out.cls = `home ${this.look} ${night ? 'night' : 'day'} sun-${sunStep(h.states['sun.sun'], night)}${out.full ? ' away' : ''}${rich ? ' rich' : ''}${out.agenda ? ' has-agenda' : ''}`;
     return out;
   }
 }

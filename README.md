@@ -10,7 +10,8 @@ Your home as a picture book, on your Home Assistant dashboard. No floor plan and
 - A window shows whether it is open. Covers of the type `curtain` are curtains. Covers of the type `blind`, `shade` or `shutter` are a roller blind that comes down as far as the cover is closed. A window with only a blind has no curtains. The room page opens and closes a blind, and sets it half way if the cover supports a position. Light comes in through an open window: daylight while the sun is up, moonlight after it sets. A room with no curtain or blind has a plain window with four panes, which shows only day or night. A drawing without a window gets one when its room has a cover. The position in words is on the room page.
 - A robot vacuum shows when it cleans, and you can start, pause and dock it on the room page.
 - Touch a room to open it. The small bulb button works like the switch by the door.
-- Color means which room. Glow means that a light is on. A room with no light on is dark, by day and by night.
+- Color means which room. Glow means that a light is on. A lit room has its full color. A room with no light on is pale while the sun is up, and dark after it sets.
+- The pale colors follow the sun on every screen, also where the page follows the theme: rosy at dawn, warm in the morning, clearest at midday and dusky in the evening. The card reads the height of the sun from `sun.sun`.
 - A thing moves only while it is on.
 - It has a layout for a wall panel, a phone and a computer, for 4 rooms or for 14. On a computer an open room fills the card, like on the wall; in a window narrower than 960 pixels it looks like on a phone.
 - The clock shows 12 or 24 hours as your Home Assistant profile says. If the profile does not say, it does what the browser language does.
@@ -65,7 +66,7 @@ Each name in `rows` is an area. Under `rooms`, give options only to the rooms th
 | --- | --- |
 | `layout` | auto, wall, phone, computer |
 | `weather` | The weather entity. Without it, the card uses the first one |
-| `theme` | auto (the wall follows the sun), device (always follows the light or dark theme of the device) |
+| `theme` | auto (the wall follows the sun), device (always follows the light or dark theme of the device). The room colors follow the sun with both |
 | `weather_tap` | A tap on the weather opens this: `full` for a forecast page in the card, `more-info` for the forecast dialog of Home Assistant, `#name` for a pop-up, or `/dashboard/view`. With it, a tap on the weather in the header opens it |
 | `date_tap` | A tap on the date opens this: `full` for a calendar page in the card, `#name` for a pop-up, or `/dashboard/view`. With it, the phone and computer layouts show the date too |
 | `calendars` | Calendars for the next events on the home page and for the calendar page, for example `[calendar.family]`. See below. Without it there is no list of events, and the calendar page shows all calendars that are not hidden |

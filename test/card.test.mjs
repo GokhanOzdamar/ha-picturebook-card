@@ -147,14 +147,32 @@ test('on a computer all controls of a room fit without a scroll', { skip }, asyn
     await page.close();
   }
 });
-test('a room with no light on is dark by day, and a lit one is not', { skip }, async () => {
+test('a room with no light on is pale by day and dark by night, and a lit one has its own color', { skip }, async () => {
   const { page } = await open(8, 'computer', '&layout=computer&lights=off');
-  const look = () => page.evaluate(() => { const r = card.shadowRoot, room = [...r.querySelectorAll('.room')].find((x) => x.querySelector('.name').textContent === 'Kitchen'), css = (e, n) => getComputedStyle(e).getPropertyValue(n).trim(); return { day: !!r.querySelector('.home.day'), wall: css(room, '--wall'), glass: css(room, '--glass'), fan: getComputedStyle(r.querySelector('.room:not(.on) .sw.up>span') || room).color }; });
-  let s = await look(); assert.equal(s.day, true); assert.equal(s.wall, '#2C3140');
+  const css = (room, name) => page.evaluate(([room, name]) => {
+    const r = [...card.shadowRoot.querySelectorAll('.room')].find((x) => x.querySelector('.name').textContent === room);
+    return getComputedStyle(r).getPropertyValue(name).trim();
+  }, [room, name]);
+  const sun = async (elevation, rising) => { await page.evaluate(([elevation, rising]) => { home.put('sun.sun', elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, rising }); push(); }, [elevation, rising]); await page.waitForTimeout(100); };
+  /* Dawn, morning, midday, evening: four different pale walls. Then night. */
+  const walls = [];
+  for (const [elevation, rising] of [[-6, true], [6, true], [25, true], [10, false], [-7, false]]) { await sun(elevation, rising); walls.push(await css('Kitchen', '--wall')); }
+  assert.equal(new Set(walls).size, 5); assert.equal(walls[4], '#2C3140');
+  await sun(11, false); assert.equal(await css('Kitchen', '--wall'), walls[2]);
   await page.evaluate(() => { home.put('light.kitchen_pendant', 'on'); home.put('fan.living_room_ceiling_fan', 'on'); push(); }); await page.waitForTimeout(100);
-  s = await look(); assert.notEqual(s.wall, '#2C3140'); assert.equal(s.glass, '#C9DEE2'); assert.equal(s.fan, 'rgb(34, 21, 12)');
+  const day = await css('Kitchen', '--wall'); assert.ok(!walls.includes(day)); assert.equal(await css('Kitchen', '--glass'), '#C9DEE2');
+  const fan = () => page.evaluate(() => getComputedStyle(card.shadowRoot.querySelector('.room:not(.on) .sw.up>span')).color);
+  assert.equal(await fan(), 'rgb(255, 253, 247)');
+  /* A running fan in a pale room has the deep color, not the bright one of a lit wall. */
+  assert.ok(await page.evaluate(() => { const blades = card.shadowRoot.querySelector('.room.fan-on:not(.on) .blades'), css = getComputedStyle(blades); return css.getPropertyValue('--dark').trim() === css.getPropertyValue('--deep').trim(); }));
+  await sun(-20, false); assert.notEqual(await css('Kitchen', '--wall'), day); assert.equal(await css('Kitchen', '--glass'), '#27314C'); assert.equal(await fan(), 'rgb(34, 21, 12)');
   await page.evaluate(() => card.go('bedroom')); await page.waitForTimeout(100);
   assert.equal(await page.evaluate(() => getComputedStyle(card.shadowRoot.querySelector('.page')).getPropertyValue('--wall').trim()), '#2C3140');
+  await page.close();
+});
+test('room colors follow the sun also where the page follows the dark theme', { skip }, async () => {
+  const { page } = await open(8, 'phone', '&layout=phone&lights=off&sun=noon', { colorScheme: 'dark' });
+  assert.deepEqual(await page.evaluate(() => { const home = card.shadowRoot.querySelector('.home'); return [home.classList.contains('night'), home.classList.contains('sun-noon'), getComputedStyle(card.shadowRoot.querySelector('.room')).getPropertyValue('--wall').trim() === '#2C3140']; }), [true, true, false]);
   await page.close();
 });
 test('the clock follows the browser unless the Home Assistant profile says 12 or 24', { skip }, async () => {

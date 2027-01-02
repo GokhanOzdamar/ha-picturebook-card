@@ -2,11 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readConfig, findRooms, giveColors, guessPicture, PICTURES } from '../src/home.js';
 import { COLORS } from '../src/colors.js';
+import { sunStep } from '../src/time.js';
 import { HOMES } from '../demo/homes.js';
 import { fakeHome } from '../demo/fake-ha.js';
 
 const names = Object.keys(COLORS), read = (c) => readConfig(c, names);
 const rooms = (size, change) => { const h = fakeHome(size); if (change) change(h); return Object.fromEntries(findRooms(h.hass(), read(h.config)).map((r) => [r.key, r])); };
+
+test('the step of the day comes from the height of the sun, and from the theme without one', () => {
+  const at = (elevation, rising) => sunStep({ state: elevation > 0 ? 'above_horizon' : 'below_horizon', attributes: { elevation, rising } }, false);
+  assert.deepEqual([-6.1, -6, 5.9, 6, 24.9, 25].map((e) => at(e, true)), ['night', 'dawn', 'dawn', 'morning', 'morning', 'noon']);
+  assert.deepEqual([10.1, 10, -6, -6.1].map((e) => at(e, false)), ['noon', 'evening', 'evening', 'night']);
+  for (const sun of [undefined, { state: 'unavailable', attributes: {} }, { state: 'unknown', attributes: {} }]) assert.deepEqual([sunStep(sun, true), sunStep(sun, false)], ['night', 'noon']);
+  assert.equal(sunStep({ state: 'below_horizon', attributes: {} }, false), 'night');
+});
 
 test('each invented home has its number of rooms, and each room finds its area', () => {
   for (const size of Object.keys(HOMES)) { const r = Object.values(rooms(size)); assert.equal(r.length, +size); assert.ok(r.every((x) => x.area && x.lights.length)); }

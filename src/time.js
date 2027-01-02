@@ -19,3 +19,13 @@ export function clockOf(hass) {
 
 /* How many days from one day key to another. */
 export const daysApart = (from, to) => Math.round((Date.parse(to + 'T00:00:00Z') - Date.parse(from + 'T00:00:00Z')) / 86400000);
+
+/* The step of the day, from the height of the sun in degrees. Without a sun, the theme decides. */
+export function sunStep(sun, dark) {
+  if (!sun || sun.state === 'unavailable' || sun.state === 'unknown') return dark ? 'night' : 'noon';
+  const { elevation: up, rising } = sun.attributes || {};
+  if (typeof up !== 'number') return sun.state === 'below_horizon' ? 'night' : 'noon';
+  if (up < -6) return 'night';
+  if (rising) return up < 6 ? 'dawn' : up < 25 ? 'morning' : 'noon';
+  return up <= 10 ? 'evening' : 'noon';
+}
