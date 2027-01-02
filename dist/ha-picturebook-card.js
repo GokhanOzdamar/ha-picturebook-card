@@ -130,7 +130,7 @@ DRAWINGS.bathroom = {
     <ellipse cx="40" cy="104" rx="17" ry="23" class="light"/>
     <rect x="28" y="62" width="24" height="8" rx="4" class="lamp"/>
     [[coverwindow 68 96 32 58]]
-    [[speaker 110 126]]
+    [[speaker 108 126 1]]
     <path d="M104 176V84q0-14-14-14h-4" class="line"/>
     <rect x="74" y="66" width="18" height="8" rx="3" class="dark"/>
     <path d="M76 80v6M83 82v7M90 80v6" class="line"/>
@@ -196,6 +196,7 @@ DRAWINGS.garage = {
   color: 'orange',
   art: `
     [[fan 118]]
+    <g transform="translate(2 40) scale(.82)">
     <rect x="12" y="78" width="212" height="144" rx="5" class="dark"/>
     <rect x="18" y="84" width="200" height="138" rx="3" class="light"/>
     <rect x="18" y="104" width="200" height="2.5" class="tint"/>
@@ -204,9 +205,6 @@ DRAWINGS.garage = {
     <rect x="18" y="164" width="200" height="2.5" class="tint"/>
     <rect x="18" y="184" width="200" height="2.5" class="tint"/>
     <rect x="18" y="204" width="200" height="2.5" class="tint"/>
-    [[coverwindow 78 82 80 36]]
-    [[glow 118 112 54]]
-    <path d="M106 60h24l7 12h-38z" class="lamp"/>
     <path d="M30 206q-8 0-8-9v-13q0-12 13-15l22-5 26-27q7-7 17-7h44q11 0 17 8l22 26 18 4q13 3 13 15v14q0 9-8 9z" class="main"/>
     <path d="M72 163l19-20q4-4 10-4h14v24zM123 139h20q7 0 11 5l16 19h-47z" class="glass"/>
     <rect x="198" y="176" width="14" height="8" rx="3" class="pop"/>
@@ -215,7 +213,11 @@ DRAWINGS.garage = {
     <circle cx="64" cy="206" r="7" class="light"/>
     <circle cx="170" cy="206" r="17" class="dark"/>
     <circle cx="170" cy="206" r="7" class="light"/>
-    [[speaker 190 100]]
+    </g>
+    [[glow 99 112 54]]
+    <path d="M87 60h24l7 12h-38z" class="lamp"/>
+    [[coverwindow 194 104 34 40]]
+    [[speaker 201 160 1]]
   `,
 };
 DRAWINGS.garden = {
@@ -243,7 +245,6 @@ DRAWINGS.garden = {
     <circle cx="84" cy="69" r="5" class="lamp"/>
     [[glow 112 69 15]]
     <circle cx="112" cy="69" r="5" class="lamp"/>
-    [[coverwindow 38 88 52 48]]
     <path d="M42 200q-28-20-24-56 20 10 24 36 0-32 22-46 6 28-12 66z" class="plant"/>
     <rect x="28" y="198" width="32" height="30" rx="4" class="main"/>
     <path d="M98 204q-16-10-12-28 12 6 14 18 4-18 14-22 4 18-8 32z" class="plant"/>
@@ -392,7 +393,7 @@ DRAWINGS.kids = {
     <rect x="232" y="164" width="14" height="14" rx="2" class="light"/>
     <rect x="224" y="150" width="14" height="14" rx="2" class="pop"/>
     <path d="M224 150l7-10 7 10z" class="main"/>
-    [[speaker 248 148]]
+    [[speaker 118 52 1]]
     [[glow 192 160 40]]
     <rect x="184" y="174" width="16" height="4" rx="2" class="dark"/>
     <path d="M198 145a16 16 0 1 0 4 25 14 14 0 0 1-4-25z" class="lamp"/>
@@ -454,7 +455,7 @@ DRAWINGS.laundry = {
     <circle cx="190" cy="142" r="4" class="dark"/>
     <circle cx="157" cy="184" r="30" class="dark"/>
     <circle cx="157" cy="184" r="23" class="tint"/>
-    [[speaker 206 192]]
+    [[speaker 181 66]]
   `,
 };
 DRAWINGS.living = {
@@ -564,7 +565,7 @@ DRAWINGS.stairs = {
     <path d="M36 158L174 62.500l4 6L40 164z" class="dark"/>
     <rect x="34" y="152" width="8" height="70" rx="3" class="dark"/>
     <circle cx="38" cy="150" r="6" class="pop"/>
-    [[speaker 8 192]]
+    [[speaker 10 116 1]]
   `,
 };
 DRAWINGS.storage = {
@@ -924,7 +925,7 @@ function artHtml(picture, has) {
     },
     tv: (n) => (has.tv ? parts.screen(n) : ''),
     /* A third number of 1 puts a shelf under the speaker. A drawing that repeats shows it once. */
-    speaker: ([x, y, shelf]) => (!has.speakers ? '' : `<g class="extra">${shelf ? box(x - 8, y + 30, 36, 5, 2, 'dark') : ''}${box(x, y, 20, 30, 5, 'dev-speaker')}<circle cx="${x + 10}" cy="${y + 8}" r="3" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="6" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="2.5" class="dome"/></g>`),
+    speaker: ([x, y, shelf]) => (!has.speakers ? '' : `<g class="extra">${shelf ? box(x - 5, y + 30, 30, 5, 2, 'dark') : ''}${box(x, y, 20, 30, 5, 'dev-speaker')}<circle cx="${x + 10}" cy="${y + 8}" r="3" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="6" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="2.5" class="dome"/></g>`),
     glow: (n, raw) => {
       if (!has.lights) return '';
       const i = glows++, path = raw[0] === 'M', small = !path && n[2] < 20, shape = path ? `<path d="${raw}"/>` : `<circle cx="${n[0]}" cy="${n[1]}" r="${n[2]}"/>`;

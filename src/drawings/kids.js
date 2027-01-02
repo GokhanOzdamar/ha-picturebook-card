@@ -42,7 +42,7 @@ export default {
     <rect x="232" y="164" width="14" height="14" rx="2" class="light"/>
     <rect x="224" y="150" width="14" height="14" rx="2" class="pop"/>
     <path d="M224 150l7-10 7 10z" class="main"/>
-    [[speaker 248 148]]
+    [[speaker 118 52 1]]
     [[glow 192 160 40]]
     <rect x="184" y="174" width="16" height="4" rx="2" class="dark"/>
     <path d="M198 145a16 16 0 1 0 4 25 14 14 0 0 1-4-25z" class="lamp"/>

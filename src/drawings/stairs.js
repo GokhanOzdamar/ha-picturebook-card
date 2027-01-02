@@ -28,6 +28,6 @@ export default {
     <path d="M36 158L174 62.500l4 6L40 164z" class="dark"/>
     <rect x="34" y="152" width="8" height="70" rx="3" class="dark"/>
     <circle cx="38" cy="150" r="6" class="pop"/>
-    [[speaker 8 192]]
+    [[speaker 10 116 1]]
   `,
 };

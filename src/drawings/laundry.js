@@ -26,6 +26,6 @@ export default {
     <circle cx="190" cy="142" r="4" class="dark"/>
     <circle cx="157" cy="184" r="30" class="dark"/>
     <circle cx="157" cy="184" r="23" class="tint"/>
-    [[speaker 206 192]]
+    [[speaker 181 66]]
   `,
 };

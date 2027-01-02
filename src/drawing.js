@@ -90,7 +90,7 @@ export function artHtml(picture, has) {
     },
     tv: (n) => (has.tv ? parts.screen(n) : ''),
     /* A third number of 1 puts a shelf under the speaker. A drawing that repeats shows it once. */
-    speaker: ([x, y, shelf]) => (!has.speakers ? '' : `<g class="extra">${shelf ? box(x - 8, y + 30, 36, 5, 2, 'dark') : ''}${box(x, y, 20, 30, 5, 'dev-speaker')}<circle cx="${x + 10}" cy="${y + 8}" r="3" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="6" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="2.5" class="dome"/></g>`),
+    speaker: ([x, y, shelf]) => (!has.speakers ? '' : `<g class="extra">${shelf ? box(x - 5, y + 30, 30, 5, 2, 'dark') : ''}${box(x, y, 20, 30, 5, 'dev-speaker')}<circle cx="${x + 10}" cy="${y + 8}" r="3" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="6" class="cone"/><circle cx="${x + 10}" cy="${y + 20}" r="2.5" class="dome"/></g>`),
     glow: (n, raw) => {
       if (!has.lights) return '';
       const i = glows++, path = raw[0] === 'M', small = !path && n[2] < 20, shape = path ? `<path d="${raw}"/>` : `<circle cx="${n[0]}" cy="${n[1]}" r="${n[2]}"/>`;
