@@ -194,8 +194,16 @@ test('each device has its color, soft when off and strong when on, also in a dra
   await page.evaluate(() => { home.put('light.kitchen_pendant', 'on'); home.put('media_player.kitchen_tv', 'on'); home.put('media_player.kitchen_speaker', 'playing'); push(); });
   await page.waitForTimeout(700);
   assert.deepEqual(await fills(), ['rgb(255, 194, 26)', 'rgb(75, 58, 168)', 'rgb(194, 54, 127)']);
-  /* A room without a TV, a speaker or a light gets none, and its lamp keeps the color of the room. */
+  /* A room without a TV or a speaker gets none. */
   assert.equal(await page.evaluate(() => { const room = [...card.shadowRoot.querySelectorAll('.room')].find((r) => r.querySelector('.name').textContent === 'Dining Room'); return room.querySelectorAll('.dev-tv,.dev-speaker').length; }), 0);
+  /* Turned off again, each device is soft again. */
+  await page.evaluate(() => { home.put('light.kitchen_pendant', 'off'); home.put('media_player.kitchen_tv', 'unavailable'); home.put('media_player.kitchen_speaker', 'paused'); push(); });
+  await page.waitForTimeout(700);
+  assert.deepEqual(await fills(), ['rgb(255, 246, 220)', 'rgb(194, 188, 225)', 'rgb(232, 179, 206)']);
+  /* In a room without lights, a lamp keeps the color of the room. */
+  await page.evaluate(() => { Object.keys(home.states).filter((id) => id.startsWith('light.kitchen_')).forEach((id) => delete home.entities[id]); card.setConfig({ type: 'custom:picturebook-card', ...home.config, layout: 'wall' }); push(); });
+  await page.waitForTimeout(700);
+  assert.notEqual((await fills())[0], 'rgb(255, 246, 220)');
   await page.close();
 });
 test('room colors follow the sun also where the page follows the dark theme', { skip }, async () => {

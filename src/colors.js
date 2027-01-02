@@ -34,5 +34,5 @@ export const colorCss = () => Object.entries(COLORS).map(([name, [wall, dark, li
     const shades = [mix(wall, tint, t), mix(dark, tint, t - 0.1), mix(wall, tint, Math.min(0.9, t + 0.32)), mix(mix(wall, dark, 0.34), tint, t - 0.24), mix(mix(wall, dark, 0.16), tint, t - 0.3), mix(floor, tint, t - 0.08)];
     return `.sun-${step} .k-${name}:not(.on){${vars(shades)};--leaf:${shades[1]}}`;
   });
-  return [`.k-${name}{--room:${wall};--deep:${dark}}`, `.k-${name}.on{${vars(lit)};--leaf:${dark}}`, `.sun-night .k-${name}{--room:${scale(wall, 0.872)}}`, `.sun-night .k-${name}.on{${vars(night)}}`, ...pale].join('\n');
+  return [`.k-${name}{--room:${wall}}`, `.k-${name}.on{${vars(lit)};--leaf:${dark}}`, `.sun-night .k-${name}{--room:${scale(wall, 0.872)}}`, `.sun-night .k-${name}.on{${vars(night)}}`, ...pale].join('\n');
 }).join('\n');

@@ -299,7 +299,7 @@ class PictureBookCard extends HTMLElement {
       }),
       fans: r.fans.map((f) => {
         const on = this.isOn(f.id), n = f.speeds ? this.speed(f) : 0;
-        return { name: f.name, on, word: word(f.id, on ? (n ? 'Speed ' + n : 'On') : 'Off'), cls: t(on, 'lit') + ' round big', flip: () => this.setFan(f, on ? 0 : true), bars: f.speeds > 1 && Array.from({ length: f.speeds }, (_, k) => ({ h: 100 - (f.speeds - 1 - k) * 14 + '%', label: `${f.name} speed ${k + 1}`, cls: 'speed' + (on && k < n ? ' lit' : ''), go: () => this.setFan(f, k + 1) })) };
+        return { name: f.name, on, word: word(f.id, on ? (n ? 'Speed ' + n : 'On') : 'Off'), cls: t(on, 'lit') + ' round big fan-round', flip: () => this.setFan(f, on ? 0 : true), bars: f.speeds > 1 && Array.from({ length: f.speeds }, (_, k) => ({ h: 100 - (f.speeds - 1 - k) * 14 + '%', label: `${f.name} speed ${k + 1}`, cls: 'speed' + (on && k < n ? ' lit' : ''), go: () => this.setFan(f, k + 1) })) };
       }),
       curtains: c && { word: none ? 'No signal' : this.gliding(r) ? 'Moving' : part ? this.opening(r) : { open: 'Open', sheer: 'Sheer', closed: 'Closed' }[at], hasSheer: c.sheer.length > 0, c0: t(!none && at === 'open'), c1: t(!none && at === 'sheer'), c2: t(!none && at === 'closed'),
         open: () => this.move([...c.main, ...c.sheer], true), half: () => { this.move(c.main, true); this.move(c.sheer, false); }, close: () => this.move(c.main, false) },
