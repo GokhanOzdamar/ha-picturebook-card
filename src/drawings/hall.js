@@ -8,7 +8,7 @@ export default {
     <rect x="26" y="88" width="64" height="134" class="glass"/>
     <rect x="26" y="88" width="64" height="134" rx="2" class="main"/>
     <rect x="38" y="100" width="40" height="46" rx="4" class="glass"/>
-    [[coverwindow 36 96 44 54 bare]]
+    [[coverwindow 36 96 44 54]]
     <rect x="38" y="158" width="40" height="50" rx="3" class="tint"/>
     <circle cx="82" cy="164" r="4" class="pop"/>
     <rect x="22" y="223" width="72" height="6" rx="3" class="pop"/>

@@ -43,8 +43,8 @@ Put each part on the line where it belongs, from back to front.
 | Part | Numbers | When the card draws it |
 | --- | --- | --- |
 | `[[fan x]]` | center | The room has a fan |
-| `[[window x y w h]]` | outer frame | Always. Curtains, a roller blind and the view outside show only if the room has a cover |
-| `[[coverwindow x y w h]]` | outer frame | The room has a cover. For a drawing without a window. Add the word `bare` to leave out the framing curtains |
+| `[[window x y w h]]` | outer frame | Always, unless a room without a cover sets `window: false`. With a cover it shows the view outside and the curtains or roller blind. Without one it has four plain panes |
+| `[[coverwindow x y w h]]` | outer frame | The room has a cover. For a drawing without a window |
 | `[[tv x y w h]]` | outer frame | The room has a TV |
 | `[[screen x y w h]]` | outer frame | Always. The picture on it shows only while a TV is on |
 | `[[glow x y r]]` or `[[glow M88 102L38 222H186z]]` | circle or path | A light is on |

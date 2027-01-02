@@ -21,6 +21,10 @@ test('an entity area wins over the device area', () => {
   const r = rooms(4, (h) => { h.entities['light.kitchen_counter_strip'].area_id = 'bathroom'; });
   assert.equal(r.kitchen.lights.length, 1); assert.equal(r.bathroom.lights.length, 3);
 });
+test('a room can say that it has no window, with true or false only', () => {
+  const h = fakeHome(8), of = (window) => read({ ...h.config, rooms: { ...h.config.rooms, dining: { window } } }).rooms.find((r) => r.key === 'dining');
+  assert.equal(of(false).noWindow, true); assert.equal(of(true).noWindow, false); assert.throws(() => of('no'), /"window" for room "dining"/);
+});
 test('a garage door is never a curtain', () => { const r = rooms(14).garage; assert.equal(r.curtains, null); assert.deepEqual(r.blinds, []); });
 test('a blind, shade or shutter is a roller blind, and a curtain stays a curtain', () => {
   const r = rooms(8, (h) => { h.put('cover.laundry_screen', 'open', { device_class: 'shutter' }); h.register('cover.laundry_screen', { area_id: 'laundry' }, 'Screen'); });

@@ -5,7 +5,7 @@ export default {
     [[glow 40 104 40]]
     <ellipse cx="40" cy="104" rx="22" ry="28" class="dark"/>
     <ellipse cx="40" cy="104" rx="17" ry="23" class="light"/>
-    [[coverwindow 68 96 32 58 bare]]
+    [[coverwindow 68 96 32 58]]
     <path d="M104 176V84q0-14-14-14h-4" class="line"/>
     <rect x="74" y="66" width="18" height="8" rx="3" class="dark"/>
     <path d="M76 80v6M83 82v7M90 80v6" class="line"/>

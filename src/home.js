@@ -56,7 +56,8 @@ export function readConfig(config, colors) {
     if (!PICTURES.includes(picture)) throw new Error(`Picture "${o.picture}" for room "${key}" is not known. Use one of: ${PICTURES.join(', ')}.`);
     if (o.color && !colors.includes(o.color)) throw new Error(`Color "${o.color}" for room "${key}" is not known. Use one of: ${colors.join(', ')}.`);
     if (o.size && !SIZES[o.size]) throw new Error(`Size "${o.size}" for room "${key}" is not known. Use one of: ${Object.keys(SIZES).join(', ')}.`);
-    return { key, picture, color: o.color, grow: SIZES[o.size || 'medium'], area: o.area, name: o.name, entry: list(o.entry), hide: list(o.hide) };
+    if (o.window !== undefined && typeof o.window !== 'boolean') throw new Error(`"window" for room "${key}" must be true or false.`);
+    return { key, picture, color: o.color, grow: SIZES[o.size || 'medium'], area: o.area, name: o.name, noWindow: o.window === false, entry: list(o.entry), hide: list(o.hide) };
   });
   return { rooms, rows, layout: c.layout || 'auto', theme: c.theme || 'auto', weather: c.weather, weatherTap: c.weather_tap, dateTap: c.date_tap, calendars, agenda, calendarCard: card };
 }
@@ -127,7 +128,7 @@ export function findRooms(hass, config) {
     const vacuums = of('vacuum').map((id) => named(id, 'Vacuum'));
     const warm = (area && area.temperature_entity_id) || of('sensor').find((id) => attr(id).device_class === 'temperature');
     return {
-      key: room.key, picture: room.picture, grow: room.grow, area: area ? area.area_id : null, name: room.name || (area && area.name) || title(room.key),
+      key: room.key, picture: room.picture, grow: room.grow, noWindow: room.noWindow, area: area ? area.area_id : null, name: room.name || (area && area.name) || title(room.key),
       lights, entry, fans, acs, curtains, blinds, vacuums, tvs: media.filter((m) => m.tv), speakers: media.filter((m) => !m.tv), temperature: warm && state(warm) ? warm : null,
     };
   });
