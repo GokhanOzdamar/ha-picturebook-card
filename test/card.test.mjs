@@ -136,6 +136,21 @@ test('the wall background turns dark with the rooms, and keeps to the theme when
   assert.deepEqual(await look(-3), []);
   await page.close();
 });
+test('what stands before a window is above the blind, and a sill needs a window or a speaker', { skip }, async () => {
+  const { page } = await open(14, 'wall', '&layout=wall');
+  const use = (entities) => page.evaluate((entities) => {
+    for (const [id, state, area, attributes] of entities) { home.put(id, state, attributes); home.register(id, { area_id: area }, id); }
+    card.setConfig({ type: 'custom:picturebook-card', ...home.config, layout: 'wall' }); push();
+  }, entities).then(() => page.waitForTimeout(300));
+  const room = (name) => page.evaluate((name) => {
+    const r = [...card.shadowRoot.querySelectorAll('.room')].find((x) => x.querySelector('.name').textContent === name), front = r.querySelector('.still.front'), blind = r.querySelector('.layer.blind');
+    return { sill: !!r.querySelector('.sill'), above: !!(blind && front && blind.compareDocumentPosition(front) & Node.DOCUMENT_POSITION_FOLLOWING) };
+  }, name);
+  assert.equal((await room('Garage')).sill, false);
+  await use([['media_player.garage_speaker', 'paused', 'garage', { device_class: 'speaker' }], ['cover.laundry_blind', 'open', 'laundry', { device_class: 'blind', current_position: 100 }]]);
+  assert.equal((await room('Garage')).sill, true); assert.equal((await room('Laundry')).above, true);
+  await page.close();
+});
 test('on a computer a room opens as a full page, and a narrow window uses the phone page', { skip }, async () => {
   const { page } = await open(4, 'computer', '&layout=computer');
   const shown = () => page.evaluate(() => { const r = card.shadowRoot, box = (s) => r.querySelector(s) && r.querySelector(s).getBoundingClientRect(); return { look: r.querySelector('.home').classList[1], kind: card.kind, page: box('.page') && box('.page').width, card: card.getBoundingClientRect().width, aside: !!r.querySelector('aside') }; });

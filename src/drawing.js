@@ -76,6 +76,8 @@ export function artHtml(picture, has) {
     },
     /* The YAML can take away the plain window. A window with a cover stays, because it reports. */
     window: (n) => (has.noWindow && !covered ? '' : pane(n)),
+    /* A window sill. It is also the shelf of a speaker, and without either it is not drawn. */
+    sill: ([x, y, w]) => (covered || has.speakers ? box(x, y, w, 6, 2, 'dark sill') : ''),
     /* For a drawing that has no window of its own. */
     coverwindow: (n) => (covered ? pane(n, true) : ''),
     screen: (n) => {

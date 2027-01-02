@@ -25,7 +25,7 @@ export default {
     <path d="M87 60h24l7 12h-38z" class="lamp"/>
     [[coverwindow 196 92 70 66]]
     [[front]]
-    <rect x="192" y="156" width="78" height="6" rx="2" class="dark"/>
+    [[sill 192 156 78]]
     [[speaker 236 126]]
   `,
 };
