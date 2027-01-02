@@ -125,6 +125,17 @@ test('the wall follows the sun, the phone follows the dark theme', { skip }, asy
   assert.equal(await night('wall', '&night=1', 'light'), true); assert.equal(await night('wall', '', 'dark'), false);
   assert.equal(await night('phone', '&night=1', 'light'), false); assert.equal(await night('phone', '', 'dark'), true);
 });
+test('the wall background turns dark with the rooms, and keeps to the theme when told to', { skip }, async () => {
+  const { page } = await open(8, 'wall', '&layout=wall');
+  const look = (elevation) => page.evaluate(async (elevation) => {
+    home.put('sun.sun', 'below_horizon', { elevation, rising: true }); push(); await new Promise((ok) => setTimeout(ok, 80));
+    return ['night', 'sky-dawn', 'sky-night'].filter((c) => card.shadowRoot.querySelector('.home').classList.contains(c));
+  }, elevation);
+  assert.deepEqual(await look(-3), ['sky-dawn']); assert.deepEqual(await look(-7), ['night', 'sky-night']);
+  await page.evaluate(() => { card.setConfig({ type: 'custom:picturebook-card', ...home.config, layout: 'wall', theme: 'device' }); push(); });
+  assert.deepEqual(await look(-3), []);
+  await page.close();
+});
 test('on a computer a room opens as a full page, and a narrow window uses the phone page', { skip }, async () => {
   const { page } = await open(4, 'computer', '&layout=computer');
   const shown = () => page.evaluate(() => { const r = card.shadowRoot, box = (s) => r.querySelector(s) && r.querySelector(s).getBoundingClientRect(); return { look: r.querySelector('.home').classList[1], kind: card.kind, page: box('.page') && box('.page').width, card: card.getBoundingClientRect().width, aside: !!r.querySelector('aside') }; });

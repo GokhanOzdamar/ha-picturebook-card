@@ -14,7 +14,8 @@ if (q.get('cover')) Object.keys(home.states).forEach((id) => { if (id.startsWith
 const extras = q.get('extras') === '1' ? { weather_tap: 'full', date_tap: 'full', calendars: CALENDARS } : {};
 if (extras.calendars) CALENDARS.forEach((c) => home.put(c.entity, 'off', { friendly_name: c.entity.split('.')[1].replace(/^./, (x) => x.toUpperCase()) }));
 const card = document.createElement('picturebook-card');
-if (q.get('sun')) { const [elevation, rising] = { dawn: [2, true], morning: [15, true], noon: [40, true], evening: [2, false], night: [-20, false] }[q.get('sun')]; home.put('sun.sun', elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, rising }); }
+const SUNS = { dawn: [2, true], morning: [15, true], noon: [40, true], evening: [2, false], night: [-20, false] };
+if (Object.hasOwn(SUNS, q.get('sun'))) { const [elevation, rising] = SUNS[q.get('sun')]; home.put('sun.sun', elevation > 0 ? 'above_horizon' : 'below_horizon', { elevation, rising }); }
 card.setConfig({ type: 'custom:picturebook-card', ...home.config, ...extras, ...(q.get('layout') ? { layout: q.get('layout') } : {}) });
 const push = () => { card.hass = home.hass(); }; home.onChange(push); push(); document.body.append(card);
 if (q.get('room')) setTimeout(() => card.go(q.get('room')), 100);

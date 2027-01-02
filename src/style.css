@@ -128,6 +128,11 @@ i{font-style:normal}
 
 /* ---- home page ---- */
 .home{position:relative;color:var(--text);background:var(--ground);min-height:var(--h)}
+/* A wall that follows the sun: the sky and the ground change with the room colors. At night the .night colors stay. */
+.home.sky-dawn{--sky:#F2D9DC;--ground:#E2CBC0;--hill:#EBD7CD}
+.home.sky-morning{--sky:#F7E6CB;--ground:#E4D1AD;--hill:#EEDFC0}
+.home.sky-noon{--sky:#C9E5F5}
+.home.sky-evening{--sky:#CDB2C2;--ground:#BEA39C;--hill:#C7AEAC;--quiet:#3F342C}
 .sky{position:absolute;left:0;right:0;top:0;height:150px;background:var(--sky);overflow:hidden}
 .hills{position:absolute;inset:0;width:100%;height:100%}
 .far{fill:var(--hill)}.near{fill:var(--ground)}
