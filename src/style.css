@@ -92,6 +92,7 @@ i{font-style:normal}
 .fan-on.c-open:not(.gliding) .billow{animation:billow calc(var(--turn)*6) ease-in-out infinite;will-change:transform}
 .fan-on .billow.right{animation-delay:-1.1s!important}
 .slide{transition:transform 6s ease-in-out,opacity .4s}
+.drapes g{transition:opacity .5s}
 .gliding .slide{will-change:transform}
 .blind i{transition:transform 6s ease-in-out,background-color .5s}
 .spill{transition:opacity 6s ease-in-out,transform 6s ease-in-out}

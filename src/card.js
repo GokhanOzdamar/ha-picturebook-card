@@ -277,7 +277,7 @@ class PictureBookCard extends HTMLElement {
     };
   }
   page(r, v, i) {
-    const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r), all = c ? [...c.main, ...c.sheer] : [];
+    const word = (id, text) => (this.away(id) ? 'No signal' : text), c = r.curtains, at = this.curtain(r);
     const part = c && this.live(c.main).some((id) => { const p = this.position(id); return p > 5 && p < 95; }), none = c && c.main.every((id) => this.away(id));
     const boxes = r.acs.length + r.fans.length + (c ? 1 : 0) + (r.blinds.length ? 1 : 0) + r.vacuums.length + r.tvs.length + r.speakers.length;
     const down = this.live(r.blinds), every = (test, ids = down) => ids.length > 0 && ids.every((id) => test(this.position(id))), shut = every((p) => p <= 0), up = every((p) => p >= 100), half = every((p) => p >= 48 && p <= 52, down.filter((id) => this.canSet(id)));

@@ -63,6 +63,15 @@ test('half way is sent only to a blind that can be set to a position and has a s
   await set(page, [['cover.dining_blind', 'unavailable']]); await half().click(); assert.equal(await page.evaluate(() => home.calls.length), 1);
   await set(page, [['cover.dining_blind', 'open', { supported_features: 3 }]]); assert.equal(await half().count(), 0); await page.close();
 });
+test('a blind passing the middle is stopped there, and Half lights up from the blinds that can do it', { skip }, async () => {
+  const { page } = await open('wall', { width: 1280, height: 800 }), half = () => page.getByRole('button', { name: 'Half' }).locator('visible=true');
+  await page.evaluate(() => card.go('dining')); await page.waitForTimeout(100);
+  await set(page, [['cover.dining_blind', 'closing', { current_position: 50 }]]); await half().click();
+  assert.deepEqual(await page.evaluate(() => home.calls.map((c) => c.service)), ['set_cover_position']);
+  await page.evaluate(() => { home.put('cover.dining_second', 'open', { current_position: 100, device_class: 'blind', supported_features: 3 }); home.register('cover.dining_second', { area_id: 'dining' }, 'Second'); push(); });
+  await set(page, [['cover.dining_blind', 'open', { current_position: 50 }]]);
+  assert.match(await half().getAttribute('class'), /\bsel\b/); await page.close();
+});
 test('the room page moves a blind and its curtain separately, and leaves an offline one alone', { skip }, async () => {
   const { page } = await open('wall', { width: 1280, height: 800 });
   await set(page, [['cover.bedroom_shade', 'open', { current_position: 50 }]]);
